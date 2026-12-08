@@ -11,27 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Crystal Fina and Folka reward updates — 2026-12-08
-
-- Remove the 50-MP Crystal Renewal from Crystal Fina's two-star awakening;
-  keep her three-star percentage-healing version. Apply to both the collection
-  and independent preset, leaving the two-star tier at seven entries.
-- Swap Folka's MR7 and MR9: MR7 teaches Water Immunity, MR9 teaches Water Eater.
-  Preserve MR9's permanent AP +8 and Spirit, passive costs/mechanics and her
-  Olderion acquisition. Migrate untouched old rewards once; edited affected
-  rewards remain intact and report the conflict before building.
-- Existing revision-1 rosters receive only that source-matched tier-2 removal,
-  preserving private IDs, combat edits, other placements, MR rewards and
-  acquisition. Studio backs up the character configuration before updating;
-  direct builds also normalize old rosters. Keep the retired recipe for old
-  save references rather than deleting learned data or resetting the vision.
-- The legacy stat-only independent-Fina repair also checks the current learned
-  kit before restoring a spell, preventing retired definitions from being
-  reintroduced as awakening grants.
-- The 119 focused Python checks and static analysis pass; Windows package
-  validation is pending. Gameplay and previously learned save entries are not
-  validated by source checks.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -259,6 +238,46 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published Crystal Fina and Folka reward updates — 2026-12-08
+
+- **1.2.172**, code `163fd6bb17761f3063ea55b6ab3af50e56c284da`,
+  [run 48147234436](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/48147234436).
+  [Verified Windows ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48147234436/Sephira-Studio-Test.zip): **83,408,684 bytes**, SHA-256
+  `d8afa8eb14696b05546d7f8281d47691131ea985dad1dbb37590cc0c9c14c399`.
+- Remove the duplicate 50-MP Crystal Renewal from Crystal Fina's two-star
+  awakening, retaining her three-star percentage-healing version. Both
+  collection and independent profiles have seven entries in tier 2. Kit
+  revision 2 removes only that tier's source-506110 grant in existing revision-1
+  rosters, including remapped private IDs; preserve other placements, combat
+  edits, MR rewards, artwork and acquisition. Legacy stat-only reward repair
+  also checks the current learned kit before restoring an active spell.
+- Swap Folka's **MR7 to Water Immunity (1367)** and **MR9 to Water Eater (1348)**.
+  Preserve native mechanics, AP costs, permanent AP +8, Spirit and Olderion
+  acquisition. The backed-up Studio migration and direct-build normalization
+  apply the swap once. Edited affected MR rewards are preserved and reported
+  atomically; later edits stay user choices. Original MR coverage remains 75/75.
+- Keep the retired Fina recipe for old save references. This changes the
+  awakening grant and does not edit saves or promise removal of an already
+  learned save entry. No preset reset or game preparation is required.
+- **119 focused Python** and **47 focused Flutter** checks pass locally, with
+  clean analysis. Windows passes **1,025 Python tests** (33 skips),
+  **359 Flutter tests** (one skipped), fresh frozen-engine startup, engine cache,
+  **14 launcher** and **10 vision-import** checks. Automated checks do not
+  establish in-game behavior; gameplay confirmation remains pending.
+- All **199 public App files** match independent compile artifact
+  **16209486709**, `sha256:2fed51ea1125629ed605c993f89c07fbadb8b05fc1372ca4b7f0518af83545f7`. All **94 extension / 16 Fina**
+  manifest entries match source. Actual packaged reward helper/catalog checks
+  pass **66 tests** with **0 skips**, covering migrations,
+  original MR coverage and challenge interactions. Public ZIP integrity,
+  source/run provenance and checksums pass.
+- First complete candidate **2026-12-08T19:49:22Z**; verified public delivery
+  **2026-12-08T20:04:43Z**: **15m 21s**, including local checks, correction,
+  builds, waiting and verification. The first automatic run **48146939740**
+  was superseded after fixing the legacy import repair path. Joined both exact
+  commits' automatic runs without duplicate dispatch. Final CI wall time
+  **10m 20s**, final runner usage **14m 41s**, total runner usage including the
+  superseded run **18m 09s**; these are separate from candidate-to-delivery time.
 
 ## Published encounter-toggle movement cost — 2026-12-08
 

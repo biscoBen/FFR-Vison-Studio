@@ -4,6 +4,22 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Crystal Fina and Folka rewards — 2026-12-08
+
+[Verified Studio 1.2.172 / run 48147234436](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48147234436/Sephira-Studio-Test.zip)
+(code `163fd6b`; **83.4 MB**).
+
+Crystal Fina's duplicate two-star Crystal Renewal is removed; her three-star
+percentage-healing version remains. Folka now teaches **Water Immunity at MR7**
+and **Water Eater at MR9**. Existing rosters update with a configuration backup;
+other edits, permanent AP and Spirit rewards are preserved.
+
+Close the game, update Studio, then **GO / Build and install** and restart.
+Windows and public-package checks pass; gameplay confirmation remains pending.
+No preset reset or preparation is required. Retired skill definitions remain
+for old save references; this update does not alter already-learned save data.
+[Validation and timings](CHANGELOG.md#published-crystal-fina-and-folka-reward-updates--2026-12-08).
+
 ### Encounter-toggle performance — 2026-12-08
 
 [Verified Studio 1.2.171 / run 48130989568](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48130989568/Sephira-Studio-Test.zip)
