@@ -16,7 +16,7 @@ class UserKitTests(unittest.TestCase):
         catalog,rows,units=inputs()
         baseline=json.loads((ROOT/'scripts/fixtures/sephira_user_kits_before.json').read_bytes())
         by={p['id']:p['profile'] for p in catalog['presets']}
-        for name,counts in [('crystal_fina',[7,7,7,3]),('aria',[8,8,7,2])]:
+        for name,counts in [('crystal_fina',[7,8,6,3]),('aria',[8,8,7,2])]:
             u=by[name];old=baseline[name]
             self.assertEqual(list(map(len,u['awakening'])),counts)
             for field in ('id','key','stats','ffbe','lb_custom','studioAcquisition'):
@@ -84,42 +84,58 @@ class UserKitTests(unittest.TestCase):
         names=[r['jp'] for u in (shared,supplied) for r in u['skills'].values()]
         self.assertEqual(len(names),len(set(names)), 'Independent and collection skills must not overwrite table rows')
 
-    def test_independent_revision_one_removes_only_the_two_star_grant(self):
-        catalog,_,_=inputs()
-        unit=json.loads((ROOT/'assets/crystal_fina/profile.json').read_bytes())
-        removed=next(int(s) for s,r in unit['skills'].items() if r['from']==506110)
-        unit['sephiraKitRevision']=1
-        unit['awakening'][1].append(['ActiveSkill',removed,-1])
-        unit['awakening'][0].append(['ActiveSkill',220010,-1])
-        unit['skills'][str(removed)]['set']['Cost']=17
-        before=copy.deepcopy(unit)
-        expected=copy.deepcopy(unit);expected['awakening'][1].pop();expected['sephiraKitRevision']=2
-        self.assertEqual(standalone(unit,catalog),expected)
-        self.assertEqual(unit,before)
-        # A deliberate later placement is not removed by reapplying revision 2.
-        expected['awakening'][1].append(['ActiveSkill',removed,-1])
-        self.assertEqual(standalone(expected,catalog),expected)
-
-    def test_backend_removal_matches_source_and_tier_for_old_collection_and_independent_rosters(self):
+    def test_both_published_renewal_layouts_restore_the_requested_spell_once(self):
         catalog,_,units=inputs()
-        collection=next(u for u in units if u[pack.FIELD]['preset']=='crystal_fina')
-        independent=json.loads((ROOT/'assets/crystal_fina/profile.json').read_bytes())
-        for template in (collection,independent):
-            for revision in (0,1,2):
-                unit=copy.deepcopy(template);unit['sephiraKitRevision']=revision
-                removed=next(s for s,r in unit['skills'].items() if r['from']==506110)
-                remapped=int(removed)+90000
-                unit['skills'][str(remapped)]=unit['skills'].pop(removed)
-                unit['awakening'][1].append(['ActiveSkill',remapped,-1])
-                # A manually moved copy and the three-star version stay intact.
-                unit['awakening'][0].append(['ActiveSkill',remapped,-1])
-                expected=copy.deepcopy(unit)
-                if revision<2:expected['awakening'][1].pop()
-                if revision==1:expected['sephiraKitRevision']=2
+        old=json.loads((ROOT/'scripts/fixtures/crystal_fina_renewal_before.json').read_bytes())
+        templates={'collection':next(u for u in units if u[pack.FIELD]['preset']=='crystal_fina'),
+                   'independent':json.loads((ROOT/'assets/crystal_fina/profile.json').read_bytes())}
+        for version,layouts in old.items():
+            for kind,template in templates.items():
+                unit=copy.deepcopy(template);unit.update(copy.deepcopy(layouts[kind]))
+                kept=next(s for s,r in unit['skills'].items() if r['from']==506110)
+                remapped=int(kept)+90000
+                unit['skills'][str(remapped)]=unit['skills'].pop(kept)
+                unit['skills'][str(remapped)]['set']['Cost']=17
+                for t in unit['awakening']:
+                    for g in t:
+                        if g[:2]==['ActiveSkill',int(kept)]:g[1]=remapped
+                unit['synchro'][7][0]=['PassiveSkill',1009,-1]
+                before=copy.deepcopy(unit);expected=copy.deepcopy(unit)
+                expected['awakening'][2]=[g for g in expected['awakening'][2]
+                    if not (g[0]=='ActiveSkill' and expected['skills'].get(str(g[1]),{}).get('from')==503210)]
+                if version=='1.2.172':expected['awakening'][1].insert(4,['ActiveSkill',remapped,-1])
+                expected['sephiraKitRevision']=3
+                if kind=='independent':self.assertEqual(standalone(unit,catalog),expected)
+                fixed=copy.deepcopy(unit);pack.repair_kit_rewards(fixed)
+                self.assertEqual(fixed,expected,(version,kind))
+                self.assertEqual(unit,before)
+                pack.repair_kit_rewards(fixed);self.assertEqual(fixed,expected)
+                retired=next(int(s) for s,r in fixed['skills'].items() if r['from']==503210)
+                fixed['awakening'][2].append(['ActiveSkill',retired,-1])
+                edited=copy.deepcopy(fixed);pack.repair_kit_rewards(fixed)
+                self.assertEqual(fixed,edited,'Later manual edits must stay editable')
+
+    def test_renewal_correction_conflicts_are_atomic_and_moved_spells_stay_moved(self):
+        _,_,units=inputs();template=next(u for u in units if u[pack.FIELD]['preset']=='crystal_fina')
+        layouts=json.loads((ROOT/'scripts/fixtures/crystal_fina_renewal_before.json').read_bytes())['1.2.172']['collection']
+        for conflict in ('full','missing','ambiguous'):
+            unit=copy.deepcopy(template);unit.update(copy.deepcopy(layouts))
+            kept=next(s for s,r in unit['skills'].items() if r['from']==506110)
+            if conflict=='full':unit['awakening'][1].append(['ActiveSkill',220010,-1])
+            if conflict=='missing':unit['skills'].pop(kept)
+            if conflict=='ambiguous':unit['skills'][str(int(kept)+90000)]=copy.deepcopy(unit['skills'][kept])
+            before=copy.deepcopy(unit)
+            with self.assertRaisesRegex(ValueError,'awakening slot|needs one Crystal Renewal'):
                 pack.repair_kit_rewards(unit)
-                self.assertEqual(unit,expected)
-                pack.repair_kit_rewards(unit)
-                self.assertEqual(unit,expected)
+            self.assertEqual(unit,before,conflict)
+        unit=copy.deepcopy(template);unit.update(copy.deepcopy(layouts))
+        kept=next(int(s) for s,r in unit['skills'].items() if r['from']==506110)
+        unit['awakening'][0].append(['ActiveSkill',kept,-1])
+        pack.repair_kit_rewards(unit)
+        self.assertFalse(any(g[:2]==['ActiveSkill',kept] for g in unit['awakening'][1]))
+        self.assertIn(['ActiveSkill',kept,-1],unit['awakening'][0])
+        unit['sephiraKitRevision']=0;pack.repair_kit_rewards(unit)
+        self.assertEqual(unit['sephiraKitRevision'],0,'Original full-kit migration must remain pending')
 
 
 if __name__=='__main__':unittest.main()

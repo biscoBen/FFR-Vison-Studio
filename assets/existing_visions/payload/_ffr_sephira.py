@@ -235,14 +235,24 @@ def repair_kit_rewards(unit):
     value=runtime_membership(unit)
     if value is None:return
     revision=unit.get('sephiraKitRevision',0)
-    if value['preset']=='crystal_fina' and revision<2:
-        tiers=unit.get('awakening',[])
-        if len(tiers)>1:
-            tiers[1][:]=[g for g in tiers[1] if not (g[0]=='ActiveSkill'
-                and unit.get('skills',{}).get(str(g[1]),{}).get('from')==506110)]
+    if value['preset']=='crystal_fina' and revision<3:
+        result=copy.deepcopy(unit)
+        tiers=result.get('awakening',[])
+        def source(g):
+            return result.get('skills',{}).get(str(g[1]),{}).get('from') if g[0]=='ActiveSkill' else None
+        if len(tiers)>2:
+            tiers[2][:]=[g for g in tiers[2] if source(g)!=503210]
+        if revision>=1 and not any(source(g)==506110 for tier in tiers for g in tier):
+            matches=[int(s) for s,r in result.get('skills',{}).items() if r.get('from')==506110]
+            if len(matches)!=1:
+                raise ValueError('Crystal Fina needs one Crystal Renewal source-506110 recipe before applying its kit update.')
+            if len(tiers)<2 or len(tiers[1])>=8:
+                raise ValueError('Crystal Fina tier 2 needs an awakening slot for Crystal Renewal. Resolve it in Studio before building.')
+            tiers[1].insert(min(4,len(tiers[1])),['ActiveSkill',matches[0],-1])
         # A pre-revision-1 roster must still receive its original full kit
         # update when opened in Studio; do not mark that migration complete.
-        if revision>=1:unit['sephiraKitRevision']=2
+        if revision>=1:result['sephiraKitRevision']=3
+        unit.update(result)
         return
     if value['preset']!='aria' or revision>=1:return
     for tier in unit.get('synchro',[]):

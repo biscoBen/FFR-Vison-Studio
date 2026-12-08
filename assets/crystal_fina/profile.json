@@ -369,6 +369,11 @@
       ],
       [
         "ActiveSkill",
+        485318,
+        -1
+      ],
+      [
+        "ActiveSkill",
         230050,
         -1
       ],
@@ -397,11 +402,6 @@
       [
         "ActiveSkill",
         210150,
-        -1
-      ],
-      [
-        "ActiveSkill",
-        485333,
         -1
       ],
       [
@@ -543,5 +543,5 @@
     }
   },
   "sephiraRecipe": 7,
-  "sephiraKitRevision": 2
+  "sephiraKitRevision": 3
 }

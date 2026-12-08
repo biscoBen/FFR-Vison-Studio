@@ -11,6 +11,19 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Crystal Fina Renewal selection correction — 2026-12-08
+
+- Follow the clarified choice: keep the two-star, 50-MP Crystal Renewal and
+  remove the three-star, 35-MP / 10%-max-HP version. Restore the two-star grant
+  for users who installed 1.2.172, using its existing private recipe and edits.
+- Kit revision 3 handles both earlier shipped layouts once, including independent
+  Fina. Preserve other grants, MR rewards, resonance, identity and acquisition.
+  Full edited tier-2 layouts or missing/ambiguous recipes remain intact and
+  report a conflict before building. Retired definitions remain for old saves.
+- The 119 focused Python checks and 38 focused Flutter checks pass, including
+  both published layouts, remapped IDs and atomic edit conflicts. Windows
+  package validation is pending; gameplay unverified.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

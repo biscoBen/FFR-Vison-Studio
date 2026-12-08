@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "files": {
-    "install_existing_visions.py": "594f6fe07a0ee8d19180ba50fffd5b93b75ab3e3e2e1ba2c5b9e2b729ff84489",
+    "install_existing_visions.py": "89dd97dc01a2605d5ba1568073be11426c96bc1d62fe29a5e1784b051dcac6c2",
     "payload/CaveHcaV3.cs": "d2e381c4deb8c6986a30aee4c4f74fe2c6094075b115c9bab51e718e44566b4c",
     "payload/_ffr_ability_modes.py": "451effe383e043e99915e53bfff330dd793ee1a76dd1bf4fffd7aa60782a0456",
     "payload/_ffr_animation_repair.py": "fd6cf00b22947ba6efdc5abc805cdc3693561ebf86b987d4c1078d2076903b31",
@@ -43,7 +43,7 @@
     "payload/_ffr_party.py": "5e1af6eb741460b67ff3f33a57df1c7f8ffc04102290217834d338e53d393ec4",
     "payload/_ffr_party_voices.py": "894d75ef7d82e27003c64d81a15d1f7167b5b41eb4adb02cbf5172c876e9620f",
     "payload/_ffr_runtime_loader.py": "01d8617f87bfdcb9076798ddde56aa4b6563eaf4afedceea123545d66174e414",
-    "payload/_ffr_sephira.py": "039f85b081d086d507946525d78b88c6282c0bae9f943e1f2b8a0c00560652f3",
+    "payload/_ffr_sephira.py": "001475ec52ba6e6d94e44fe35daa02bacbdcd1d92fa8694ecfe8b3d089fb8d3b",
     "payload/_ffr_sephira_ffbe.py": "11e159b088c21a846b500ee097453eaa50ccaac4e41c89e66fad940622a2c2b0",
     "payload/_ffr_sephira_lb_audio.py": "d1f0b409f917c46bb8c1d573a2b9cbc899478971a5d15a33815a44f0d8f716e6",
     "payload/_ffr_sephira_sequences.py": "35387602ff469303c484f95e8ccb748c0c8ce2f2dfbeb16323f5a6ff3d5f3231",
@@ -77,7 +77,7 @@
     "payload/launch_tests.json": "e38536ccbb65d6c8cbaa3576736f798b43c90169971500760bad90db4a5b1f2b",
     "payload/local_map.lua": "913e7de9ad8a5f5f9a595786a2855ad92ab923d378c6c23d042035417b99d11a",
     "payload/local_map.zip": "ea9546e06526281db3842430e125546e5237ba9d2c6d58a4b9fffac85f3f5160",
-    "payload/manifest.json": "c2fd0e871a2f71aa2bb0b2fa39ebfa31443cc5311f76f21cf3b35cfb06ad7c45",
+    "payload/manifest.json": "1dec33ea278af063ad50179e4fd44c5fb60ac14b42dbcf0a41b8b4c2fd0faff8",
     "payload/minimap_counter.zip": "2476274686b383c538d1416ac036c7293cee34d03ee27416cf70efda9f0143fb",
     "payload/minimap_treasure.zip": "f9abf345ce225f8a8b55252f1de8c37224956bc135b4c8c482377ac243cf131b",
     "payload/native_skill_repairs.json": "cf2b5dbb5149d7ec763bb85079795fd2a50c6c692854938dabe5bf935378c074",

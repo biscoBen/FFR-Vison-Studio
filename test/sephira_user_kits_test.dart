@@ -20,7 +20,7 @@ void main() {
     final presets=await SephiraVisions.bundled;
     final fina=presets.singleWhere((p)=>p['id']=='crystal_fina')['profile'] as Map;
     final aria=presets.singleWhere((p)=>p['id']=='aria')['profile'] as Map;
-    expect((fina['awakening'] as List).map((t)=>(t as List).length),[7,7,7,3]);
+    expect((fina['awakening'] as List).map((t)=>(t as List).length),[7,8,6,3]);
     expect((aria['awakening'] as List).map((t)=>(t as List).length),[8,8,7,2]);
     expect(layout(fina).first,['ActiveSkill:210010','ActiveSkill:210250','custom:570690','ActiveSkill:230040','ActiveSkill:210140','PassiveSkill:1381','PassiveSkill:1107']);
     expect(layout(aria).first,['ActiveSkill:420100','ActiveSkill:220480','custom:245000','custom:502020','custom:225090','custom:503970','ActiveSkill:210120','PassiveSkill:1375']);
@@ -96,34 +96,56 @@ void main() {
     CharacterConfig.decode(CharacterConfig.encode(next));
   });
 
-  test('revision 2 removes only remapped two-star Renewal and preserves every other edit', () async {
+  test('revision 3 corrects both shipped Renewal layouts while retaining private edits', () async {
     final presets=await SephiraVisions.bundled;
-    final source=presets.singleWhere((p)=>p['id']=='crystal_fina')['profile'] as Map<String,dynamic>;
-    for (final independent in [false,true]) {
-      final template=independent
-          ? json.decode(File('assets/crystal_fina/profile.json').readAsStringSync()) as Map<String,dynamic>
-          : source;
-      final unit=CharacterConfig.restore(template,presets.map((p)=>p['profile']).toList());
-      if (!independent) unit[SephiraVisions.field]={'version':1,'preset':'crystal_fina','enabled':true};
-      unit['sephiraKitRevision']=1;
-      final retired=(unit['skills'] as Map).entries.singleWhere((e)=>e.value['from']==506110);
-      final grant=['ActiveSkill',int.parse(retired.key.toString()),-1];
-      unit['awakening'][1].insert(4,grant);
-      // Preserve a deliberately moved copy as well as the different same-name skill.
-      unit['awakening'][0].add(List<dynamic>.from(grant));
-      unit['skills'][retired.key]['set']['Cost']=17;
-      unit['synchro'][7][0]=['PassiveSkill',1009,-1];
-      unit['studioAcquisition']={'version':1,'location':'mitra_shop','random':false,'hideSpoilers':false};
+    final layouts=json.decode(File('scripts/fixtures/crystal_fina_renewal_before.json').readAsStringSync()) as Map;
+    for (final version in ['1.2.171','1.2.172']) {
+      for (final independent in [false,true]) {
+        final template=independent
+            ? json.decode(File('assets/crystal_fina/profile.json').readAsStringSync()) as Map<String,dynamic>
+            : presets.singleWhere((p)=>p['id']=='crystal_fina')['profile'] as Map<String,dynamic>;
+        final original=CharacterConfig.copy(template);
+        original.addAll(CharacterConfig.copy(Map<String,dynamic>.from(layouts[version][independent?'independent':'collection'] as Map)));
+        final unit=CharacterConfig.restore(original,presets.map((p)=>p['profile']).toList());
+        if (!independent) unit[SephiraVisions.field]={'version':1,'preset':'crystal_fina','enabled':true};
+        final kept=(unit['skills'] as Map).entries.singleWhere((e)=>e.value['from']==506110);
+        unit['skills'][kept.key]['set']['Cost']=17;
+        unit['synchro'][7][0]=['PassiveSkill',1009,-1];
+        unit['studioAcquisition']={'version':1,'location':'mitra_shop','random':false,'hideSpoilers':false};
+        final before=CharacterConfig.copy(unit);
+        final expected=CharacterConfig.copy(unit);
+        (expected['awakening'][2] as List).removeWhere((g)=>g[0]=='ActiveSkill' &&
+            expected['skills'][g[1].toString()]?['from']==503210);
+        if (version=='1.2.172') {
+          (expected['awakening'][1] as List).insert(4,['ActiveSkill',int.parse(kept.key.toString()),-1]);
+        }
+        expected['sephiraKitRevision']=3;
+        final next=SephiraVisions.repairKit(unit,presets,strict:true);
+        expect(next,expected);
+        expect(unit,before);
+        CharacterConfig.decode(CharacterConfig.encode(next));
+        final retired=(unit['skills'] as Map).entries.singleWhere((e)=>e.value['from']==503210);
+        next['awakening'][2].add(['ActiveSkill',int.parse(retired.key.toString()),-1]);
+        expect(identical(SephiraVisions.repairKit(next,presets,strict:true),next),isTrue);
+      }
+    }
+  });
+
+  test('Renewal correction preserves full tiers and missing or ambiguous recipe conflicts', () async {
+    final presets=await SephiraVisions.bundled;
+    final fixture=json.decode(File('scripts/fixtures/crystal_fina_renewal_before.json').readAsStringSync()) as Map;
+    for (final conflict in ['full','missing','ambiguous']) {
+      final unit=CharacterConfig.copy(presets.singleWhere((p)=>p['id']=='crystal_fina')['profile'] as Map<String,dynamic>);
+      unit.addAll(CharacterConfig.copy(Map<String,dynamic>.from(fixture['1.2.172']['collection'] as Map)));
+      unit[SephiraVisions.field]={'version':1,'preset':'crystal_fina','enabled':true};
+      final kept=(unit['skills'] as Map).entries.singleWhere((e)=>e.value['from']==506110);
+      if (conflict=='full') unit['awakening'][1].add(['ActiveSkill',220010,-1]);
+      if (conflict=='missing') (unit['skills'] as Map).remove(kept.key);
+      if (conflict=='ambiguous') unit['skills'][(int.parse(kept.key.toString())+90000).toString()]=CharacterConfig.copy(kept.value as Map<String,dynamic>);
       final before=CharacterConfig.copy(unit);
-      final expected=CharacterConfig.copy(unit);
-      (expected['awakening'][1] as List).removeAt(4);
-      expected['sephiraKitRevision']=2;
-      final next=SephiraVisions.repairKit(unit,presets,strict:true);
-      expect(next,expected);
+      expect(identical(SephiraVisions.repairKit(unit,presets),unit),isTrue);
+      expect(()=>SephiraVisions.repairKit(unit,presets,strict:true),throwsStateError);
       expect(unit,before);
-      CharacterConfig.decode(CharacterConfig.encode(next));
-      next['awakening'][1].add(grant);
-      expect(identical(SephiraVisions.repairKit(next,presets,strict:true),next),isTrue);
     }
   });
 }

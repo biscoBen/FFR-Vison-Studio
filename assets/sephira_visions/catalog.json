@@ -5214,6 +5214,11 @@
             ],
             [
               "ActiveSkill",
+              485218,
+              -1
+            ],
+            [
+              "ActiveSkill",
               230050,
               -1
             ],
@@ -5242,11 +5247,6 @@
             [
               "ActiveSkill",
               210150,
-              -1
-            ],
-            [
-              "ActiveSkill",
-              485233,
               -1
             ],
             [
@@ -5440,7 +5440,7 @@
             "desc": "Fill the LB gauge by 10% at the start of each action."
           }
         },
-        "sephiraKitRevision": 2
+        "sephiraKitRevision": 3
       },
       "balance": {
         "nativeBudget": 13051,
@@ -5868,10 +5868,7 @@
               "breakDamageValue": 25
             },
             "effects": [],
-            "unlock": [
-              "awakening",
-              2
-            ]
+            "unlock": null
           },
           {
             "id": 485236,
@@ -5992,7 +5989,10 @@
               "breakDamageValue": 50
             },
             "effects": [],
-            "unlock": null
+            "unlock": [
+              "awakening",
+              1
+            ]
           }
         ],
         "masteryStats": [
@@ -6459,7 +6459,7 @@
         }
       },
       "kitUpdate": {
-        "version": 2,
+        "version": 3,
         "managed": [
           "ActiveSkill:210010",
           "ActiveSkill:210020",
@@ -6497,9 +6497,16 @@
           "fromVersion": 1,
           "awakeningRemovals": [
             [
-              1,
+              2,
               "custom",
-              506110
+              503210
+            ]
+          ],
+          "awakeningCustomRestores": [
+            [
+              1,
+              506110,
+              4
             ]
           ]
         }

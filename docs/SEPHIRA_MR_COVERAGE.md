@@ -97,5 +97,5 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 
 Run `python scripts/audit_sephira_mr.py` after changing the catalog. The accompanying JSON records source IDs, original MR ranks, current MR/awakening placements and input fingerprints. A repository check rejects stale reports. This report does not change a kit or reward.
 
-Catalog fingerprint: `3bc3f0e89bf31e1c21f15b858a2488234e84196321149cb063af5afab617609d`.
+Catalog fingerprint: `7e807ca75f8beafcfa54d5efcee12e0dabba1454cc8cb0473fd83c3a592b9782`.
 Native coverage fingerprint: `cf5ec4a7afa36ede3e1b53ffb8f4524450a5298e109d69162e4931dfc2395536`.

@@ -101,11 +101,11 @@ void main() {
     result['stats']['MaxHitPoint'] = 999;
     expect(source['stats']['MaxHitPoint'], 600);
     expect(result['lb_custom']['en'], 'Crystal Restoration');
-    expect(result['awakening'].map((tier) => tier.length).toList(), [7, 7, 7, 3]);
+    expect(result['awakening'].map((tier) => tier.length).toList(), [7, 8, 6, 3]);
     expect(result['synchro'][3].single[0], 'PassiveSkill');
     expect(result['synchro'][7].single[0], 'PassiveSkill');
-    expect((result['awakening'] as List).expand((t) => t as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==506110),isFalse);
-    expect((result['awakening'][2] as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==503210),isTrue);
+    expect((result['awakening'] as List).expand((t) => t as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==506110),isTrue);
+    expect((result['awakening'][2] as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==503210),isFalse);
   });
 
   test('each allocated namespace avoids collisions without changing borrowed references', () {
@@ -151,8 +151,9 @@ void main() {
       for (final entry in (unit['skills'] as Map).entries) { expect(fixed['skills'][entry.key], entry.value); }
       expect(fixed['synchro'][3].single, ['PassiveSkill',1551,-1]);
       expect(fixed['synchro'][7].single, ['PassiveSkill',1552,-1]);
-      expect((fixed['skills'] as Map).values.where((r) => r['from']==506110),isEmpty,
-          reason:'Repairing old stat-only MR rewards must not re-add the retired awakening spell.');
+      final renewal=(fixed['skills'] as Map).entries.singleWhere((e)=>e.value['from']==506110);
+      expect(renewal.value['set']['belongCommandList'],[unit['command']['id']]);
+      expect((fixed['skills'] as Map).values.where((r)=>r['from']==503210),isEmpty);
       expect(fixed['synchro'][9].last, ['MasterSkill',unit['master']['id'],-1]);
       expect((fixed['awakening'] as List).expand((t) => t as List).where((g) => g[0]=='PassiveSkill' && g[1]==1456),hasLength(1));
       expect(CrystalFina.needsRewardRepair(fixed),isFalse);
@@ -165,7 +166,7 @@ void main() {
     unit['skills']['485318'] = clone(unit['skills']['485300']);
     final repaired = CrystalFina.repairRewards(unit,suppliedProfile());
     expect(repaired['skills']['485318'], unit['skills']['485318']);
-    expect((repaired['skills'] as Map).values.where((r) => r['from']==506110),isEmpty);
+    expect((repaired['skills'] as Map).entries.singleWhere((e)=>e.value['from']==506110).key,isNot('485318'));
     unit['synchro'][3] = [['ActiveSkill',210010]];
     expect(CrystalFina.needsRewardRepair(unit),isFalse);
     expect(identical(CrystalFina.repairRewards(unit,suppliedProfile()),unit),isTrue);

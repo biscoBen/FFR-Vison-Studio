@@ -264,6 +264,24 @@ class SephiraVisions {
                 (result['skills'][g[1].toString()] as Map?)?['from'] == removal[2];
           });
         }
+        for (final addition in incremental['awakeningCustomRestores'] as List? ?? []) {
+          final source = addition[1];
+          if ((result['awakening'] as List).any((t) => (t as List).any((g) =>
+              g[0] == 'ActiveSkill' && (result['skills'][g[1].toString()] as Map?)?['from'] == source))) {
+            continue;
+          }
+          final matches = (result['skills'] as Map).entries.where((e) => e.value['from'] == source).toList();
+          if (matches.length != 1) {
+            throw StateError('${unit['en']} needs one Crystal Renewal source-$source recipe before applying the kit update.');
+          }
+          final tier = result['awakening'][addition[0]] as List;
+          if (tier.length >= 8) {
+            throw StateError('${unit['en']} tier ${addition[0] + 1} needs an awakening slot for Crystal Renewal.');
+          }
+          final position = addition[2] as int;
+          tier.insert(position < tier.length ? position : tier.length,
+              ['ActiveSkill', int.parse(matches.single.key.toString()), -1]);
+        }
         for (final op in rewardMoves) {
           result['synchro'][op['rank']] = [for (final grant in result['synchro'][op['rank']] as List)
             if (json.encode(grant)==json.encode(op['from']) || json.encode(grant)==json.encode(op['to']))

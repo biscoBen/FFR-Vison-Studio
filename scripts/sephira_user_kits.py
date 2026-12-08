@@ -9,8 +9,8 @@ import copy
 LAYOUTS = {
     'crystal_fina': [
         [('ActiveSkill',210010),('ActiveSkill',210250),('custom',570690),('ActiveSkill',230040),('ActiveSkill',210140),('PassiveSkill',1381),('PassiveSkill',1107)],
-        [('ActiveSkill',210020),('ActiveSkill',210260),('custom',503630),('custom',501930),('ActiveSkill',230050),('ActiveSkill',210130),('PassiveSkill',1277)],
-        [('ActiveSkill',210030),('ActiveSkill',210270),('ActiveSkill',210150),('custom',503210),('custom',215020),('custom',240190),('PassiveSkill',1455)],
+        [('ActiveSkill',210020),('ActiveSkill',210260),('custom',503630),('custom',501930),('custom',506110),('ActiveSkill',230050),('ActiveSkill',210130),('PassiveSkill',1277)],
+        [('ActiveSkill',210030),('ActiveSkill',210270),('ActiveSkill',210150),('custom',215020),('custom',240190),('PassiveSkill',1455)],
         [('custom',210190),('ActiveSkill',210160),('PassiveSkill',1456)],
     ],
     'aria': [
@@ -39,7 +39,7 @@ def revise(catalog):
         managed=set(preset.get('kitUpdate',{}).get('managed',[])) | {grant_key(unit,g) for tier in unit['awakening'] for g in tier}
         # The user's draft selected the internal revive event rather than the
         # 40-MP spell. Cover that draft as well as the previous custom copy.
-        if key=='crystal_fina':managed.update(('ActiveSkill:210240','custom:506110'))
+        if key=='crystal_fina':managed.update(('ActiveSkill:210240','custom:503210'))
         desired=[]
         for tier in LAYOUTS[key]:
             grants=[]
@@ -56,9 +56,10 @@ def revise(catalog):
         preset['kitUpdate']={'version':1,'managed':sorted(managed),'masterDescriptions':old_descriptions}
         unit['sephiraKitRevision']=1
         if key=='crystal_fina':
-            preset['kitUpdate'].update(version=2,incremental={
-                'fromVersion':1,'awakeningRemovals':[[1,'custom',506110]]})
-            unit['sephiraKitRevision']=2
+            preset['kitUpdate'].update(version=3,incremental={
+                'fromVersion':1,'awakeningRemovals':[[2,'custom',503210]],
+                'awakeningCustomRestores':[[1,506110,4]]})
+            unit['sephiraKitRevision']=3
         if key=='aria':
             for tier in unit['synchro']:
                 for g in tier:
@@ -85,18 +86,25 @@ def revise(catalog):
 def standalone(profile,catalog):
     """Keep independent Fina's identity/artwork/acquisition and MR grants."""
     result=copy.deepcopy(profile)
-    if result.get('sephiraKitRevision',0)>=2:return result
-    if result.get('sephiraKitRevision',0)==1:
-        result['awakening'][1]=[g for g in result['awakening'][1]
-            if grant_key(result,g)!='custom:506110']
-        result['sephiraKitRevision']=2
+    if result.get('sephiraKitRevision',0)>=3:return result
+    if result.get('sephiraKitRevision',0)>=1:
+        result['awakening'][2]=[g for g in result['awakening'][2]
+            if grant_key(result,g)!='custom:503210']
+        if not any(grant_key(result,g)=='custom:506110' for t in result['awakening'] for g in t):
+            matches=[int(s) for s,r in result['skills'].items() if r['from']==506110]
+            if len(matches)!=1:raise ValueError('Crystal Fina needs one Crystal Renewal source-506110 recipe before updating.')
+            if len(result['awakening'][1])>=8:raise ValueError('Crystal Fina tier 2 needs an awakening slot for Crystal Renewal.')
+            result['awakening'][1].insert(4,['ActiveSkill',matches[0],-1])
+        result['sephiraKitRevision']=3
         return result
     template=next(p['profile'] for p in catalog['presets'] if p['id']=='crystal_fina')
     # Independent Fina uses the same source recipes in a different namespace.
     desired=[]
-    for tier in LAYOUTS['crystal_fina']:
+    for rank,tier in enumerate(LAYOUTS['crystal_fina']):
         grants=[]
-        for kind,source in tier:
+        # Keep the retired private definition stable for older save references
+        # even when rebuilding the independent preset from its original seed.
+        for kind,source in [*tier,*([('custom',503210)] if rank==2 else [])]:
             identity=source
             if kind=='custom':
                 existing=[int(sid) for sid,r in result['skills'].items() if r['from']==source]
@@ -112,9 +120,9 @@ def standalone(profile,catalog):
                     for field in ('belongCommandList','commandIdBelongDebuggingAllSkills'):
                         value['set'][field]=[result['command']['id'] if v==template['command']['id'] else v for v in value['set'][field]]
                     result['skills'][str(identity)]=value
-            grants.append(['ActiveSkill' if kind=='custom' else kind,identity,-1])
+            if source!=503210:grants.append(['ActiveSkill' if kind=='custom' else kind,identity,-1])
         desired.append(grants)
     result['awakening']=desired
-    result['sephiraKitRevision']=2
+    result['sephiraKitRevision']=3
     result['master']['desc']=template['master']['desc']
     return result
