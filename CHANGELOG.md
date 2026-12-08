@@ -11,6 +11,35 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Multi-Cover duration stacking investigation — 2026-12-08
+
+- Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
+  Strategic Acumen on the caster. Requested behavior is 2 base turns, 3 with
+  either duration bonus, and 4 with both before the normal turn tick. No
+  gameplay correction is published; Studio 1.2.173 remains the current build.
+- Lenneth MR3 grants stock skill 400390 / Cover effect 19026. The effect's base
+  duration is 2 with BeginTurn progression. The declared skill targets exclude
+  self, but this does not identify the runtime buff holder: Ben confirms that
+  the Cover buff appears on the caster. Do not infer passive eligibility from
+  the target mask alone. The live Cover duration API and stacking path still
+  need verification; do not hard-code a global passive multiplier.
+- The earlier native-code upload is not visible through the current saved-file
+  surface, and no native Cover implementation is present in this cloud checkout.
+  Prepare [Cover-Duration-Reference.zip](https://chatgpt.com/api/library/files/libfile_fde3_f-9298964a991c8191baac68d7eafb403e_7f89c2e9e2308191989ddac45a0d0b56/download),
+  **7,456 bytes**, SHA-256 `e6df0f0b7fd2c8eb4aa0c99ce0243612a63e25b7566c3125e0045f765c2f2329`. The helper records native effect
+  identities, duration/count fields and function signatures only when F8 is
+  pressed, with four snapshots and a 1,800-line maximum. It has no hook,
+  polling timer, asset loading, save access or gameplay writes. The owned-folder
+  installer preserves other mods and the existing UE4SS loader.
+- Seven checks pass: actual Lua execution with retained callbacks and unchanged
+  effect state, retiring-object/non-battle guards, changed signatures and array
+  bounds, delivered source equality, PowerShell syntax, install/collect/disable,
+  edited/unknown ownership preservation and missing-drive handling. Installer
+  execution is tested with PowerShell 7.7.1 on Linux, not a live Windows game.
+- Pending input: two F8 snapshots with both bonuses equipped, before Multi-Cover
+  and at the next party command menu after casting. Collect the scoped log ZIP
+  before restarting. No repeat equipment matrix or heavy per-frame tracing.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
