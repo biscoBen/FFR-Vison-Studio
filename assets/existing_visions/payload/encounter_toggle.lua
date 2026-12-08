@@ -2,7 +2,7 @@
 -- equipment, learned skills, save data, encounter groups or battle transitions.
 local config = require('config')
 if config.encounterToggle ~= 1 then return end
-local runtime = {disabled=false, hooks={}, effects={}}
+local runtime = {disabled=false, hooks={}, effects={}, observed={}}
 _G.FFRStudioEncounterToggle = runtime
 local display, lastError, holdStart, held, painted
 local function valid(o)
@@ -74,6 +74,7 @@ local function hide_badge()
     end
 end
 local function restore()
+    runtime.observed={}
     for key,owned in pairs(runtime.effects) do
         local parameter,effect=resolve(owned.parameter),resolve(owned.effect)
         if parameter and effect then
@@ -201,37 +202,81 @@ local function native_effect_row(actor)
         'Native Dragon Seal row unavailable')
     return row,source
 end
-local function apply(actor)
+local function zero_ratio(effect)
+    local entry=effect:GetEffectData()
+    return entry.EffectType==192 and list(entry.ParamList)[1]==0
+end
+local function apply(actor,audit)
     signature('CPP_BFL_Map:GetMapUnitParameter','IntProperty,ObjectProperty')
-    signature('CPP_BFL_Skill:CreateContEffect','ObjectProperty,ObjectProperty,StructProperty,IntProperty,BoolProperty,BoolProperty,ObjectProperty')
     local map=native('mucha.Default__CPP_BFL_Map')
-    local skill=native('mucha.Default__CPP_BFL_Skill')
-    local data,source=native_effect_row(actor)
-    local parameters=list(data.ParamList) -- Read-only validation, never write the native row.
-    assert(data.ID==71000 and data.EffectType==192 and parameters[1]==0,
-        'The native Dragon Seal effect changed; encounter control was not applied'..
-        ' (ID='..tostring(data.ID)..'; type='..tostring(data.EffectType)..
-        '; ratio='..tostring(parameters[1])..')')
+    -- Keep the borrowed native row local to an actual creation. A steady walk
+    -- needs neither a table lookup nor another nested struct/array conversion.
+    local data,source,skill
+    local function creation_source()
+        if data then return end
+        signature('CPP_BFL_Skill:CreateContEffect','ObjectProperty,ObjectProperty,StructProperty,IntProperty,BoolProperty,BoolProperty,ObjectProperty')
+        data,source=native_effect_row(actor)
+        local parameters=list(data.ParamList)
+        assert(data.ID==71000 and data.EffectType==192 and parameters[1]==0,
+            'The native Dragon Seal effect changed; encounter control was not applied'..
+            ' (ID='..tostring(data.ID)..'; type='..tostring(data.EffectType)..
+            '; ratio='..tostring(parameters[1])..')')
+        skill=native('mucha.Default__CPP_BFL_Skill')
+    end
     local seen,count={},0
     for id=1001,1008 do
         local parameter=map:GetMapUnitParameter(id)
         if live(parameter) then
-            assert(parameter:IsA(native('mucha.CPP_UnitParameter')) and
-                not parameter:IsA(native('mucha.CPP_BtlUnitParameter')),'Expected a native map parameter')
             local key=parameter:GetFullName();seen[key]=true;count=count+1
+            local address=parameter:GetAddress();local cached=runtime.observed[id]
+            local known=cached and cached.parameterName==key and cached.parameterAddress==address
+            -- The class of the same live native object cannot change. Validate
+            -- new identities immediately and repeat the class checks in audits.
+            if audit or not known then
+                assert(parameter:IsA(native('mucha.CPP_UnitParameter')) and
+                    not parameter:IsA(native('mucha.CPP_BtlUnitParameter')),'Expected a native map parameter')
+            end
             local array=parameter.m_ContEffectList
-            local current=list(array);local owned=runtime.effects[key];local ownedEffect=owned and resolve(owned.effect)
-            local found,zero=false,false
-            for _,effect in ipairs(current) do
-                assert(live(effect),'Invalid or retiring native map effect')
-                if same(effect,ownedEffect) then found=true;zero=true
-                else
-                    local entry=effect:GetEffectData()
-                    if entry.EffectType==192 and list(entry.ParamList)[1]==0 then zero=true end
+            local total=array:GetArrayNum()
+            assert(total>=0 and total<=256,'Unexpected map effect array size')
+            local owned=runtime.effects[key]
+            local zeroEffect,zeroIndex,cacheHit
+            -- The pinned loader extends arrays even on an out-of-range read.
+            -- Check bounds first, then resolve only the current in-array object.
+            -- Cache scalar identities/indexes, never a borrowed native pointer.
+            if not audit and known and cached.index>=1 and cached.index<=total then
+                local effect=unwrap(array[cached.index])
+                if live(effect) and effect:GetAddress()==cached.effect.address and
+                    effect:GetFullName()==cached.effectName then
+                    local ours=owned and owned.effect.address==cached.effect.address and
+                        owned.effect.path==cached.effect.path
+                    -- Our factory-created row is fixed at zero. An external
+                    -- effect can change in place, so re-read that one effect.
+                    if ours or zero_ratio(effect) then
+                        zeroEffect=effect;zeroIndex=cached.index;cacheHit=true
+                    end
                 end
             end
-            if owned and not found then runtime.effects[key]=nil end
-            if not zero then
+            if not zeroEffect then
+                local current=list(array);local ownedEffect=owned and resolve(owned.effect)
+                local found=false
+                for index,effect in ipairs(current) do
+                    assert(live(effect),'Invalid or retiring native map effect')
+                    if same(effect,ownedEffect) then
+                        found=true;zeroEffect=effect;zeroIndex=index
+                    end
+                end
+                if owned and not found then runtime.effects[key]=nil end
+                -- The timer still audits the whole list. When our effect is
+                -- present, do not marshal unrelated native effect data at all.
+                if not zeroEffect then
+                    for index,effect in ipairs(current) do
+                        if zero_ratio(effect) then zeroEffect=effect;zeroIndex=index;break end
+                    end
+                end
+            end
+            if not zeroEffect then
+                creation_source()
                 -- Use the game's effect factory and the actual native passive
                 -- source (1052). This never equips or learns the passive.
                 if not runtime.nativeFactoryEntered then
@@ -243,14 +288,22 @@ local function apply(actor)
                 runtime.effects[key]={parameter=identity(parameter),effect=identity(effect)}
                 assert(effect:IsA(native('mucha.CPP_ContFxEncountRatio')) and
                     same(effect:GetTargetUnitParameter(),parameter),'Native Dragon Seal target did not bind')
-                local attached=false
-                for _,present in ipairs(list(array)) do if same(present,effect) then attached=true;break end end
-                if not attached then array[array:GetArrayNum()+1]=effect end
+                for index,present in ipairs(list(array)) do
+                    if same(present,effect) then zeroIndex=index;break end
+                end
+                if not zeroIndex then zeroIndex=array:GetArrayNum()+1;array[zeroIndex]=effect end
+                zeroEffect=effect
                 if not runtime.nativeFactoryVerified then
                     log('Native Dragon Seal created and attached to '..key)
                     runtime.nativeFactoryVerified=true
                 end
             end
+            if not cacheHit then
+                runtime.observed[id]={parameterName=key,parameterAddress=address,
+                    effect=identity(zeroEffect),effectName=zeroEffect:GetFullName(),index=zeroIndex}
+            end
+        else
+            runtime.observed[id]=nil
         end
     end
     assert(count>0,'No native map party parameters are ready')
@@ -330,7 +383,7 @@ local function update(keypress)
         end
     else holdStart,held=nil,true end
     if keypress then toggle() end
-    if runtime.disabled then apply(actor) else restore();runtime.applied=nil end
+    if runtime.disabled then apply(actor,true) else restore();runtime.applied=nil end
     paint()
     if previous~=runtime.disabled then diagnostic('after toggle') end
 end

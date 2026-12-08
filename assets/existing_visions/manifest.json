@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "files": {
-    "install_existing_visions.py": "2e7971fe515ab0e4c4334395a233331dbf118d4262f8b41a7ff7dabd8082daa7",
+    "install_existing_visions.py": "12e2b5786e2456d51afb13377c9fed535598b731259b57b1193810dfcd499cb4",
     "payload/CaveHcaV3.cs": "d2e381c4deb8c6986a30aee4c4f74fe2c6094075b115c9bab51e718e44566b4c",
     "payload/_ffr_ability_modes.py": "451effe383e043e99915e53bfff330dd793ee1a76dd1bf4fffd7aa60782a0456",
     "payload/_ffr_animation_repair.py": "fd6cf00b22947ba6efdc5abc805cdc3693561ebf86b987d4c1078d2076903b31",
@@ -57,7 +57,7 @@
     "payload/cave_music_preview.zip": "5b5ff0601afcb44ed437efcacf179293c6d375f4db10017c0cf5156a9c2ed79e",
     "payload/cave_terrain.json": "7bc107dcb607c5238d674621e844790decf45b98b8affb1c4032a2feb4fd4f70",
     "payload/crystal_fina_boss.json": "27cd733bbe2f6912f48af12efd0f3cf95c2eeaa6a8b46a35eb1f90c019287a94",
-    "payload/encounter_toggle.lua": "2c906ece5757ba676f5d27ad68bcdf80fb905eca929513a592f365ece83b4b13",
+    "payload/encounter_toggle.lua": "e02e1a28e8af715d78b33c033b43cff4b5dc7223cec61926c72faa271f0c5e2b",
     "payload/esper_mastery.json": "fc3b1a204401e30b4fb3d2d271b932f23ba0a6d83ed891ddcf1942a876001ef1",
     "payload/esper_mastery.lua": "7966467448ef945a6fa037ad1e2805e77b65d6cbbbbe626c425ac115219d08a8",
     "payload/evasion_stats.lua": "af3088408364cd7f603e5c873839fd41b8f14751f93d10eff48d5bc6210c6026",
@@ -77,7 +77,7 @@
     "payload/launch_tests.json": "e38536ccbb65d6c8cbaa3576736f798b43c90169971500760bad90db4a5b1f2b",
     "payload/local_map.lua": "913e7de9ad8a5f5f9a595786a2855ad92ab923d378c6c23d042035417b99d11a",
     "payload/local_map.zip": "ea9546e06526281db3842430e125546e5237ba9d2c6d58a4b9fffac85f3f5160",
-    "payload/manifest.json": "785023b041b52b08a1a44dc1127552a7e2d85a2e9499bbd98d1c2570284da49a",
+    "payload/manifest.json": "1e8ba96aff08f89b58f69dcb160912c972e70c750f086b7642d2e70d58346d81",
     "payload/minimap_counter.zip": "2476274686b383c538d1416ac036c7293cee34d03ee27416cf70efda9f0143fb",
     "payload/minimap_treasure.zip": "f9abf345ce225f8a8b55252f1de8c37224956bc135b4c8c482377ac243cf131b",
     "payload/native_skill_repairs.json": "cf2b5dbb5149d7ec763bb85079795fd2a50c6c692854938dabe5bf935378c074",

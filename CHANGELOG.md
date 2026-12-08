@@ -11,6 +11,40 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Encounter-toggle movement cost — 2026-12-08
+
+- **1.2.171 candidate.** Ben reports small stutters with no encounters enabled,
+  immediately clearing when normal encounters return. The movement callback
+  previously re-read the native effect row and all other party effects on
+  every input, alongside the 100-ms poll.
+- Keep immediate map-party checks but use a bounded, in-array presence check
+  for an already-known suppression effect. Cache only names, addresses and a
+  checked index; no UObject, TArray or borrowed row survives the callback.
+  The unchanged 100-ms timer still audits list membership and native classes.
+  Reordering, shrinkage, equal-length replacement and parameter changes fall
+  back to the full repair before movement proceeds. External zero-rate effects
+  are still re-read so an in-place native change cannot silently bypass repair.
+- Read and validate the native Dragon Seal source only when an effect actually
+  needs creating, once for that repair batch. Preserve its factory arguments,
+  ownership-only cleanup, existing equipment effects and all menu, event,
+  battle, vehicle, input and transition guards. No encounter cancellation,
+  threshold edits, new native hooks, queue changes or per-frame logging.
+- Verify indexed access against the bundled loader's cdbc0b66 source:
+  [TArray indexing](https://github.com/UE4SS-RE/RE-UE4SS/blob/cdbc0b66/UE4SS/src/LuaType/LuaTArray.cpp)
+  is one-based and can extend even on reads; check current bounds first.
+  [Object property reads](https://github.com/UE4SS-RE/RE-UE4SS/blob/cdbc0b66/UE4SS/src/LuaType/LuaUObject.cpp)
+  return a UObject, while ForEach uses a parameter wrapper.
+- Reproduce counts with `scripts/profile_encounter_runtime.py`, optionally
+  `--baseline-ref 7f35e9d`. In the same two-second, 60-Hz fixture with eight
+  characters and eight other effects each, unrelated effect-data reads fall
+  **8,960 → 0**, source-row lookups **140 → 0**, and object lookups
+  **5,080 → 1,640**. Keep **1,120 immediate map-slot queries** and the timer
+  audit for safety. These are simulated call counts, not game frame-time data.
+- **28 focused encounter checks pass**, including eight new cost/lifecycle
+  cases. The full local **1,022 Python tests** pass (74 platform skips), with
+  clean static analysis. Windows packaging and real-game stutter feedback
+  remain pending. Close the game, update Studio, build/install and restart.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
