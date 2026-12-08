@@ -51,7 +51,12 @@ class CrystalFina {
     final owned = result['skills'] as Map;
     final renewal = (template['skills'] as Map).entries
         .where((e) => e.value['from'] == 506110 && e.value['en'] == 'Crystal Renewal').firstOrNull;
-    final activeRepairs = [if (renewal != null) ['ActiveSkill', int.parse(renewal.key.toString()), -1]];
+    // Retired definitions remain for save references. Only repair a spell
+    // still granted by the current kit, never re-add a removed awakening.
+    final activeRepairs = [if (renewal != null &&
+        (template['awakening'] as List).expand((t) => t as List)
+            .any((g) => g[0] == 'ActiveSkill' && g[1].toString() == renewal.key.toString()))
+      ['ActiveSkill', int.parse(renewal.key.toString()), -1]];
     for (final tier in [...rewards, activeRepairs]) {
       for (final grant in tier as List) {
         if (grant[0] == 'MasterSkill') grant[1] = unit['master']['id'];

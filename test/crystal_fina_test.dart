@@ -151,9 +151,8 @@ void main() {
       for (final entry in (unit['skills'] as Map).entries) { expect(fixed['skills'][entry.key], entry.value); }
       expect(fixed['synchro'][3].single, ['PassiveSkill',1551,-1]);
       expect(fixed['synchro'][7].single, ['PassiveSkill',1552,-1]);
-      final learned = (fixed['skills'] as Map).entries.singleWhere((e) => e.value['from']==506110).key;
-      expect(fixed['skills'][learned.toString()]['from'],506110);
-      expect(fixed['skills'][learned.toString()]['set']['belongCommandList'], [unit['command']['id']]);
+      expect((fixed['skills'] as Map).values.where((r) => r['from']==506110),isEmpty,
+          reason:'Repairing old stat-only MR rewards must not re-add the retired awakening spell.');
       expect(fixed['synchro'][9].last, ['MasterSkill',unit['master']['id'],-1]);
       expect((fixed['awakening'] as List).expand((t) => t as List).where((g) => g[0]=='PassiveSkill' && g[1]==1456),hasLength(1));
       expect(CrystalFina.needsRewardRepair(fixed),isFalse);
@@ -166,7 +165,7 @@ void main() {
     unit['skills']['485318'] = clone(unit['skills']['485300']);
     final repaired = CrystalFina.repairRewards(unit,suppliedProfile());
     expect(repaired['skills']['485318'], unit['skills']['485318']);
-    expect((repaired['skills'] as Map).entries.singleWhere((e) => e.value['from']==506110).key,isNot('485318'));
+    expect((repaired['skills'] as Map).values.where((r) => r['from']==506110),isEmpty);
     unit['synchro'][3] = [['ActiveSkill',210010]];
     expect(CrystalFina.needsRewardRepair(unit),isFalse);
     expect(identical(CrystalFina.repairRewards(unit,suppliedProfile()),unit),isTrue);

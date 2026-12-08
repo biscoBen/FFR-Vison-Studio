@@ -25,6 +25,9 @@ test-update version; the commit and workflow run identify the exact package. Dat
   acquisition. Studio backs up the character configuration before updating;
   direct builds also normalize old rosters. Keep the retired recipe for old
   save references rather than deleting learned data or resetting the vision.
+- The legacy stat-only independent-Fina repair also checks the current learned
+  kit before restoring a spell, preventing retired definitions from being
+  reintroduced as awakening grants.
 - The 119 focused Python checks and static analysis pass; Windows package
   validation is pending. Gameplay and previously learned save entries are not
   validated by source checks.
