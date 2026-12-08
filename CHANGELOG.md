@@ -11,19 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Crystal Fina Renewal selection correction — 2026-12-08
-
-- Follow the clarified choice: keep the two-star, 50-MP Crystal Renewal and
-  remove the three-star, 35-MP / 10%-max-HP version. Restore the two-star grant
-  for users who installed 1.2.172, using its existing private recipe and edits.
-- Kit revision 3 handles both earlier shipped layouts once, including independent
-  Fina. Preserve other grants, MR rewards, resonance, identity and acquisition.
-  Full edited tier-2 layouts or missing/ambiguous recipes remain intact and
-  report a conflict before building. Retired definitions remain for old saves.
-- The 119 focused Python checks and 38 focused Flutter checks pass, including
-  both published layouts, remapped IDs and atomic edit conflicts. Windows
-  package validation is pending; gameplay unverified.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -251,6 +238,47 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published Crystal Fina Renewal selection correction — 2026-12-08
+
+- **1.2.173**, code `5b8bc1a9650f33e0cf04fef23b0b7549ef3a7aec`,
+  [run 48171832122](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/48171832122).
+  [Verified Windows ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48171832122/Sephira-Studio-Test.zip): **83,410,461 bytes**, SHA-256
+  `8b7770ca224d4beeb735c8f00c40f317bbde30d6f5a370d22c73a38dc2bc8070`.
+- Follow the user's clarified choice: **keep the two-star, 50-MP Crystal
+  Renewal** and **remove the three-star, 35-MP / 10%-max-HP version**. Her
+  resonance remains unchanged. Collection and independent Fina use
+  awakening tier counts **7/8/6/3**; other rewards and combat data are retained.
+- Kit revision 3 handles actual shipped 1.2.171 and 1.2.172 layouts. Preserve
+  the kept spell's existing private ID and combat edits, restoring its grant
+  for 1.2.172 users. Remove only the source-503210 three-star grant. Preserve
+  unrelated grants, deliberately moved spells, MR rewards, Spirit, artwork,
+  resonance and acquisition. Later edits remain editable without migration
+  being reapplied. Both Studio and direct builds use this correction.
+- Existing configurations are backed up before the Studio update. A full edited
+  two-star tier or missing/ambiguous restoration recipe produces an atomic
+  conflict instead of overwriting edits. Keep the retired private definition
+  for old save references. This updates awakening grants, not already-learned
+  save data, and requires no preset reset or game preparation.
+- **119 focused Python** and **38 focused Flutter** checks pass locally, with
+  clean analysis. Windows passes **1,025 Python tests** (33 skips),
+  **360 Flutter tests** (one skipped), fresh frozen-engine startup, engine cache,
+  **14 launcher** and **10 vision-import** checks. In-game confirmation remains
+  pending; automated validation is not gameplay proof.
+- All **199 public App files** match independent compile artifact
+  **16222587845**, `sha256:a353a318c2c848a92e780536aa2b6d58765537d9d6b5621e3591f48286895dc7`. All **94 extension / 16 Fina**
+  manifest entries match source. Actual packaged reward helper/catalog checks
+  pass **66 tests** with **0 skips**. Public ZIP integrity,
+  source/run provenance, corrected spell grants and original 75/75 MR coverage
+  pass. Folka's MR7/MR9 swap from 1.2.172 remains in the package.
+- First complete candidate **2026-12-08T22:00:28Z**; verified public delivery
+  **2026-12-08T22:13:44Z**: **13m 16s**, including checks, corrections,
+  build waiting and delivery verification. The build helper did not select
+  the automatic push run and started the retained manual run; canceled the
+  redundant automatic run **48171814344** before publication. No further
+  dispatch. Final CI wall time **10m 42s**, final runner usage **16m 15s**, total
+  runner usage including the canceled duplicate **18m 16s**; recorded
+  separately from candidate-to-delivery time.
 
 ## Published Crystal Fina and Folka reward updates — 2026-12-08
 

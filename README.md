@@ -4,6 +4,22 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Crystal Fina Renewal correction — 2026-12-08
+
+[Verified Studio 1.2.173 / run 48171832122](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48171832122/Sephira-Studio-Test.zip)
+(code `5b8bc1a`; **83.4 MB**).
+
+Keep Crystal Fina's **two-star, 50-MP Crystal Renewal**. Remove the **three-star,
+35-MP percentage-healing version**, following the clarified choice. Users who
+installed 1.2.172 regain the two-star grant using its existing private recipe.
+Her resonance remains unchanged. Folka retains Water Immunity at MR7
+and Water Eater at MR9.
+
+Close the game, update Studio, then **GO / Build and install** and restart.
+Windows and public-package checks pass; gameplay confirmation remains pending.
+Existing rosters migrate with a backup; no preset reset or preparation needed.
+[Validation and timings](CHANGELOG.md#published-crystal-fina-renewal-selection-correction--2026-12-08).
+
 ### Crystal Fina and Folka rewards — 2026-12-08
 
 [Verified Studio 1.2.172 / run 48147234436](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48147234436/Sephira-Studio-Test.zip)
