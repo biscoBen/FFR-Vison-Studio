@@ -4,6 +4,22 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Encounter-toggle performance — 2026-12-08
+
+[Verified Studio 1.2.171 / run 48130989568](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48130989568/Sephira-Studio-Test.zip)
+(code `2e52dfe`; **83.4 MB**).
+
+Reduce repeated work while no encounters is enabled: steady movement uses
+small presence checks, while party/effect changes still refresh suppression
+immediately. Keep the periodic audit and existing transition/controller guards.
+The test fixture eliminates repeated unrelated effect-data and source-row
+reads; real-game stutter improvement remains unconfirmed.
+
+Close the game, update Studio, then **GO / Build and install** and restart.
+Windows, combined-runtime and public-package checks pass. No preparation or
+preset reset is required.
+[Validation and timings](CHANGELOG.md#published-encounter-toggle-movement-cost--2026-12-08).
+
 ### Locked vision art and Lunera MR9 — 2026-11-21
 
 [Verified Studio 1.2.170 / run 44998014761](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-44998014761/Sephira-Studio-Test.zip)

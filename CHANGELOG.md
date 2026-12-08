@@ -11,40 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Encounter-toggle movement cost — 2026-12-08
-
-- **1.2.171 candidate.** Ben reports small stutters with no encounters enabled,
-  immediately clearing when normal encounters return. The movement callback
-  previously re-read the native effect row and all other party effects on
-  every input, alongside the 100-ms poll.
-- Keep immediate map-party checks but use a bounded, in-array presence check
-  for an already-known suppression effect. Cache only names, addresses and a
-  checked index; no UObject, TArray or borrowed row survives the callback.
-  The unchanged 100-ms timer still audits list membership and native classes.
-  Reordering, shrinkage, equal-length replacement and parameter changes fall
-  back to the full repair before movement proceeds. External zero-rate effects
-  are still re-read so an in-place native change cannot silently bypass repair.
-- Read and validate the native Dragon Seal source only when an effect actually
-  needs creating, once for that repair batch. Preserve its factory arguments,
-  ownership-only cleanup, existing equipment effects and all menu, event,
-  battle, vehicle, input and transition guards. No encounter cancellation,
-  threshold edits, new native hooks, queue changes or per-frame logging.
-- Verify indexed access against the bundled loader's cdbc0b66 source:
-  [TArray indexing](https://github.com/UE4SS-RE/RE-UE4SS/blob/cdbc0b66/UE4SS/src/LuaType/LuaTArray.cpp)
-  is one-based and can extend even on reads; check current bounds first.
-  [Object property reads](https://github.com/UE4SS-RE/RE-UE4SS/blob/cdbc0b66/UE4SS/src/LuaType/LuaUObject.cpp)
-  return a UObject, while ForEach uses a parameter wrapper.
-- Reproduce counts with `scripts/profile_encounter_runtime.py`, optionally
-  `--baseline-ref 7f35e9d`. In the same two-second, 60-Hz fixture with eight
-  characters and eight other effects each, unrelated effect-data reads fall
-  **8,960 → 0**, source-row lookups **140 → 0**, and object lookups
-  **5,080 → 1,640**. Keep **1,120 immediate map-slot queries** and the timer
-  audit for safety. These are simulated call counts, not game frame-time data.
-- **28 focused encounter checks pass**, including eight new cost/lifecycle
-  cases. The full local **1,022 Python tests** pass (74 platform skips), with
-  clean static analysis. Windows packaging and real-game stutter feedback
-  remain pending. Close the game, update Studio, build/install and restart.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -272,6 +238,58 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published encounter-toggle movement cost — 2026-12-08
+
+- **1.2.171**, code `2e52dfeb27f203fc5db46b2a71910ab7df3d3f04`,
+  [run 48130989568](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/48130989568).
+  [Verified Windows ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48130989568/Sephira-Studio-Test.zip): **83,409,759 bytes**, SHA-256
+  `e3da8f731844b697fbbdcb4425a31f1593303c5746c55cb3a39260047447decb`.
+- Ben reports small stutters with no encounters enabled, immediately clearing
+  when normal encounters return. The movement callback previously re-read the
+  native effect row and unrelated party effect data on every input as well as
+  the 100-ms poll. This update targets that repeated Lua/native work.
+- Steady movement now makes bounded in-array presence checks for a known zero
+  effect. The timer still audits full membership and native parameter classes
+  every 100 ms. Shrinkage, reordering, same-length replacement and party/cache
+  changes trigger repair before movement, retaining immediate coverage.
+  Native row validation/lookup occurs only when creation is needed, once per
+  batch. Existing owned effects avoid unrelated data/array marshalling.
+- Cache only scalar names, addresses and indexes, never a UObject, TArray or
+  borrowed source row. Clear observations on cleanup and context loss. External
+  zero-rate effects are still re-read, including in-place changes. Guard bounds
+  before indexed access: the [pinned cdbc0b66 loader](https://github.com/UE4SS-RE/RE-UE4SS/blob/cdbc0b66/UE4SS/src/LuaType/LuaTArray.cpp)
+  can extend on out-of-range reads. Keep source factory arguments and ownership
+  cleanup, equipped effects, event/boss battles, movement thresholds, vehicle
+  rules, UI/controller guards and rooted callbacks. No new native hook or queue.
+- Reproduce with `scripts/profile_encounter_runtime.py`, optionally
+  `--baseline-ref 7f35e9d`. In the same two-second, 60-Hz fixture with eight
+  characters and eight other effects each, unrelated effect-data reads drop
+  **8,960 → 0**, source-row lookups **140 → 0**, and object lookups
+  **5,080 → 1,640**. Retain **1,120 map-slot queries** for immediate change
+  detection. An additional traversal counter measures **1,120 → 160** full
+  effect-array scans: the remaining 20 timer audits across eight slots.
+  Steady native effect creations remain zero. These are simulated
+  call counts, not measured game frame times or proof the stutter is resolved.
+- **28 focused encounter tests** pass, including eight new performance and
+  lifecycle cases. Full local **1,022 Python tests** pass (74 platform skips)
+  with clean analysis. Windows passes **1,022 Python tests** (33 skips),
+  **357 Flutter tests** (one skipped), fresh frozen-engine startup, verified
+  engine cache, 14 launcher and ten vision-import checks.
+- All **199 public App files** match independent compile artifact
+  **16200905145**, `sha256:b41cbc130bee97da8bfb67e6c0b3e503985e006c25c693209604fb272e4a9fb0`. All 94 extension and 16 Fina
+  manifest entries match source. Delivered Lua/combined-feature verification
+  passes **205 checks** (0 skipped), including encounter, auto-battle,
+  field leader, esper, Fina, local-map and evasion interactions. Existing Lunera
+  Auto-Haste and Relm Mimic data remain correct in the actual catalog.
+- Close the game, update Studio, **GO / Build and install**, then restart.
+  No preparation or preset reset. Real-game smoothness and stability remain
+  pending user feedback; automated checks are not gameplay validation.
+- First complete candidate **2026-12-08T18:28:29Z**; verified public delivery
+  **2026-12-08T18:47:25Z**: **18m 56s**, including local checks, Windows
+  validation/compilation, waiting and package verification. Joined the matching
+  automatic run with no duplicate dispatch. CI wall time **15m 18s**, aggregate
+  runner usage **20m 36s**, recorded separately from candidate-to-delivery time.
 
 ## Published locked vision portraits and Lunera Auto-Haste — 2026-11-21
 
