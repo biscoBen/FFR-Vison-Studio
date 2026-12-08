@@ -13,7 +13,7 @@ All 75 individual equipable MR rewards from the 15 excluded originals are availa
 | Blue Sky Belle Fran | Add Poison (1125) | Add Blind (1128) | Add Silence (1126) | Critical Hit Rate +5% (1321) | Decimating Attacks (1337) |
 | Oracle Maiden Lunafreya | Add Deprotect (1131) | Regen on Stagger (1286) | Gil Toss (400250) | Insult to Injury (1425) | Aggravation (1468) |
 | Minfilia | Libra (210220) | Throw (400240) | Observe and Recover HP (1465) | Observe and Attack (1343) | Chuck (1412) |
-| Folka | MP +10% (1380) | MP Stroll (1307) | Imbue Water (1524) | Water Eater (1348) | Water Immunity (1367) |
+| Folka | MP +10% (1380) | MP Stroll (1307) | Imbue Water (1524) | Water Immunity (1367) | Water Eater (1348) |
 | Fryevia | Knight of the Sacred Frost (1463) | Critical Focus (1539) | Spellblade Wielder (1415) | Spellblade Mastery (1416) | Dual Spellblade (1414) |
 | Lenneth | Restore HP on Stagger (1284) | Multi-Cover (400390) | Physical Counter (1029) | Lustrous Shield (1408) | Heroic Nature (1409) |
 | Lila | Fill LB when Taking Damage (1331) | Bladeblitz (400310) | Bravery on Stagger (1288) | Nullify Instant Death (1325) | Arms Akimbo (400650) |

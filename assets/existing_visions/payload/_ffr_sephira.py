@@ -231,9 +231,20 @@ def private_passive_id(preset, source):
 
 
 def repair_kit_rewards(unit):
-    """The old Aria draft must also build Water with the unchanged MR/Spirit ID."""
+    """Apply narrow saved-roster repairs without rebuilding edited kits."""
     value=runtime_membership(unit)
-    if value is None or value['preset']!='aria' or unit.get('sephiraKitRevision',0)>=1:return
+    if value is None:return
+    revision=unit.get('sephiraKitRevision',0)
+    if value['preset']=='crystal_fina' and revision<2:
+        tiers=unit.get('awakening',[])
+        if len(tiers)>1:
+            tiers[1][:]=[g for g in tiers[1] if not (g[0]=='ActiveSkill'
+                and unit.get('skills',{}).get(str(g[1]),{}).get('from')==506110)]
+        # A pre-revision-1 roster must still receive its original full kit
+        # update when opened in Studio; do not mark that migration complete.
+        if revision>=1:unit['sephiraKitRevision']=2
+        return
+    if value['preset']!='aria' or revision>=1:return
     for tier in unit.get('synchro',[]):
         for grant in tier:
             if grant[:2]==['PassiveSkill',1527]:

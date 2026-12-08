@@ -3764,5 +3764,866 @@
       ]
     },
     "sourceCommit": "27439d05561fc264edb1e7212843519aaec047a5"
+  },
+  "folka": {
+    "profile": {
+      "key": "sephira_folka",
+      "id": 13507,
+      "sort": 13577,
+      "jp": "Sephira_folka",
+      "en": "Folka",
+      "desc": "Water magic with restorative utility. A Sephira vision with native-budget Resonance skills.",
+      "donor": 13108,
+      "attackType": "Magic",
+      "stats": {
+        "MaxHitPoint": 800,
+        "MaxMagicPoint": 100,
+        "Attack": 25,
+        "Defence": 30,
+        "Intelligence": 25,
+        "Mind": 20,
+        "Agility": 15
+      },
+      "roles": [
+        "eUnitRole::Attacker"
+      ],
+      "elemRes": {},
+      "command": {
+        "id": 327,
+        "en": "Folka Skills",
+        "desc": "Water magic with restorative utility."
+      },
+      "master": {
+        "id": 1350700,
+        "en": "Spirit of Folka",
+        "desc": "Folka's learned mastery rewards flow into the wearer."
+      },
+      "price": 1000,
+      "skills": {
+        "485703": {
+          "from": 500800,
+          "visuals": 500800,
+          "jp": "Sephira_folka_Kit_1",
+          "en": "Aqua Breath",
+          "desc": "Deal Water magic damage to all enemies 3 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 20,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485706": {
+          "from": 505130,
+          "visuals": 220140,
+          "jp": "Sephira_folka_Kit_2",
+          "en": "Tidal Wave",
+          "desc": "Deal Water magic damage to all enemies 2 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 32,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485709": {
+          "from": 225100,
+          "visuals": 225100,
+          "jp": "Sephira_folka_Kit_3",
+          "en": "Watera Tide",
+          "desc": "Deal Water magic damage to all enemies 2 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 30,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485712": {
+          "from": 250260,
+          "visuals": 400630,
+          "jp": "Sephira_folka_Kit_4",
+          "en": "Bio",
+          "desc": "Deal magic damage to an enemy. Inflict Poison.",
+          "descAuto": false,
+          "set": {
+            "Cost": 10,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None"
+          }
+        },
+        "485715": {
+          "from": 225180,
+          "visuals": 225180,
+          "jp": "Sephira_folka_Kit_5",
+          "en": "Poisonga",
+          "desc": "Inflict Poison.",
+          "descAuto": false,
+          "set": {
+            "Cost": 20,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None"
+          }
+        },
+        "485730": {
+          "from": 225110,
+          "visuals": 225110,
+          "jp": "Sephira_folka_Kit_10",
+          "en": "Waterga Tide",
+          "desc": "Deal Water magic damage to all enemies 3 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 60,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485733": {
+          "from": 501410,
+          "visuals": 220140,
+          "jp": "Sephira_folka_Kit_11",
+          "en": "Sundering Deluge",
+          "desc": "Deal Water magic damage to all enemies 3 times. Lower defense and spirit.",
+          "descAuto": false,
+          "set": {
+            "Cost": 28,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485736": {
+          "from": 505320,
+          "visuals": 220140,
+          "jp": "Sephira_folka_Kit_12",
+          "en": "Piercing Current",
+          "desc": "Deal Water magic damage to an enemy.",
+          "descAuto": false,
+          "set": {
+            "Cost": 36,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "magnification": 40,
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485739": {
+          "from": 250140,
+          "visuals": 220140,
+          "jp": "Sephira_folka_Kit_13",
+          "en": "Rushing Tide",
+          "desc": "Deal Water magic damage to random enemies 3 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 22,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "TargetType": "Random",
+            "hitCount": 3,
+            "hitDamageRatioList": [
+              0.34,
+              0.33,
+              0.33,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485742": {
+          "from": 500810,
+          "visuals": 210020,
+          "jp": "Sephira_folka_Kit_14",
+          "en": "Restoring Mist",
+          "desc": "Restore all allies\u2019 HP.",
+          "descAuto": false,
+          "set": {
+            "Cost": 45,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "damageCalcType": "Magic",
+            "magnification": 500
+          }
+        },
+        "485745": {
+          "from": 502710,
+          "visuals": 400630,
+          "jp": "Sephira_folka_Kit_15",
+          "en": "Oracle\u2019s Blessing",
+          "desc": "Increase an ally\u2019s magic by 50% for 3 turns.",
+          "descAuto": false,
+          "set": {
+            "Cost": 14,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "effectBundleList": [
+              {
+                "effectId": 16102,
+                "TargetType": "SkillTarget",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              },
+              {
+                "effectId": -1,
+                "TargetType": "Self",
+                "targetRelation": "Friendlies",
+                "activeSkillAddTiming": "AfterDamageCalculation",
+                "passiveSkillAddTiming": "None",
+                "conditionData": {
+                  "Condition": "None",
+                  "param1": -1,
+                  "param2": -1,
+                  "param3": -1
+                }
+              }
+            ]
+          }
+        },
+        "485718": {
+          "from": 571450,
+          "visuals": 220140,
+          "jp": "Sephira_folka_Kit_6",
+          "en": "Tidal Invocation",
+          "desc": "Deal Water magic damage to all enemies 4 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 36,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "magnification": 30,
+            "hitCount": 4,
+            "hitDamageRatioList": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        },
+        "485721": {
+          "from": 250150,
+          "visuals": 220140,
+          "jp": "Sephira_folka_Kit_7",
+          "en": "Waterga Surge",
+          "desc": "Deal Water magic damage to all enemies 3 times.",
+          "descAuto": false,
+          "set": {
+            "Cost": 30,
+            "accuracy": 100,
+            "belongCommandList": [
+              327
+            ],
+            "commandIdBelongDebuggingAllSkills": [
+              327,
+              -1
+            ],
+            "skillIdAfterModeChange": -1,
+            "isApplyAllMag": false,
+            "playSequencerId": -1,
+            "sequencerIdWhenTargetFriendlies": -1,
+            "voiceLabel": "None",
+            "selfSkillActivateVoiceLabel": "None",
+            "TargetType": "Group",
+            "SkillIcon.TagName": "UI.Skill.Action.Icon.Water"
+          }
+        }
+      },
+      "ffbeMap": {
+        "skills": {},
+        "passives": {}
+      },
+      "menuScale": 2.0,
+      "sephiraRecipe": 7,
+      "awakening": [
+        [
+          [
+            "ActiveSkill",
+            220130,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            220310,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485712,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485718,
+            -1
+          ],
+          [
+            "PassiveSkill",
+            1275,
+            -1
+          ],
+          [
+            "PassiveSkill",
+            1107,
+            -1
+          ]
+        ],
+        [
+          [
+            "ActiveSkill",
+            220140,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485703,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485715,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485739,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485745,
+            -1
+          ],
+          [
+            "PassiveSkill",
+            1281,
+            -1
+          ]
+        ],
+        [
+          [
+            "ActiveSkill",
+            220150,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            210050,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            414510,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485706,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485709,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485733,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485736,
+            -1
+          ],
+          [
+            "PassiveSkill",
+            1293,
+            -1
+          ]
+        ],
+        [
+          [
+            "ActiveSkill",
+            485730,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485742,
+            -1
+          ],
+          [
+            "ActiveSkill",
+            485721,
+            -1
+          ],
+          [
+            "PassiveSkill",
+            1315,
+            -1
+          ]
+        ]
+      ],
+      "synchro": [
+        [],
+        [
+          [
+            "PassiveSkill",
+            1380,
+            -1
+          ]
+        ],
+        [
+          [
+            "BaseParameter",
+            8,
+            5
+          ]
+        ],
+        [
+          [
+            "PassiveSkill",
+            1307,
+            -1
+          ]
+        ],
+        [
+          [
+            "BaseParameter",
+            11,
+            8
+          ]
+        ],
+        [
+          [
+            "PassiveSkill",
+            1524,
+            -1
+          ]
+        ],
+        [
+          [
+            "BaseParameter",
+            2,
+            20
+          ]
+        ],
+        [
+          [
+            "PassiveSkill",
+            1348,
+            -1
+          ]
+        ],
+        [
+          [
+            "BaseParameter",
+            7,
+            15
+          ]
+        ],
+        [
+          [
+            "PassiveSkill",
+            1367,
+            -1
+          ],
+          [
+            "BaseParameter",
+            11,
+            8
+          ],
+          [
+            "MasterSkill",
+            1350700,
+            -1
+          ]
+        ]
+      ],
+      "ffbe": {
+        "id": "100018306",
+        "base": "100018305",
+        "source": "GL",
+        "dir": "units/ffbe/sephira_folka/sprites/100018306"
+      },
+      "lb": 414090,
+      "lb_custom": {
+        "from": 414090,
+        "presentation": "ffbe",
+        "mechanics": "custom",
+        "audio": "native",
+        "visuals": 440110,
+        "clone_sequence": true,
+        "mute": [
+          "VO_"
+        ],
+        "field_color_mode": "element",
+        "ffbe_lb_id": "100018306",
+        "movement": {
+          "enabled": false
+        },
+        "set": {
+          "element": "Water"
+        },
+        "jp": "Sephira_folka_Resonance",
+        "en": "Folka Resonance",
+        "desc": "Deal Water magic damage to random enemies 5 times.",
+        "descAuto": false,
+        "nameAuto": false,
+        "audio_codec": "host",
+        "sephiraAudio": 1
+      },
+      "sephiraAcquisition": {
+        "version": 3,
+        "location": "sephira_folka_shop",
+        "random": false,
+        "hideSpoilers": true,
+        "cave": null
+      },
+      "studioAcquisition": {
+        "version": 3,
+        "location": "sephira_folka_shop",
+        "random": false,
+        "hideSpoilers": true,
+        "cave": null
+      },
+      "sephiraPassiveText": {
+        "1524": {
+          "name": "Imbue Water",
+          "desc": "Add water to non-elemental standard attacks and battle skills."
+        }
+      }
+    },
+    "awakeningBalance": {
+      "revision": 7,
+      "nativeBudget": 13024,
+      "nativeName": "Tronn",
+      "nativePassiveCount": 10,
+      "totalPassiveCount": 10,
+      "nativeEquipCost": 300,
+      "equipCost": 290,
+      "grants": [
+        {
+          "rank": 0,
+          "id": 1275
+        },
+        {
+          "rank": 0,
+          "id": 1107
+        },
+        {
+          "rank": 1,
+          "id": 1281
+        },
+        {
+          "rank": 2,
+          "id": 1293
+        },
+        {
+          "rank": 3,
+          "id": 1315
+        }
+      ],
+      "nativePassives": [
+        1376,
+        1380,
+        1407,
+        1285,
+        1277,
+        1406,
+        1281,
+        1280,
+        1279,
+        1045
+      ]
+    },
+    "sourceCommit": "9bfbd9989619b1252240d9884ea10cc03e5525a5"
   }
 }

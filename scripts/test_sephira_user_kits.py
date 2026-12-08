@@ -16,7 +16,7 @@ class UserKitTests(unittest.TestCase):
         catalog,rows,units=inputs()
         baseline=json.loads((ROOT/'scripts/fixtures/sephira_user_kits_before.json').read_bytes())
         by={p['id']:p['profile'] for p in catalog['presets']}
-        for name,counts in [('crystal_fina',[7,8,7,3]),('aria',[8,8,7,2])]:
+        for name,counts in [('crystal_fina',[7,7,7,3]),('aria',[8,8,7,2])]:
             u=by[name];old=baseline[name]
             self.assertEqual(list(map(len,u['awakening'])),counts)
             for field in ('id','key','stats','ffbe','lb_custom','studioAcquisition'):
@@ -83,6 +83,43 @@ class UserKitTests(unittest.TestCase):
         shared=next(p['profile'] for p in catalog['presets'] if p['id']=='crystal_fina')
         names=[r['jp'] for u in (shared,supplied) for r in u['skills'].values()]
         self.assertEqual(len(names),len(set(names)), 'Independent and collection skills must not overwrite table rows')
+
+    def test_independent_revision_one_removes_only_the_two_star_grant(self):
+        catalog,_,_=inputs()
+        unit=json.loads((ROOT/'assets/crystal_fina/profile.json').read_bytes())
+        removed=next(int(s) for s,r in unit['skills'].items() if r['from']==506110)
+        unit['sephiraKitRevision']=1
+        unit['awakening'][1].append(['ActiveSkill',removed,-1])
+        unit['awakening'][0].append(['ActiveSkill',220010,-1])
+        unit['skills'][str(removed)]['set']['Cost']=17
+        before=copy.deepcopy(unit)
+        expected=copy.deepcopy(unit);expected['awakening'][1].pop();expected['sephiraKitRevision']=2
+        self.assertEqual(standalone(unit,catalog),expected)
+        self.assertEqual(unit,before)
+        # A deliberate later placement is not removed by reapplying revision 2.
+        expected['awakening'][1].append(['ActiveSkill',removed,-1])
+        self.assertEqual(standalone(expected,catalog),expected)
+
+    def test_backend_removal_matches_source_and_tier_for_old_collection_and_independent_rosters(self):
+        catalog,_,units=inputs()
+        collection=next(u for u in units if u[pack.FIELD]['preset']=='crystal_fina')
+        independent=json.loads((ROOT/'assets/crystal_fina/profile.json').read_bytes())
+        for template in (collection,independent):
+            for revision in (0,1,2):
+                unit=copy.deepcopy(template);unit['sephiraKitRevision']=revision
+                removed=next(s for s,r in unit['skills'].items() if r['from']==506110)
+                remapped=int(removed)+90000
+                unit['skills'][str(remapped)]=unit['skills'].pop(removed)
+                unit['awakening'][1].append(['ActiveSkill',remapped,-1])
+                # A manually moved copy and the three-star version stay intact.
+                unit['awakening'][0].append(['ActiveSkill',remapped,-1])
+                expected=copy.deepcopy(unit)
+                if revision<2:expected['awakening'][1].pop()
+                if revision==1:expected['sephiraKitRevision']=2
+                pack.repair_kit_rewards(unit)
+                self.assertEqual(unit,expected)
+                pack.repair_kit_rewards(unit)
+                self.assertEqual(unit,expected)
 
 
 if __name__=='__main__':unittest.main()

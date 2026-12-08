@@ -101,10 +101,11 @@ void main() {
     result['stats']['MaxHitPoint'] = 999;
     expect(source['stats']['MaxHitPoint'], 600);
     expect(result['lb_custom']['en'], 'Crystal Restoration');
-    expect(result['awakening'].map((tier) => tier.length).toList(), [7, 8, 7, 3]);
+    expect(result['awakening'].map((tier) => tier.length).toList(), [7, 7, 7, 3]);
     expect(result['synchro'][3].single[0], 'PassiveSkill');
     expect(result['synchro'][7].single[0], 'PassiveSkill');
-    expect((result['awakening'] as List).expand((t) => t as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==506110),isTrue);
+    expect((result['awakening'] as List).expand((t) => t as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==506110),isFalse);
+    expect((result['awakening'][2] as List).any((g) => g[0]=='ActiveSkill' && result['skills'][g[1].toString()]?['from']==503210),isTrue);
   });
 
   test('each allocated namespace avoids collisions without changing borrowed references', () {

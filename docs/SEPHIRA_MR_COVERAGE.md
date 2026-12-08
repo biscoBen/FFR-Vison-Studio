@@ -71,7 +71,7 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 | Tidus | 3 | First Strike (1049) | Moogle of Narshe Mog MR3 | covered mr |
 | Tidus | 5 | Reckless Abandonment (400700) | Elza MR5 | covered mr |
 | Tidus | 7 | Tip-Top Shape (1428) | Elza MR9 | covered mr |
-| Tidus | 9 | Water Eater (1348) | Folka MR7 | covered mr |
+| Tidus | 9 | Water Eater (1348) | Folka MR9 | covered mr |
 | Shantotto | 1 | Restore MP on Defeating Foes (1319) | Trance Terra MR3 | covered mr |
 | Shantotto | 3 | Dark Rite (1431) | Snow White MR7 | covered mr |
 | Shantotto | 5 | MP Stroll (1307) | Folka MR3; Relm MR5 | covered mr |
@@ -97,5 +97,5 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 
 Run `python scripts/audit_sephira_mr.py` after changing the catalog. The accompanying JSON records source IDs, original MR ranks, current MR/awakening placements and input fingerprints. A repository check rejects stale reports. This report does not change a kit or reward.
 
-Catalog fingerprint: `c5a95142e0fb665d4d39c22f451650b42dbac3f66e397d6780a6fe7012529013`.
+Catalog fingerprint: `3bc3f0e89bf31e1c21f15b858a2488234e84196321149cb063af5afab617609d`.
 Native coverage fingerprint: `cf5ec4a7afa36ede3e1b53ffb8f4524450a5298e109d69162e4931dfc2395536`.

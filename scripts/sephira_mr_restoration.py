@@ -135,6 +135,7 @@ def write_reports(catalog,coverage,english):
         'move to awakening tier 4. Her total passive count and AP budget are unchanged. '
         'Lunera now teaches native Auto-Haste (1074, 30 AP) at MR9 instead of duplicating Mimic; '
         'her AP +8 and Spirit are unchanged. Relm remains the Mimic teacher at her existing Shantotto gate. '
+        'Folka now teaches Water Immunity at MR7 and Water Eater at MR9, preserving her permanent AP and Spirit. '
         'Original MR rewards remain transferable. Crystal Fina and Aria are unchanged. '
         'Private recipes, artwork, stats, permanent rewards, allocated IDs and acquisition choices are preserved.','',
         'Studio backs up and migrates untouched saved reward layouts once on loading. The build also applies the '

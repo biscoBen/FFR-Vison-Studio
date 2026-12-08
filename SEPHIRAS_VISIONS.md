@@ -37,7 +37,7 @@ Untouched saved reward layouts migrate automatically once, with a roster backup.
 |---|---:|---:|---:|---:|---:|
 | A2 | 17 | 7 | 24 | 2 | 3 |
 | Christine | 15 | 6 | 21 | 1 | 4 |
-| Crystal Fina | 20 | 5 | 25 | 0 | 5 |
+| Crystal Fina | 19 | 5 | 24 | 0 | 5 |
 | Barusa | 15 | 7 | 22 | 2 | 3 |
 | Blue Sky Belle Fran | 17 | 4 | 21 | 0 | 5 |
 | Oracle Maiden Lunafreya | 17 | 8 | 25 | 1 | 4 |
@@ -147,7 +147,7 @@ Healing, cleansing and light magic.
 Sprite `99887755552703` (CUSTOM); base-stat budget: Ayaka. Growth: Terra.
 
 - Awakening 1: Cure [210010]; Banish [210250]; Purify [485236]; Protect [230040]; Raise [210140]; MP +20% [1381]; Nullify Silence [1107].
-- Awakening 2: Cura [210020]; Banishra [210260]; Crystal Ray [485212]; Restore [485215]; Crystal Renewal [485218]; Protectga [230050]; Esunaga [210130]; Speed +10% [1277].
+- Awakening 2: Cura [210020]; Banishra [210260]; Crystal Ray [485212]; Restore [485215]; Protectga [230050]; Esunaga [210130]; Speed +10% [1277].
 - Awakening 3: Curaga [210030]; Banishga [210270]; Arise [210150]; Crystal Renewal [485233]; Radiant Restoration [485209]; Crystal Sanctification [485230]; Alabastrine Blessing [1455].
 - Awakening 4: Holy [485203]; Reraise [210160]; Divine Tidings [1456].
 - MR 1: Healing Magic +20% [1283].
@@ -170,7 +170,7 @@ Supplemental player copies (native source ID; final MP/power):
 - Crystal Sanctification ← Holy [240190, enemy]: MP 45, power 40. Deal Light magic damage to all enemies.
 - Crystal Renewal ← Repair [503210, enemy]: MP 35, power 10. Restore 10% of all allies’ max HP.
 - Purify ← Regurgitate [570690, enemy]: MP 15, power 50. Remove an ally’s ailments.
-- Crystal Renewal ← Curaga [506110, enemy]: MP 50, power 400. Restore all allies’ HP.
+- Retired Crystal Renewal ← Curaga [506110, enemy]: MP 50, power 400. Its two-star grant was removed on 2026-12-08; the definition remains for older save references.
 
 ### Barusa — 6
 
@@ -313,9 +313,9 @@ Sprite `100018306` (GL); base-stat budget: Tronn. Growth: Terra.
 - MR 4: AP +8 (permanent).
 - MR 5: Imbue Water [1524].
 - MR 6: MP +20 (permanent).
-- MR 7: Water Eater [1348].
+- MR 7: Water Immunity [1367].
 - MR 8: Magic +15 (permanent).
-- MR 9: Water Immunity [1367]; AP +8 (permanent); Spirit of Folka.
+- MR 9: Water Eater [1348]; AP +8 (permanent); Spirit of Folka.
 
 Supplemental player copies (native source ID; final MP/power):
 

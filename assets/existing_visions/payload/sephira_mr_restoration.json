@@ -397,6 +397,41 @@
         }
       ]
     },
+    "folka": {
+      "version": 1,
+      "mr": [
+        {
+          "rank": 7,
+          "from": [
+            "PassiveSkill",
+            1348,
+            -1
+          ],
+          "to": [
+            "PassiveSkill",
+            1367,
+            -1
+          ]
+        },
+        {
+          "rank": 9,
+          "from": [
+            "PassiveSkill",
+            1367,
+            -1
+          ],
+          "to": [
+            "PassiveSkill",
+            1348,
+            -1
+          ]
+        }
+      ],
+      "remove": [],
+      "add": [],
+      "move": [],
+      "exactAwakeningRanks": true
+    },
     "lenneth": {
       "version": 1,
       "mr": [

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "catalogSha256": "c5a95142e0fb665d4d39c22f451650b42dbac3f66e397d6780a6fe7012529013",
+  "catalogSha256": "3bc3f0e89bf31e1c21f15b858a2488234e84196321149cb063af5afab617609d",
   "nativeAuditSha256": "cf5ec4a7afa36ede3e1b53ffb8f4524450a5298e109d69162e4931dfc2395536",
   "source": "assets/sephira_visions/native_coverage.json",
   "summary": {
@@ -1463,7 +1463,7 @@
         {
           "preset": "folka",
           "vision": "Folka",
-          "rank": 7,
+          "rank": 9,
           "grantId": 1348,
           "privateCopy": false
         }

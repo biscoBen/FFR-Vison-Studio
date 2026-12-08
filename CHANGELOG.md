@@ -11,6 +11,24 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Crystal Fina and Folka reward updates — 2026-12-08
+
+- Remove the 50-MP Crystal Renewal from Crystal Fina's two-star awakening;
+  keep her three-star percentage-healing version. Apply to both the collection
+  and independent preset, leaving the two-star tier at seven entries.
+- Swap Folka's MR7 and MR9: MR7 teaches Water Immunity, MR9 teaches Water Eater.
+  Preserve MR9's permanent AP +8 and Spirit, passive costs/mechanics and her
+  Olderion acquisition. Migrate untouched old rewards once; edited affected
+  rewards remain intact and report the conflict before building.
+- Existing revision-1 rosters receive only that source-matched tier-2 removal,
+  preserving private IDs, combat edits, other placements, MR rewards and
+  acquisition. Studio backs up the character configuration before updating;
+  direct builds also normalize old rosters. Keep the retired recipe for old
+  save references rather than deleting learned data or resetting the vision.
+- The 119 focused Python checks and static analysis pass; Windows package
+  validation is pending. Gameplay and previously learned save entries are not
+  validated by source checks.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

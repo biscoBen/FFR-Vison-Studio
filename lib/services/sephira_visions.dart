@@ -257,6 +257,13 @@ class SephiraVisions {
         }
       }
       if (partial) {
+        for (final removal in incremental['awakeningRemovals'] as List? ?? []) {
+          (result['awakening'][removal[0]] as List).removeWhere((g) {
+            if (removal[1] != 'custom') return g[0] == removal[1] && g[1] == removal[2];
+            return g[0] == 'ActiveSkill' &&
+                (result['skills'][g[1].toString()] as Map?)?['from'] == removal[2];
+          });
+        }
         for (final op in rewardMoves) {
           result['synchro'][op['rank']] = [for (final grant in result['synchro'][op['rank']] as List)
             if (json.encode(grant)==json.encode(op['from']) || json.encode(grant)==json.encode(op['to']))

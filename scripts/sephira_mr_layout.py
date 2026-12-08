@@ -13,8 +13,9 @@ REWARDS = {
     'trance_terra': {1: ('PassiveSkill', 1011)},
     'relm': {5: ('PassiveSkill', 1307), 9: ('ActiveSkill', 400330)},
     'lunera': {9: ('PassiveSkill', 1074)},
+    'folka': {7: ('PassiveSkill', 1367), 9: ('PassiveSkill', 1348)},
 }
-PASSIVE_DELTAS = {'minfilia': -1, 'barusa': -1, 'primm': 1, 'trance_terra': 1, 'mystea': -1, 'relm': 0, 'lunera': 1}
+PASSIVE_DELTAS = {'minfilia': -1, 'barusa': -1, 'primm': 1, 'trance_terra': 1, 'mystea': -1, 'relm': 0, 'lunera': 1, 'folka': 0}
 MR_RANK_OVERRIDES = {('minfilia', 400240): 3}
 # Relm's requested Mimic reward remains the sole teacher after Lunera's swap.
 # Preserve Relm's Shantotto acquisition instead of moving either vision's gate.
@@ -29,7 +30,7 @@ def revise(catalog, coverage, rows):
         key = preset['id']
         if key not in REWARDS: continue
         unit = preset['profile']
-        target = 1 if key in ('primm', 'relm') else 2
+        target = 1 if key in ('primm', 'relm', 'folka') else 2
         if unit.get('sephiraMrRevision', 0) >= target: continue
         before = copy.deepcopy(unit)
         old_balance = copy.deepcopy(preset['awakeningBalance'])

@@ -34,6 +34,8 @@ Each restored active has its stock native mechanics, equip cost, MP cost, genera
 
 ## Balance and migration
 
+Folka now teaches Water Immunity at MR7 and Water Eater at MR9. The swap preserves her permanent AP +8, Spirit, acquisition and native passive mechanics.
+
 Twelve original MR passive placements move to another compatible slot, retaining their native MR rank and acquisition family. Every original MR passive stays an MR reward. 130 of 131 excluded-original passives remain learned across the kits after the approved Rikku replacement. The new swaps remove one passive each from Minfilia and Barusa and add one each to Primm and Trance Terra, preserving the collection total. Each remains within 20% of its native passive AP budget. The historical restoration plan and the later requested swaps are recorded separately in `scripts/fixtures/sephira_mr_restoration_plan.json` and `scripts/sephira_mr_layout.py`.
 
 Trance Terra’s Fire Eater moves to awakening tier 3 and Primm MR9. Primm’s Boundless Flames moves to awakening tier 4, and Terra’s Trance Apocalypse moves from tier 3 to tier 4 to keep every tier within eight slots. Relm now teaches MP Stroll at MR5 and native Mimic at MR9; Fill LB on Stagger and Stagger Power +20% move to awakening tier 4. Her total passive count and AP budget are unchanged. Original MR rewards remain transferable. Crystal Fina and Aria are unchanged. Private recipes, artwork, stats, permanent rewards, allocated IDs and acquisition choices are preserved.

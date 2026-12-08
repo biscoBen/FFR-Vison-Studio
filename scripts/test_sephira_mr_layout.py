@@ -162,4 +162,27 @@ class MrLayoutTests(unittest.TestCase):
         before=copy.deepcopy(unit);pack.repair_equipable_mr(unit)
         self.assertEqual(unit,before)
 
+    def test_folka_swap_is_atomic_keeps_ap_and_spirit_and_preserves_conflicting_edits(self):
+        unit=self.old('folka');before=copy.deepcopy(unit)
+        native=copy.deepcopy(self.rows)
+        player,=pack.player_units([unit],self.rows.__getitem__)
+        bound,=pack.bind_units([player],self.rows.__getitem__)
+        self.assertEqual(bound['synchro'][7],[['PassiveSkill',1367,-1]])
+        self.assertEqual(bound['synchro'][9],[['PassiveSkill',1348,-1],
+            ['BaseParameter',11,8],['MasterSkill',1350700,-1]])
+        self.assertEqual(player['awakening'],before['awakening'])
+        self.assertEqual(bound['master'],before['master'])
+        self.assertEqual(bound['studioAcquisition'],before['studioAcquisition'])
+        self.assertEqual(unit,before)
+        self.assertEqual(self.rows,native)
+        for rank in (7,9):
+            changed=self.old('folka');changed['synchro'][rank][0]=['PassiveSkill',1009,-1]
+            snapshot=copy.deepcopy(changed)
+            with self.assertRaisesRegex(ValueError,f'MR{rank} was edited'):
+                pack.repair_equipable_mr(changed)
+            self.assertEqual(changed,snapshot)
+        player['synchro'][7][0]=['PassiveSkill',1009,-1]
+        snapshot=copy.deepcopy(player);pack.repair_equipable_mr(player)
+        self.assertEqual(player,snapshot)
+
 if __name__=='__main__':unittest.main()

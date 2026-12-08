@@ -139,6 +139,33 @@ void main() {
     expect(()=>SephiraVisions.repairEquipableMr(u,presets,strict:true),throwsStateError);
     expect(u,before);
   });
+
+  test('Folka swaps MR7 and MR9 atomically without changing permanent AP or Spirit',() async {
+    final presets=await SephiraVisions.bundled;
+    final preset=presets.singleWhere((p)=>p['id']=='folka');
+    final unit=oldUnit(preset);
+    unit['synchro'][9][1][2]=73;
+    final before=CharacterConfig.copy(unit);
+    final expected=CharacterConfig.copy(unit);
+    expected['synchro'][7][0]=['PassiveSkill',1367,-1];
+    expected['synchro'][9][0]=['PassiveSkill',1348,-1];
+    expected['sephiraMrRevision']=1;
+    final next=SephiraVisions.repairEquipableMr(unit,presets,strict:true);
+    expect(next,expected);
+    expect(unit,before);
+    CharacterConfig.decode(CharacterConfig.encode(next));
+    for (final rank in [7,9]) {
+      final changed=oldUnit(preset);
+      changed['synchro'][rank][0]=['PassiveSkill',1009,-1];
+      final snapshot=CharacterConfig.copy(changed);
+      expect(identical(SephiraVisions.repairEquipableMr(changed,presets),changed),isTrue);
+      expect(()=>SephiraVisions.repairEquipableMr(changed,presets,strict:true),throwsA(
+          isA<StateError>().having((e)=>e.message,'message',contains('MR$rank was edited'))));
+      expect(changed,snapshot);
+    }
+    next['synchro'][7][0]=['PassiveSkill',1009,-1];
+    expect(identical(SephiraVisions.repairEquipableMr(next,presets,strict:true),next),isTrue);
+  });
   test('Relm swaps MP Stroll and Mimic into MR while retaining both awakening bonuses',() async {
     final presets=await SephiraVisions.bundled;
     final p=presets.singleWhere((p)=>p['id']=='relm');
