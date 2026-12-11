@@ -104,10 +104,17 @@ class LaunchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Rebuild'):launch.guard(self.env,installing=True)
         new=self.game/'FFRS/Content/Paks/patch.utoc';new.write_bytes(b'new native container')
         self.assertFalse(launch.prepared_status(self.env)['prepared'])
-        # A new game no longer demands optional preparation/review to build.
-        launch.guard(self.env)
-        with self.assertRaisesRegex(ValueError,'Rebuild'):launch.guard(self.env,installing=True)
+        # A known native update must not re-stamp old extracted sources as new.
+        with self.assertRaisesRegex(ValueError, 'game was updated'): launch.guard(self.env)
+        with self.assertRaisesRegex(ValueError, 'game was updated'): launch.guard(self.env, installing=True)
         self.assertNotEqual(status['gameIdentity'],transfer.game_identity(self.game))
+
+    def test_owned_root_radar_packages_are_not_treated_as_a_game_update(self):
+        import _ffr_minimap
+        for name in [*_ffr_minimap.HASHES, *_ffr_minimap.COUNTER_HASHES]:
+            (self.game / 'FFRS/Content/Paks' / name).write_bytes(b'owned radar fixture')
+        self.assertTrue(launch.prepared_status(self.env)['prepared'])
+        launch.guard(self.env)
 
     def test_preparation_message_distinguishes_untracked_changed_and_incomplete_data(self):
         current=transfer.game_identity(self.game)
@@ -133,7 +140,7 @@ class LaunchTests(unittest.TestCase):
         (self.game/transfer.MARKER).write_bytes(b'updated game')
         self.assertFalse(launch.prepared_status(self.env)['demoPatchReview'])
 
-    def test_build_never_reads_or_runs_optional_preparation_or_patch_flags(self):
+    def test_ordinary_build_never_runs_optional_preparation_or_patch_review(self):
         (self.root/launch.PREPARED).write_text('unreadable optional baseline')
         with mock.patch.object(launch, 'prepared_status', side_effect=AssertionError('Optional baseline must not gate builds')), \
                 mock.patch.object(launch, 'flags', side_effect=AssertionError('No patch review gate')):
@@ -207,13 +214,75 @@ class LaunchTests(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, '', '')
         logs = []
         with mock.patch.object(launch.subprocess, 'run', side_effect=reader):
-            launch.prepare_rows(setup, self.env, logs.append)
+            with self.assertRaisesRegex(ValueError, 'required native tables') as failure:
+                launch.prepare_rows(setup, self.env, logs.append)
+            self.assertIn('Skill/DT_SkillData', str(failure.exception))
+            self.assertIn('required table read failed', str(failure.exception))
             self.assertEqual(calls.count('DT_SkillData'), 2)
             cached = launch.record(self.root, launch.HOME+'/optional-table-reads.json')
             self.assertNotIn('Skill/DT_SkillData', cached['failures'])
             self.assertTrue(any('! needed table failed: Skill/DT_SkillData' in line for line in logs))
-            calls.clear(); launch.prepare_rows(setup, self.env, logs.append)
+            calls.clear()
+            with self.assertRaisesRegex(ValueError, 'Skill/DT_SkillData'):
+                launch.prepare_rows(setup, self.env, logs.append)
             self.assertEqual(calls, ['DT_SkillData', 'DT_SkillData'])
+
+    def test_metadata_only_required_table_is_reread_and_rejected_with_its_fields(self):
+        setup, _ = self.row_setup()
+        key = 'Skill/DT_SkillData'
+        target = Path(setup.ROWS) / (key + '.json')
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps({'_asset': 'DT_SkillData'}))
+        calls = []
+        def reader(command, **kwargs):
+            index = command.index('rows'); source, out = Path(command[index+1]), Path(command[index+2])
+            calls.append(source.stem)
+            out.write_text(json.dumps({'_asset': source.stem} if source.stem == 'DT_SkillData' else {'rows': {}}))
+            return subprocess.CompletedProcess(command, 0, 'wrote JSON', '')
+        with mock.patch.object(launch.subprocess, 'run', side_effect=reader):
+            with self.assertRaisesRegex(ValueError, 'JSON fields: _asset'):
+                launch.prepare_rows(setup, self.env, lambda _: None)
+        self.assertEqual(calls.count('DT_SkillData'), 2)
+        self.assertFalse(target.exists())
+
+    def test_invalid_cached_json_is_replaced_when_the_native_reader_succeeds(self):
+        setup, _ = self.row_setup()
+        target = Path(setup.ROWS) / 'Skill/DT_SkillData.json'
+        target.parent.mkdir(parents=True)
+        target.write_text('{incomplete JSON')
+        calls = []
+        def reader(command, **kwargs):
+            index = command.index('rows'); source, out = Path(command[index+1]), Path(command[index+2])
+            calls.append(source.stem)
+            out.write_text(json.dumps({'rows': {'Native': {'ID': 101}}}))
+            return subprocess.CompletedProcess(command, 0, '', '')
+        with mock.patch.object(launch.subprocess, 'run', side_effect=reader):
+            launch.prepare_rows(setup, self.env, lambda _: None)
+        self.assertEqual(calls.count('DT_SkillData'), 1)
+        self.assertEqual(json.loads(target.read_text())['rows'], {'Native': {'ID': 101}})
+
+    def test_missing_required_source_stops_even_when_other_tables_were_read(self):
+        setup, _ = self.row_setup()
+        (Path(setup.LEGACY) / 'FFRS/Content/Datatable/Skill/DT_SkillData.uasset').unlink()
+        def reader(command, **kwargs):
+            index = command.index('rows')
+            Path(command[index+2]).write_text(json.dumps({'rows': {}}))
+            return subprocess.CompletedProcess(command, 0, '', '')
+        with mock.patch.object(launch.subprocess, 'run', side_effect=reader):
+            with self.assertRaisesRegex(ValueError, 'Skill/DT_SkillData'):
+                launch.prepare_rows(setup, self.env, lambda _: None)
+
+    def test_explicit_failed_refresh_blocks_build_install_and_build_record_until_recovered(self):
+        launch.capture_build(self.env)
+        before = (self.root / 'build/launch-game.json').read_bytes()
+        transfer.json_write(self.root / launch.PREPARED, {'schema': 1, 'source': 'Preparation incomplete'})
+        for operation in (lambda: launch.guard(self.env), lambda: launch.guard(self.env, installing=True),
+                          lambda: launch.capture_build(self.env)):
+            with self.assertRaisesRegex(ValueError, 'refresh did not finish'): operation()
+        self.assertEqual((self.root / 'build/launch-game.json').read_bytes(), before)
+        transfer.json_write(self.root / launch.PREPARED, {'schema': 1, 'gameIdentity': transfer.game_identity(self.game)})
+        launch.guard(self.env)
+        launch.guard(self.env, installing=True)
 
     def test_temporary_optional_io_failure_is_not_cached_as_an_unsupported_table(self):
         setup, _ = self.row_setup(); failed = [False]

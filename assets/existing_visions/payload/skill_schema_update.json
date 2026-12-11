@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "name": "December 2026 skill-asset layout",
+  "mappingBefore": "a92da150edba465ba9d9fcfbbae88b081097541a83dda78e5c7b2264b12f11e1",
+  "mappingAfter": "89be73d983e138216232a9d12d8691cebf89bce62363da73204beb4e1bed5ac0",
+  "mappingBytesBefore": 2465557,
+  "mappingBytesAfter": 2465650,
+  "nativeTable": {
+    "uasset": "c42ea22ab8f96600ef86125c0c624919300b006828da5a787ac73d956a8a32ba",
+    "uexp": "ec8b9b7ab24ba016b523a3e176a2b308dbbe9be7f3127c748ff41e5d874667d7"
+  },
+  "wireLayout": {
+    "struct": "SKILL_ASSET_DATA",
+    "properties": 7,
+    "preservedReferenceIndices": [
+      3,
+      4
+    ],
+    "internalAliases": [
+      "_StudioPreservedSkillSequence3",
+      "_StudioPreservedSkillSound4"
+    ],
+    "nativePropertyNamesConfirmed": false,
+    "note": "The aliases label preserved soft-object references for unversioned serialization. They do not assert the native field names or change the referenced source assets."
+  },
+  "edits": [
+    {
+      "offset": 8,
+      "before": "BZ8lAAWfJQA=",
+      "after": "Yp8lAGKfJQA="
+    },
+    {
+      "offset": 16,
+      "before": "YdoAAA==",
+      "after": "Y9oAAA=="
+    },
+    {
+      "offset": 1155427,
+      "before": "",
+      "after": "HgBfU3R1ZGlvUHJlc2VydmVkU2tpbGxTZXF1ZW5jZTMbAF9TdHVkaW9QcmVzZXJ2ZWRTa2lsbFNvdW5kNA=="
+    },
+    {
+      "offset": 1760840,
+      "before": "jcoAAGFTAAAFAAUAAAABAjgAAAIBAAF7BQAAEQIAAY7KAAARAwABkMoAAAEEAAHpLAAAAw==",
+      "after": "jcoAAGFTAAAHAAcAAAABAjgAAAIBAAF7BQAAEQIAAY7KAAARAwABYdoAABEEAAFi2gAAEQUAAZDKAAABBgAB6SwAAAM="
+    },
+    {
+      "offset": 1980787,
+      "before": "nmUHAA==",
+      "after": "rmUHAA=="
+    },
+    {
+      "offset": 2335807,
+      "before": "BQAAAA==",
+      "after": "BwAAAA=="
+    },
+    {
+      "offset": 2335811,
+      "before": "BQIAQBAAGAAFAAAAAAAcAAUAAAAAABwABQIAQBAAGAABAgBAEAAYAA==",
+      "after": "BQIAQBAAGAAFAAAAAAAcAAUAAAAAABwABQAAAAAAHAAFAAAAAAAcAAUCAEAQABgAAQIAQBAAGAA="
+    }
+  ]
+}

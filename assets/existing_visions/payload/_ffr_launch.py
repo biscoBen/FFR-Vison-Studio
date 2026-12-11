@@ -79,6 +79,17 @@ def known_demo(identity):
     return identity == bundled('launch_demo.json.gz')['gameIdentity']
 
 
+def same_native(before, after):
+    # These two optional Studio packages can live beside official containers.
+    # Toggling them is not a Steam update and must not require preparation.
+    import _ffr_minimap
+    owned = set(_ffr_minimap.HASHES) | set(_ffr_minimap.COUNTER_HASHES)
+    def official(value):
+        return {name: item for name, item in value.get('containers', {}).items() if name not in owned}
+    if not isinstance(before, dict) or not before.get('containers'): return before == after
+    return official(before) == official(after)
+
+
 def prepared_status(env):
     root = Path(env['ROOT'])
     current = native_identity(env)
@@ -92,14 +103,14 @@ def prepared_status(env):
                             for p, h in expected.items()):
             saved = {'schema': 1, 'gameIdentity': current, 'source': 'Exact demo tables and containers'}
             transfer.json_write(transfer.checked(root, PREPARED), saved)
-    ready = saved.get('gameIdentity') == current
+    ready = same_native(saved.get('gameIdentity'), current)
     if ready: message = 'Prepared data matches this game build.'
     elif saved.get('source') == 'Preparation incomplete':
-        message = 'The last optional preparation did not finish. You can retry it here; preparation status does not block builds.'
+        message = 'The last game-data refresh did not finish. Complete the refresh before building or installing.'
     elif not saved.get('gameIdentity'):
         message = 'No optional game-data baseline is recorded. Builds use the existing local data.'
     else:
-        message = 'The selected game files differ from the optional preparation record. You can refresh the data here when needed.'
+        message = 'The selected game files differ from the saved preparation. Refresh game data before building for this game update.'
     return {'gameIdentity': current, 'prepared': ready,
             'label': 'Recognized demo build' if known_demo(current) else 'Selected game build',
             'message': message,
@@ -145,9 +156,19 @@ def guard(env, installing=False):
     if _job['running']: raise ValueError('Wait for the launch collection or snapshot export to finish.')
     if env.get('setup_state', {}).get('running'):
         raise ValueError('Wait for the current game preparation to finish.')
-    # Preparation and patch review are optional tools. A normal build reads no
-    # preparation ledger and never launches a full extraction/table retry pass.
+    # An explicitly interrupted refresh has already moved the old derived data
+    # aside. Do not stamp a build as current while that replacement is partial.
+    # Legacy/unrecorded optional preparation still does not gate normal builds.
+    try: prepared = record(env['ROOT'], PREPARED, {})
+    except transfer.SyncError: prepared = {}
+    if isinstance(prepared, dict) and prepared.get('source') == 'Preparation incomplete':
+        raise ValueError('The last game-data refresh did not finish. Complete the refresh before building or installing.')
+    # Preparation and patch review remain optional for ordinary builds; the
+    # build never launches a full extraction/table retry pass itself.
     status = {'gameIdentity': native_identity(env)}
+    previous = prepared.get('gameIdentity') if isinstance(prepared, dict) else None
+    if isinstance(previous, dict) and previous.get('containers') and not same_native(previous, status['gameIdentity']):
+        raise ValueError('The game was updated since Studio prepared its data. Refresh game data before building or installing.')
     if installing:
         built = record(env['ROOT'], 'build/launch-game.json', {})
         if (built.get('gameIdentity') != status['gameIdentity']
@@ -459,6 +480,8 @@ def prepare_rows(setup, env, log):
     destination = Path(setup.ROWS)
     required = {name.replace('\\', '/') for name in setup.REQUIRED_TABLES}
     tool = setup.ffrenv
+    import _ffr_skill_schema
+    _ffr_skill_schema.ensure(env['ROOT'], log)
     mapping = Path(tool.USMAP)
     reader = [(str(part), Path(part).stat().st_size, Path(part).stat().st_mtime_ns)
               for part in tool.FFRDT if Path(part).is_file()]
@@ -480,7 +503,15 @@ def prepare_rows(setup, env, log):
         if relative.parts[0].casefold() == 'strings' and key not in required:
             strings += 1; continue
         out = destination / relative.with_suffix('.json')
-        if out.is_file(): continue
+        if out.is_file():
+            try:
+                document = json.loads(out.read_text(encoding='utf-8-sig'))
+                if isinstance(document, dict) and isinstance(document.get('rows'), dict): continue
+            except (OSError, ValueError): pass
+            # The native reader can exit successfully with metadata alone.
+            # A failed catalog retry can leave that JSON here; existence is
+            # not evidence that this cache contains usable native rows.
+            out.unlink()
         source_hashes[key] = digest({suffix: transfer.sha(path.with_suffix(suffix))
                                     for suffix in ('.uasset', '.uexp') if path.with_suffix(suffix).is_file()})
         if key not in required and cached.get(key, {}).get('source') == source_hashes[key]:
@@ -500,7 +531,8 @@ def prepare_rows(setup, env, log):
                 raise ValueError((result.stderr or result.stdout or f'exit {result.returncode}').strip()[:900])
             document = json.loads(out.read_text(encoding='utf-8-sig'))
             if not isinstance(document, dict) or not isinstance(document.get('rows'), dict):
-                raise ValueError('The reader did not export a table.')
+                keys = ', '.join(sorted(map(str, document))[:12]) if isinstance(document, dict) else type(document).__name__
+                raise ValueError('The reader did not export a table (JSON fields: ' + keys + ').')
             errors.pop(key, None)
         except (OSError, ValueError) as error:
             out.unlink(missing_ok=True)
@@ -534,6 +566,18 @@ def prepare_rows(setup, env, log):
     if uncached: log(f'  {uncached} other optional read failure(s) will be tried again on the next refresh')
     transfer.json_write(transfer.checked(env['ROOT'], cache_path),
                         {'schema': 2, 'signature': signature, 'failures': failures})
+    needed = {}
+    for key in sorted(required):
+        try:
+            document = json.loads((destination / (key + '.json')).read_text(encoding='utf-8-sig'))
+            if isinstance(document, dict) and isinstance(document.get('rows'), dict): continue
+            reason = 'The reader did not export a table.'
+        except (OSError, ValueError) as error:
+            reason = str(error)
+        needed[key] = errors.get(key, reason)
+    if needed:
+        detail = '\n'.join(key + ': ' + error for key, error in needed.items())
+        raise ValueError('Game-data refresh stopped because required native tables could not be read:\n' + detail)
 
 
 def prepare_game(selected, setup, env, log):
@@ -541,7 +585,10 @@ def prepare_game(selected, setup, env, log):
     root = Path(env['ROOT'])
     identity = transfer.game_identity(selected)
     previous = record(root, PREPARED, {})
-    if previous.get('gameIdentity') != identity:
+    import _ffr_skill_schema
+    resume = _ffr_skill_schema.resumable(root, setup, previous, identity)
+    if resume: log('Resuming the completed extraction from the failed skill-table refresh.')
+    if previous.get('gameIdentity') != identity and not resume:
         # Invalidate before moving anything. A failed preparation must not let
         # switching back to the previous game reuse partial newer-game files.
         transfer.json_write(transfer.checked(root, PREPARED),

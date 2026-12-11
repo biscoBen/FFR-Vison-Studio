@@ -11,6 +11,37 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### December game-update compatibility — candidate 1.2.174
+
+- Support the updated native `SKILL_ASSET_DATA` layout using a checksum-checked
+  mapping repair distributed with Studio. Preserve the two added soft-object
+  references and the existing ID, sequence, sound and camera fields. The new
+  references have internal preservation aliases; their original native property
+  names and gameplay semantics are not asserted. Unknown/custom mappings remain
+  untouched, and switching away restores only Studio's exact owned mapping.
+- Prevent a rebuild from re-labeling previously prepared native data as current
+  after a known game update. Explicitly failed refreshes block builds/installs;
+  required table failures stop before catalog generation and report the table
+  instead of the secondary `error: 'rows'`. Unrecorded legacy preparation remains
+  optional. Toggling Studio's separately installed radar is not a game update.
+- Resume the specific failed refresh when its current game identity, table bytes,
+  inventory, required native files and sprite donors establish that extraction
+  completed. Re-read malformed row caches; preserve saved rosters/settings and
+  avoid repeating that completed extraction. Invalidate old build/export
+  provenance when the owned mapping changes.
+- Reproduced Ben's `RawExport` failure using the pinned native reader: the old
+  mapping fails at schema index 5. The repaired mapping decodes all **430 rows**
+  and reproduces the original asset bytes exactly. Native clone/edit/write/readback
+  produces **431 rows**, preserves both nonempty new references on the clone and
+  leaves original rows unchanged except the explicitly tested camera edits.
+  The full uploaded crash XML identifies `FAsyncLoadingThread` as the faulting
+  thread. This is a compatibility repair candidate; live game startup and full
+  gameplay remain unverified. [Provenance and limits](docs/GAME_UPDATE_20261210.md).
+- This repair must ship as a normal Studio app update for Ben's three computers.
+  No machine-specific application-source edit is required. Keep **Studio Test
+  Data**, update the app, complete **Refresh game data** (or **Prepare and
+  continue** on the setup screen), then build/install again.
+
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and

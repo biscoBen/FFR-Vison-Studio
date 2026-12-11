@@ -395,6 +395,8 @@ def install_icon_preview(env, app=None):
 
 
 def register(app, env):
+    import _ffr_skill_schema
+    _ffr_skill_schema.ensure(env['ROOT'])
     import _ffr_game_tables
     if env.get('ffr_catalog') is not None:
         _ffr_game_tables.install_catalog(env['ffr_catalog'], env['ROOT'])
