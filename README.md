@@ -4,6 +4,24 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Expanded native binding audit compatibility — 2026-12-10
+
+[Verified Studio 1.2.176 / run 48696396951](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48696396951/Sephira-Studio-Test.zip)
+(code `8079bb4`; **83.4 MB**).
+
+Fix the build stopping at **A2 / Grand Slash** with an audited player/enemy-family
+error after the game update. The route matches its original audit; the comparison
+now accepts the two known extra fields only when both explicitly contain `None`.
+Changed routes, cameras, populated references and source files remain guarded.
+Serialized data, character kits and animation choices remain intact.
+
+Close Studio and the game, update while keeping **Studio Test Data**, then
+**GO / Build and install**. Keep the successful preparation from 1.2.175;
+another refresh is not required solely for this fix. The prior mapping and
+template-sprite repairs are included. Windows and public-package checks pass;
+live build completion and game startup still need confirmation.
+[Validation and timings](CHANGELOG.md#published-empty-native-binding-field-compatibility--2026-12-10).
+
 ### Native template-sprite preparation recovery — 2026-12-10
 
 [Verified Studio 1.2.175 / run 48692463765](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48692463765/Sephira-Studio-Test.zip)

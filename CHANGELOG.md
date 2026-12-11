@@ -11,30 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Empty native binding-field compatibility — candidate 1.2.176
-
-- Fix the 1.2.175 build stopping at **A2 / Grand Slash: the original source no
-  longer points to its audited player/enemy family**. The captured current
-  player/enemy rows retain the exact audited ID, sequence, sound and camera
-  fields; their fingerprints differ only because the updated schema exposes
-  `_StudioPreservedSkillSequence3` and `_StudioPreservedSkillSound4` as `None`.
-- Compare binding audits using the original fields only when **both** known
-  additions are explicitly the native string `None`. Retain populated,
-  partial, differently typed or unknown fields as strict fingerprint inputs.
-  Keep the general digest, skill-definition, direction-point and source-file
-  guards unchanged. Do not change or strip fields from serialized rows.
-- Use the same comparison for Sephira donor/origin audits and native-skill
-  repair builder/verifier audits. Preserve original routes, private recipes,
-  character rewards and existing controls; no substituted animation is added.
-  The prior mapping/template repairs remain included. Already completed game
-  preparation is retained; update Studio and rebuild/install without another
-  refresh solely for this correction.
-- Regression coverage reproduces the old comparison failure and reaches
-  cloning with the full expanded row preserved. Real path/camera changes,
-  populated references, partial expansions and unknown fields still fail.
-  The current captured table corroborates the unchanged Grand Slash routes;
-  live build/install and game startup remain unconfirmed.
-
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
@@ -292,6 +268,56 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published empty native binding-field compatibility — 2026-12-10
+
+- **1.2.176**, code `8079bb4143c7c6ffb60a2d266ac644ab768c2c4a`,
+  [run 48696396951](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/48696396951).
+  [Verified Windows ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48696396951/Sephira-Studio-Test.zip): **83,417,768 bytes**, SHA-256
+  `e0bd505c89dd3ad88f088acc95fa9f86bebbc934f26c84335737098ba781f082`.
+- Fix the 1.2.175 build stopping at **A2 / Grand Slash: the original source no
+  longer points to its audited player/enemy family**. The captured current
+  player/enemy rows retain the exact audited ID, sequence, sound and camera
+  fields; their fingerprints differ only because the updated schema exposes
+  `_StudioPreservedSkillSequence3` and `_StudioPreservedSkillSound4` as `None`.
+- Compare binding audits using the original fields only when **both** known
+  additions are explicitly the native string `None`. Retain populated,
+  partial, differently typed or unknown fields as strict fingerprint inputs.
+  Keep the general digest, skill-definition, direction-point and source-file
+  guards unchanged. Do not change or strip fields from serialized rows.
+- Use the same comparison for Sephira donor/origin audits and native-skill
+  repair builder/verifier audits. Preserve original routes, private recipes,
+  character rewards and existing controls; no substituted animation is added.
+  The prior mapping/template repairs remain included. Already completed game
+  preparation is retained; update Studio and rebuild/install without another
+  refresh solely for this correction.
+- Regression coverage reproduces the old comparison failure and reaches
+  cloning with the full expanded row preserved. Real path/camera changes,
+  populated references, partial expansions and unknown fields still fail.
+  The current captured table corroborates the unchanged Grand Slash routes;
+  live build/install and game startup remain unconfirmed.
+
+- The actual captured table corroborates **216 Sephira donor/origin** and
+  **22 native-repair** comparisons using the unchanged existing audits. The
+  three populated added-reference rows retain strict full fingerprints. This
+  covers available captured rows, not every full-game timeline package.
+- Local checks pass **1,056 Python tests** (77 platform skips), **360 Flutter
+  tests** (one skipped), clean analysis and bundle checks. Windows passes
+  **1,056 Python tests** (33 skips), **360 Flutter tests**
+  (one skipped), fresh frozen-engine startup, native schema/source-prefix
+  contracts, **14 launcher** and **10 import** checks. Full-row exact matches
+  keep their former behavior, including explicitly expanded-format audits.
+- All **202 App files** match the independent compile artifact.
+  All **97 extension / 16 Fina** manifest entries match source; **66 reward**,
+  **6 mapping**, **8 path** and **15 binding/route** checks pass
+  against packaged helpers. All **238 captured binding comparisons** pass
+  against those helpers and packaged policies. Public ZIP identity, integrity
+  and source/run provenance pass; existing character selections remain intact.
+- First complete candidate **2026-12-11T02:06:55.809660+00:00**; verified delivery
+  **2026-12-11T02:25:04.382870+00:00**: **18m 08s**, including final comparison
+  correction, all checks, waiting and public-package verification. The matching
+  automatic run was reused with no duplicate dispatch. CI wall time **10m 43s**;
+  Windows-workflow runner usage **14m 52s**, separate from delivery time.
 
 ## Published native sprite-template preparation recovery — 2026-12-10
 
