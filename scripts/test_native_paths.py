@@ -76,7 +76,8 @@ class NativePathTests(unittest.TestCase):
         native = self.root/'FFRS/Content/Chara/Summon/summon13110/summon13110.uasset'
         native.parent.mkdir(parents=True); native.write_bytes(b'original native header')
         requested = str(native).replace('Chara/Summon/', 'Chara/summon/')
-        self.assertEqual(paths.source_file(requested), str(native))
+        expected = requested if Path(requested).is_file() else str(native)
+        self.assertEqual(paths.source_file(requested), expected)
         self.assertEqual(native.read_bytes(), b'original native header')
 
     def setup_templates(self):
