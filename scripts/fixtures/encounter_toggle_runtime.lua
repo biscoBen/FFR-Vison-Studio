@@ -46,8 +46,12 @@ function returned_params(values)
     end
     return result
 end
+local effectSerial=0
 function effect(id,parameter)
-    local e=obj({name='Effect_'..tostring({}),class=classes['mucha.CPP_ContFxEncountRatio']})
+    -- Native full names identify live objects uniquely. An address string from
+    -- a discarded temporary table can be reused after Lua garbage collection.
+    effectSerial=effectSerial+1
+    local e=obj({name='Effect_'..effectSerial,class=classes['mucha.CPP_ContFxEncountRatio']})
     function e:GetEffectData() return {ID=id,EffectType=192,ParamList=returned_params({id==71000 and 0 or 50})} end
     function e:GetTargetUnitParameter() return parameter end
     return e

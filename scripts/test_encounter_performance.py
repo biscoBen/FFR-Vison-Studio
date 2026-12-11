@@ -7,6 +7,27 @@ class EncounterPerformanceTests(unittest.TestCase):
     def runtime(self):
         return encounters.NoEncountersTests().lifecycle_runtime()
 
+    def test_fixture_effect_names_resolve_uniquely_when_temporary_addresses_repeat(self):
+        lua=self.runtime()
+        lua.execute('''
+            local original=tostring
+            -- Allocators may reuse a discarded temporary table's address.
+            tostring=function(value)
+                if type(value)=='table' then return 'table: 0xREUSED' end
+                return original(value)
+            end
+            local keep={};local names={}
+            for index=1,72 do
+                local e=effect(12000,parameters[1001]);keep[index]=e
+                local name=e:GetFullName()
+                assert(not names[name],'Two live simulated effects share a native name')
+                names[name]=true
+                local path=name:match('^[^ ]+ (.+)$') or name
+                assert(StaticFindObject(path)==e,'Resolve the same live object by its name')
+            end
+            tostring=original
+        ''')
+
     def test_steady_full_party_walk_does_not_read_foreign_effect_data_or_source_rows(self):
         lua=self.runtime()
         lua.execute('''
@@ -29,7 +50,9 @@ class EncounterPerformanceTests(unittest.TestCase):
                 move({get=function() return actor end})
                 if frame%6==0 then tick(.1) end
             end
-            assert(reads==0 and nativeRowReads==rows and effectCreations==creations)
+            assert(reads==0 and nativeRowReads==rows and effectCreations==creations,
+                string.format('Steady walk: foreign reads=%d, rows=%d/%d, creations=%d/%d; %s',
+                    reads,nativeRowReads,rows,effectCreations,creations,messages[#messages] or ''))
             assert(FFRStudioEncounterToggle.disabled and created==1)
             for id,p in pairs(parameters) do
                 assert(p.m_ContEffectList:GetArrayNum()==9 and p.m_ContEffectList[9]==snapshots[id])
