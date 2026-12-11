@@ -11,29 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Native sprite-template preparation recovery — candidate 1.2.175
-
-- Fix the next preparation blocker reported after 1.2.174: the updated game
-  stores battle sprites under **`Chara/Summon`**, while the SDK's filter uses
-  **`Chara/summon`**. Extract both supported spellings and verify the required
-  project/texture headers and sidecars instead of accepting an existing folder.
-  Report specific missing files or the converter error before reading tables.
-- Retry the matching failed preparation without discarding its extracted native
-  tables merely because templates or the inventory are missing. Retain the
-  selected-game identity, exact captured skill-table pair, known mapping and
-  required-table checks. Recreate the inventory and retry absent donors.
-- Handle the same source-package case difference in sprite/texture commands and
-  clone plans. Apply the full source-prefix alias before generic donor-ID
-  renames, retaining generated destination paths and unrelated references.
-  Keep the original recipe intact and include the adapter in build-cache identity.
-  Original-vision extraction also tries both source spellings.
-- Regression checks reproduce the pinned SDK's empty-directory skip and clear
-  its actual missing-template check. The pinned native `Ss6Builder.Rename`
-  confirms both native spellings map to the declared destination, while the
-  old-prefix control reproduces a missed rename. These are automated checks;
-  preparation on Ben's installation and live game startup still need confirmation.
-  The 1.2.174 skill-table repair and existing character rewards remain included.
-
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
@@ -291,6 +268,53 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published native sprite-template preparation recovery — 2026-12-10
+
+- **1.2.175**, code `77f3b77430181cd0db0ec4177a2d80599c628690`,
+  [run 48692463765](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/48692463765).
+  [Verified Windows ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48692463765/Sephira-Studio-Test.zip): **83,417,489 bytes**, SHA-256
+  `79041ceeffb3a0bca81863303474effe86eb779ec934646413a5735018fdc2e6`.
+- Fix the next preparation blocker reported after 1.2.174: the updated game
+  stores battle sprites under **`Chara/Summon`**, while the SDK's filter uses
+  **`Chara/summon`**. Extract both supported spellings and verify the required
+  project/texture headers and sidecars instead of accepting an existing folder.
+  Report specific missing files or the converter error before reading tables.
+- Retry the matching failed preparation without discarding its extracted native
+  tables merely because templates or the inventory are missing. Retain the
+  selected-game identity, exact captured skill-table pair, known mapping and
+  required-table checks. Recreate the inventory and retry absent donors.
+- Handle the same source-package case difference in sprite/texture commands and
+  clone plans. Apply the full source-prefix alias before generic donor-ID
+  renames, retaining generated destination paths and unrelated references.
+  Keep the original recipe intact and include the adapter in build-cache identity.
+  Original-vision extraction also tries both source spellings.
+- Regression checks reproduce the pinned SDK's empty-directory skip and clear
+  its actual missing-template check. The pinned native `Ss6Builder.Rename`
+  confirms both native spellings map to the declared destination, while the
+  old-prefix control reproduces a missed rename. These are automated checks;
+  preparation on Ben's installation and live game startup still need confirmation.
+  The 1.2.174 skill-table repair and existing character rewards remain included.
+
+- Local checks: **1,049 Python tests** (77 platform skips), **360 Flutter
+  tests** (one skipped), clean analysis and bundle checks. Two additional checks
+  use the real pinned SDK source/native assemblies with PowerShell on Linux.
+  Windows passes **1,049 Python tests** (33 skips),
+  **360 Flutter tests** (one skipped), fresh frozen-engine setup, real native
+  source-prefix and seven-field schema checks, **14 launcher** and **10 import** checks.
+- All **202 App files** match the independent compile artifact.
+  All **97 extension / 16 Fina** manifest entries match source; **66 delivered
+  reward**, **6 mapping** and **8 path-recovery** checks pass.
+  Public ZIP integrity, exact commit/run identity and native mapping hashes pass.
+  Existing Fina/Folka selections, Relm Mimic and Lunera Auto-Haste remain intact.
+- Automatic run **48692349724** was superseded by a test-only assertion fix for
+  Windows filesystem case-insensitivity; production code was unchanged. The
+  matching final automatic run was reused, with no duplicate manual dispatch.
+- First complete candidate **2026-12-11T01:38:01.906735+00:00**; verified delivery
+  **2026-12-11T01:55:11.296939+00:00**: **17m 09s**, including corrections, tests,
+  superseded work, build waiting and package verification. Final CI wall time
+  **10m 34s**; final Windows-workflow runner usage **14m 38s**; all-attempt
+  Windows-workflow runner usage **16m 35s**, separate from delivery elapsed time.
 
 ## Published December game-update compatibility — 2026-12-10
 

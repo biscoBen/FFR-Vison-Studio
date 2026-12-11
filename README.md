@@ -4,6 +4,24 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Native template-sprite preparation recovery — 2026-12-10
+
+[Verified Studio 1.2.175 / run 48692463765](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48692463765/Sephira-Studio-Test.zip)
+(code `77f3b77`; **83.4 MB**).
+
+Fix **still missing: the template sprites** after the December game update.
+Accept native `Chara/Summon` and `Chara/summon` during donor extraction and
+building, validate required files/sidecars and retry incomplete folders.
+Retain matching extracted native tables while completing missing templates.
+The 1.2.174 seven-field skill-table repair is included.
+
+Close Studio and the game, update Studio while keeping **Studio Test Data**,
+then retry **Prepare and continue** on the setup screen. After preparation
+succeeds, **GO / Build and install** and launch the game. No roster reset or
+manual application-source edit is needed. Windows and public-package checks
+pass; preparation on Ben's installation and live game startup remain unconfirmed.
+[Validation and timings](CHANGELOG.md#published-native-sprite-template-preparation-recovery--2026-12-10).
+
 ### December game-update compatibility — 2026-12-10
 
 [Verified Studio 1.2.174 / run 48687129669](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48687129669/Sephira-Studio-Test.zip)
