@@ -11,43 +11,13 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### December game-update compatibility — candidate 1.2.174
-
-- Support the updated native `SKILL_ASSET_DATA` layout using a checksum-checked
-  mapping repair distributed with Studio. Preserve the two added soft-object
-  references and the existing ID, sequence, sound and camera fields. The new
-  references have internal preservation aliases; their original native property
-  names and gameplay semantics are not asserted. Unknown/custom mappings remain
-  untouched, and switching away restores only Studio's exact owned mapping.
-- Prevent a rebuild from re-labeling previously prepared native data as current
-  after a known game update. Explicitly failed refreshes block builds/installs;
-  required table failures stop before catalog generation and report the table
-  instead of the secondary `error: 'rows'`. Unrecorded legacy preparation remains
-  optional. Toggling Studio's separately installed radar is not a game update.
-- Resume the specific failed refresh when its current game identity, table bytes,
-  inventory, required native files and sprite donors establish that extraction
-  completed. Re-read malformed row caches; preserve saved rosters/settings and
-  avoid repeating that completed extraction. Invalidate old build/export
-  provenance when the owned mapping changes.
-- Reproduced Ben's `RawExport` failure using the pinned native reader: the old
-  mapping fails at schema index 5. The repaired mapping decodes all **430 rows**
-  and reproduces the original asset bytes exactly. Native clone/edit/write/readback
-  produces **431 rows**, preserves both nonempty new references on the clone and
-  leaves original rows unchanged except the explicitly tested camera edits.
-  The full uploaded crash XML identifies `FAsyncLoadingThread` as the faulting
-  thread. This is a compatibility repair candidate; live game startup and full
-  gameplay remain unverified. [Provenance and limits](docs/GAME_UPDATE_20261210.md).
-- This repair must ship as a normal Studio app update for Ben's three computers.
-  No machine-specific application-source edit is required. Keep **Studio Test
-  Data**, update the app, complete **Refresh game data** (or **Prepare and
-  continue** on the setup screen), then build/install again.
-
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
   Strategic Acumen on the caster. Requested behavior is 2 base turns, 3 with
   either duration bonus, and 4 with both before the normal turn tick. No
-  gameplay correction is published; Studio 1.2.173 remains the current build.
+  gameplay correction is published; this investigation is paused during the
+  game-update compatibility repair.
 - Lenneth MR3 grants stock skill 400390 / Cover effect 19026. The effect's base
   duration is 2 with BeginTurn progression. The declared skill targets exclude
   self, but this does not identify the runtime buff holder: Ben confirms that
@@ -298,6 +268,67 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published December game-update compatibility — 2026-12-10
+
+- **1.2.174**, code `bb1b25eaa15d5059614ffc2a2e329b087f1139cf`,
+  [run 48687129669](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/48687129669).
+  [Verified Windows ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48687129669/Sephira-Studio-Test.zip): **83,414,361 bytes**, SHA-256
+  `9159e29da65942ead1d0ad450559cf331261ed3cdca30327e32391a5acdeb4dc`.
+- Support the updated native `SKILL_ASSET_DATA` layout using a checksum-checked
+  mapping repair distributed with Studio. Preserve the two added soft-object
+  references and the existing ID, sequence, sound and camera fields. The new
+  references have internal preservation aliases; their original native property
+  names and gameplay semantics are not asserted. Unknown/custom mappings remain
+  untouched, and switching away restores only Studio's exact owned mapping.
+- Prevent a rebuild from re-labeling previously prepared native data as current
+  after a known game update. Explicitly failed refreshes block builds/installs;
+  required table failures stop before catalog generation and report the table
+  instead of the secondary `error: 'rows'`. Unrecorded legacy preparation remains
+  optional. Toggling Studio's separately installed radar is not a game update.
+- Resume the specific failed refresh when its current game identity, table bytes,
+  inventory, required native files and sprite donors establish that extraction
+  completed. Re-read malformed row caches; preserve saved rosters/settings and
+  avoid repeating that completed extraction. Invalidate old build/export
+  provenance when the owned mapping changes.
+- Reproduced Ben's `RawExport` failure using the pinned native reader: the old
+  mapping fails at schema index 5. The repaired mapping decodes all **430 rows**
+  and reproduces the original asset bytes exactly. Native clone/edit/write/readback
+  produces **431 rows**, preserves both nonempty new references on the clone and
+  leaves original rows unchanged except the explicitly tested camera edits.
+  The full uploaded crash XML identifies `FAsyncLoadingThread` as the faulting
+  thread. Automated compatibility checks pass; live game startup and full
+  gameplay remain unverified. [Provenance and limits](docs/GAME_UPDATE_20261210.md).
+- This repair ships as a normal Studio app update for Ben's three computers.
+  No machine-specific application-source edit is required. Keep **Studio Test
+  Data**, update the app, complete **Refresh game data** (or **Prepare and
+  continue** on the setup screen), then build/install again.
+
+- Local checks: **1,038 Python tests** (75 platform skips), **360 Flutter
+  tests** (one skipped), clean analysis and bundle checks. Windows passes
+  **1,038 Python tests** (33 skips), **360 Flutter tests**
+  (one skipped), fresh frozen-engine startup, the real seven-field native
+  serializer regression, pinned-engine cache and launcher/import checks.
+- The first Windows run **48683609157** compiled successfully but failed four
+  Flutter startup checks because the new compatibility resources were missing
+  from Studio's strict allowlist. Corrected the allowlist and reran the full
+  suite before the final build. No package was published from that failed run.
+  The second run **48685103636** passed native-reader, Flutter and frozen-engine
+  checks but exposed an existing encounter-test fixture's reusable temporary
+  address names. Replace those names with stable unique identities and add a
+  collision regression; retain the same assertions and production encounter script.
+  All three attempts reused their automatic push run; no duplicate dispatch.
+- Public-package verification: all **201 App files** match independent compile
+  artifact **16476020756**; all **96 extension / 16 Fina** manifest entries
+  match source. **66 delivered reward checks** and
+  **6 delivered compatibility checks** pass. Crystal Fina's
+  selected Renewal, Folka's MR swap, Relm's Mimic and Lunera's Auto-Haste remain
+  intact. Public ZIP integrity, commit/run provenance and mapping hashes pass.
+- First complete candidate **2026-12-11T00:23:09.946607+00:00**; verified delivery
+  **2026-12-11T01:17:12.071356+00:00**: **54m 02s**, including local validation,
+  the installer correction, all three builds, waiting and package verification.
+  Final CI wall time **11m 25s**; final runner usage **15m 15s**; all-attempt
+  runner usage **38m 48s**, reported separately from delivery time.
 
 ## Published Crystal Fina Renewal selection correction — 2026-12-08
 

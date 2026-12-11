@@ -4,6 +4,24 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### December game-update compatibility — 2026-12-10
+
+[Verified Studio 1.2.174 / run 48687129669](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48687129669/Sephira-Studio-Test.zip)
+(code `bb1b25e`; **83.4 MB**).
+
+Support the updated game's seven-field native skill table and preserve both
+added source references. Stop failed preparation before catalog generation and
+prevent old prepared data from being installed as current after a game update.
+This compatibility fix is included in the app for all three PCs.
+
+Close the game and update Studio, preserving **Studio Test Data**. Complete
+**Refresh game data** under **Game tools & snapshots**, or **Prepare and continue**
+on the setup screen, then **GO / Build and install**. The recognized failed
+refresh can reuse its completed extraction when the source files still match.
+No roster reset is required. Windows, native-reader and public-package checks
+pass; live game startup and gameplay still need confirmation.
+[Validation and timings](CHANGELOG.md#published-december-game-update-compatibility--2026-12-10).
+
 ### Crystal Fina Renewal correction — 2026-12-08
 
 [Verified Studio 1.2.173 / run 48171832122](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48171832122/Sephira-Studio-Test.zip)
