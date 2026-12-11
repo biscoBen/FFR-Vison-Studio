@@ -246,7 +246,7 @@ void main() {
       expect(File(args[1]).existsSync(), isTrue);
       expect(File(p.join(p.dirname(args[1]), 'payload/manifest.json')).existsSync(), isTrue);
       if (existing) {
-        for (final resource in ['_ffr_build_icons.py', 'ability_live_tests.json', 'CaveHcaV3.cs', 'cave_hca_v3.ps1']) {
+        for (final resource in ['_ffr_skill_schema.py', 'skill_schema_update.json', '_ffr_build_icons.py', 'ability_live_tests.json', 'CaveHcaV3.cs', 'cave_hca_v3.ps1']) {
           expect(File(p.join(p.dirname(args[1]), 'payload', resource)).readAsBytesSync(),
             File('assets/existing_visions/payload/$resource').readAsBytesSync());
         }
