@@ -74,6 +74,10 @@ layout data asset directly. The builder no longer requires a leftover file under
 An explicitly incomplete refresh blocks builds and installs until preparation succeeds. Required table-read failures
 stop before catalog generation and keep the original reader error visible. Missing or malformed optional preparation
 records alone do not require a refresh, and normal builds never start one automatically.
+The December sprite-path follow-up accepts native `Chara/Summon` and `Chara/summon` extraction scopes and checks
+required project/texture files and their sidecars rather than only the folder. A matching failed refresh can reuse
+its native table extraction while retrying missing templates/inventory, retaining source-identity and schema checks.
+Studio may stay on its setup screen until those templates are complete; retry **Prepare and continue** after updating.
 A verified build records its game and input fingerprint;
 **Install last build** and snapshot export reject later game/settings changes. Native filenames can be found across
 Steam libraries without assuming the full game's display name or app ID; explicitly selected paths take precedence.

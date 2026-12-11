@@ -82,12 +82,10 @@ def resumable(root, setup, previous, identity):
     mapping = sync.checked(root, MAPPING)
     if not mapping.is_file() or sync.sha(mapping) not in (profile()['mappingBefore'], profile()['mappingAfter']):
         return False
-    if not sync.checked(root, 'extracted/utoc_filelist.tsv').is_file(): return False
     required = [str(name).replace('\\', '/') for name in setup.REQUIRED_TABLES]
     if not all(sync.checked(root, 'extracted/legacy/FFRS/Content/Datatable/' + name + '.uasset').is_file()
                for name in required): return False
-    for uid in getattr(setup, 'TEMPLATE_VISIONS', (13108, 13110, 13125)):
-        for kind in ('summon', 'menu'):
-            if not sync.checked(root, f'extracted/legacy/FFRS/Content/Chara/{kind}/summon{uid}/summon{uid}.uasset').is_file():
-                return False
+    # A late template-sprite failure does not invalidate the already extracted
+    # tables. The selected native identity and exact skill pair still match;
+    # preparation will retry missing sprites and regenerate the inventory.
     return True

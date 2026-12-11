@@ -68,6 +68,9 @@ void main() {
       expect(state['version'], sephiraUpdateVersion);
       for (final name in [
         '_ffr_existingvisions.py',
+        '_ffr_native_paths.py',
+        '_ffr_skill_schema.py',
+        'skill_schema_update.json',
         '_ffr_build_progress.py',
         '_ffr_build_cache.py',
         '_ffr_storage.py',

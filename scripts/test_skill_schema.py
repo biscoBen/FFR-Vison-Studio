@@ -81,11 +81,11 @@ class SkillSchemaTests(unittest.TestCase):
     def test_partial_refresh_can_resume_only_for_matching_complete_extraction(self):
         identity={'sha256':'selected native game'}
         previous={'source':'Preparation incomplete','requestedGameIdentity':identity}
-        setup=SimpleNamespace(REQUIRED_TABLES=['Asset/Skill/DT_SkillAsset'],TEMPLATE_VISIONS=[13110])
+        setup=SimpleNamespace(REQUIRED_TABLES=['Asset/Skill/DT_SkillAsset', 'Skill/DT_SkillData'],TEMPLATE_VISIONS=[13110])
         self.assertFalse(schema.resumable(self.root,setup,previous,identity))
-        self.write('extracted/utoc_filelist.tsv',b'official source inventory')
-        for kind in ['summon','menu']:
-            self.write(f'extracted/legacy/FFRS/Content/Chara/{kind}/summon13110/summon13110.uasset',b'sprite fixture')
+        self.write('extracted/legacy/FFRS/Content/Datatable/Skill/DT_SkillData.uasset',b'native table fixture')
+        # A missing inventory or template sprite is retried, without discarding
+        # the matching native tables from the failed preparation.
         self.assertTrue(schema.resumable(self.root,setup,previous,identity))
         self.assertFalse(schema.resumable(self.root,setup,previous,{'sha256':'another game'}))
         self.write(schema.MAPPING,b'custom partial mapping')

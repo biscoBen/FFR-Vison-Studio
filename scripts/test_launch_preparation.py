@@ -519,6 +519,39 @@ class LaunchTests(unittest.TestCase):
         self.assertTrue(launch.prepared_status(self.env)['prepared'])
         self.assertNotIn('old demo rows',(self.root/'extracted/utoc_filelist.tsv').read_text())
 
+    def test_preparation_recovers_uppercase_templates_before_rows_and_restores_sdk_hooks(self):
+        from types import SimpleNamespace
+        import test_native_paths as native_fixture
+        import _ffr_native_paths
+        native = native_fixture.NativePathTests()
+        native.root = self.root
+        setup = native.setup_templates()
+        setup.SHIPPED = []
+        setup.EXTRACT_FILTERS = ['Datatable', 'Chara/summon/summon13110', 'Chara/menu/summon13110']
+        original_filters = setup.EXTRACT_FILTERS
+        observed = []
+        def extract(paks, log): observed.append(list(setup.EXTRACT_FILTERS))
+        original_extract = extract
+        setup._extract = extract
+        setup._listing = lambda *args: None
+        def prepare(game, log):
+            setup._extract('unused', log)
+            self.assertEqual(_ffr_native_paths.missing_templates(setup.LEGACY, 13110, 'summon'), [])
+            self.assertEqual(_ffr_native_paths.missing_templates(setup.LEGACY, 13110, 'menu'), [])
+            observed.append('rows and catalog can proceed')
+            setup._listing('unused', log)
+        setup.prepare = prepare
+        self.env['ffrenv'].RETOC = 'retoc'
+        calls = []
+        with mock.patch.object(subprocess, 'run', side_effect=native.converter(setup, 'Summon', calls)), \
+                mock.patch.object(launch, 'run', return_value='FFRS chunk ExportBundleData ../../../FFRS/Content/Chara/Summon/summon13110/summon13110.uasset'):
+            launch.prepare_game(self.game, setup, self.env, lambda _: None)
+        self.assertEqual(observed, [['Datatable'], 'rows and catalog can proceed'])
+        self.assertIn('Chara/Summon/summon13110/', calls)
+        self.assertIs(setup.EXTRACT_FILTERS, original_filters)
+        self.assertIs(setup._extract, original_extract)
+        self.assertTrue(launch.prepared_status(self.env)['prepared'])
+
     def test_failed_preparation_invalidates_old_identity_before_switching_back(self):
         from types import SimpleNamespace
         old=transfer.game_identity(self.game)

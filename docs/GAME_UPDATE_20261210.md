@@ -1,8 +1,38 @@
 # December 10 game-update compatibility
 
-Studio candidate **1.2.174** repairs its prepared mapping for the captured native
+Studio **1.2.174** repairs its prepared mapping for the captured native
 skill-table layout. This is an app-delivered compatibility change, not a manual
 source edit on an individual PC. Game startup and gameplay still need validation.
+
+## Follow-up: missing native sprite templates
+
+After 1.2.174, Ben's preparation passes the skill table and catalog but reports
+`still missing: the template sprites`, keeping Studio on the setup screen.
+The current game's direct retoc inventory contains the battle project and its
+textures under `FFRS/Content/Chara/Summon/summon13110/`; the menu remains under
+`Chara/menu/summon13110/`. The SDK extracts `Chara/summon/`, a case-sensitive
+filter mismatch, and also treats an existing directory as a complete extraction.
+
+Candidate **1.2.175** retries both battle spellings and validates the projects'
+headers/sidecars and Cloud texture donors before table decoding. Derived disk
+paths keep the SDK spelling; native package names inside the files remain intact.
+Matching failed preparation can retain already extracted native tables even when
+sprites or the inventory are missing. The current game identity, captured skill
+header/export pair, supported mapping and required-table checks still gate reuse.
+
+Native sprite/texture and clone commands add a full source-prefix alias before
+the generic donor-ID rename. This matters when the native `Ss6Builder.Rename`
+uses case-sensitive replacement and the generated destination is outside the
+original Chara hierarchy. The old-prefix control misses that remapping; the
+corrected command maps both source spellings, texture references, object names
+and folder name to the declared destination and retains unrelated references.
+Source recipes are preserved; owned derived copies and cache identity cover the
+adapter. This is path compatibility, not an animation or artwork substitution.
+
+Tests exercise the actual checksum-pinned SDK's missing-template check and native
+rename method. Live preparation and game startup remain unverified. Preserve
+**Studio Test Data**, update the app, and retry **Prepare and continue** before
+building/installing. No roster reset or user-side source-code edit is needed.
 
 ## Verified evidence
 

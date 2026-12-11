@@ -11,6 +11,29 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Native sprite-template preparation recovery — candidate 1.2.175
+
+- Fix the next preparation blocker reported after 1.2.174: the updated game
+  stores battle sprites under **`Chara/Summon`**, while the SDK's filter uses
+  **`Chara/summon`**. Extract both supported spellings and verify the required
+  project/texture headers and sidecars instead of accepting an existing folder.
+  Report specific missing files or the converter error before reading tables.
+- Retry the matching failed preparation without discarding its extracted native
+  tables merely because templates or the inventory are missing. Retain the
+  selected-game identity, exact captured skill-table pair, known mapping and
+  required-table checks. Recreate the inventory and retry absent donors.
+- Handle the same source-package case difference in sprite/texture commands and
+  clone plans. Apply the full source-prefix alias before generic donor-ID
+  renames, retaining generated destination paths and unrelated references.
+  Keep the original recipe intact and include the adapter in build-cache identity.
+  Original-vision extraction also tries both source spellings.
+- Regression checks reproduce the pinned SDK's empty-directory skip and clear
+  its actual missing-template check. The pinned native `Ss6Builder.Rename`
+  confirms both native spellings map to the declared destination, while the
+  old-prefix control reproduces a missed rename. These are automated checks;
+  preparation on Ben's installation and live game startup still need confirmation.
+  The 1.2.174 skill-table repair and existing character rewards remain included.
+
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and

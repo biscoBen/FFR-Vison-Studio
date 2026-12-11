@@ -587,7 +587,7 @@ def prepare_game(selected, setup, env, log):
     previous = record(root, PREPARED, {})
     import _ffr_skill_schema
     resume = _ffr_skill_schema.resumable(root, setup, previous, identity)
-    if resume: log('Resuming the completed extraction from the failed skill-table refresh.')
+    if resume: log('Reusing extracted native tables from the matching failed preparation; checking sprite templates.')
     if previous.get('gameIdentity') != identity and not resume:
         # Invalidate before moving anything. A failed preparation must not let
         # switching back to the previous game reuse partial newer-game files.
@@ -621,7 +621,15 @@ def prepare_game(selected, setup, env, log):
                     try: os.link(path, view / path.name)
                     except OSError: shutil.copy2(path, view / path.name)
             extract = setup._extract
-            setup._extract = lambda _paks, output: extract(str(view), output)
+            # The SDK's case-sensitive battle filter predates Chara/Summon.
+            # Its directory markers can also hide missing/partial packages.
+            import _ffr_native_paths
+            setup.EXTRACT_FILTERS = [f for f in filters if not re.fullmatch(r'Chara/(?:summon|Summon|menu)/summon\d+/?', f)]
+            def extract_current(_paks, output):
+                extract(str(view), output)
+                if any(re.fullmatch(r'Chara/(?:summon|Summon|menu)/summon\d+/?', f) for f in filters):
+                    _ffr_native_paths.extract_templates(setup, view, output)
+            setup._extract = extract_current
             # Use retoc directly rather than the demo-specific shipped listing.
             def fresh_listing(_paks, output):
                 text = run([env['ffrenv'].RETOC, 'list', '--path', view], output)

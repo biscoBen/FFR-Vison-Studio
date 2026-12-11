@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import _ffr_native_paths
 
 REVISION = 1
 SIDECARS = ('.uasset', '.uexp', '.ubulk', '.uptnl')
@@ -226,7 +227,7 @@ class Cache:
 def code_identity(root, tool):
     # Native serialized results depend on the native writer, not on unrelated
     # UI or acquisition changes. Python generators add their own source inputs.
-    root=Path(root);paths=[Path(__file__)]
+    root=Path(root);paths=[Path(__file__), Path(_ffr_native_paths.__file__)]
     directory=root/'bin'
     if directory.is_dir():
         paths.extend(p for p in directory.rglob('*') if p.is_file() and p.suffix.lower() in ('.dll','.exe'))
@@ -265,7 +266,7 @@ def install(env):
     except (AttributeError,OSError,ValueError):
         return  # Minimal fixtures/unsupported engines retain the original path.
     cache=Cache(env['ROOT'],context,env['FFRDT'],env['USMAP']);_active=cache
-    original_run=env['run'];env['run']=lambda cmd:cache.run(cmd,original_run)
+    original_run=env['run'];env['run']=lambda cmd:cache.run(_ffr_native_paths.command(cmd,cache.root,cache.tool),original_run)
     original_sprites=env['generate_sprites']
     def sprites(unit):
         root=Path(env['ROOT']);legacy=Path(env['LEGACY']);ff=unit['ffbe'];uid=unit['id'];donor=unit['donor']
@@ -322,6 +323,7 @@ def with_runner(runner):
 def subprocess_run(cmd, _runner=None, **kwargs):
     runner=_runner or subprocess.run
     if _active is None: return runner(cmd,**kwargs)
+    cmd = _ffr_native_paths.command(cmd, _active.root, _active.tool)
     result=[]
     def action(args):
         r=runner(args,**kwargs);result.append(r)
