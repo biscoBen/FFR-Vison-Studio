@@ -34,7 +34,32 @@ rename method. Live preparation and game startup remain unverified. Preserve
 **Studio Test Data**, update the app, and retry **Prepare and continue** before
 building/installing. No roster reset or user-side source-code edit is needed.
 
-## Verified evidence
+## Follow-up: unchanged routes rejected by binding fingerprints
+
+After successful preparation with 1.2.175, Ben's build stops before installing
+at A2 / Grand Slash with an original player/enemy-family audit error. This log
+does not show an installed-game or UE4SS failure. Grand Slash's captured current
+bindings 501311 and 501312 retain the exact five audited fields. Their old-layout
+digests remain `148f4c3dfdf3a69da50a89dde694809e37025436c17b7801d5bb07da684788d3`
+and `7d2f93a20e7aeb1abb3e4046bf9bc35576a8765f83960037af665765b42b13d1`.
+Both additional references are explicitly `None`; including those empty fields
+in the whole-row digest causes the old compatibility guard to reject the rows.
+
+Candidate **1.2.176** introduces a binding-only comparison projection for exactly
+those two fields when both are the native string `None`. Full raw digests and
+serialized rows remain untouched. A populated new reference, a partial pair,
+another null representation or any unknown field stays in the audited digest,
+as do the ID, original sequence/sound paths and camera values. Use the same
+comparison for Sephira donor/origin and native-repair builder/verifier checks.
+Definition, direction-point and timeline-file guards remain unchanged. The
+three captured bindings with populated added references are not normalized.
+
+The regression reproduces the old origin guard failure, then reaches cloning
+with the complete seven-field donor intact. Rebuild/install after updating;
+already successful preparation does not need repeating solely for this fix.
+Live build completion and launch remain unconfirmed.
+
+## Original table-format evidence
 
 The restored original game launches. Installing the prior mod crashes. The
 original uploaded XML identifies `FAsyncLoadingThread` as the faulting thread;

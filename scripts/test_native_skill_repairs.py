@@ -12,6 +12,18 @@ native=module('native_skill_cases',ROOT/'assets/existing_visions/payload/_ffr_na
 
 
 class NativeSkillRepairTests(unittest.TestCase):
+    def test_empty_new_reference_fields_keep_builder_and_verifier_audits_in_agreement(self):
+        with tempfile.TemporaryDirectory() as root:
+            game,rule,_=self.explicit_fixture(root)
+            for rel in native.RELS:
+                game[rel]['enemy'].update(_StudioPreservedSkillSequence3='None',_StudioPreservedSkillSound4='None')
+            before=copy.deepcopy(game)
+            report,tables,support,expected=self.invoke_explicit(root,game,rule)
+            self.assertEqual(report[500230]['enemySequence'],500232)
+            self.assertEqual(expected,{('Skill/DT_SkillData','Thwack'):{'playSequencerId':-1}})
+            self.assertEqual(game,before)
+            self.assertEqual(support['clone'].call_args.args[0]['_StudioPreservedSkillSequence3'],'None')
+
     def fixture(self, root):
         raw={'ID':505040,'hasUnit':'All','TargetType':'Group','hitCount':4,'magnification':100}
         binding={'ID':505042,'LevelSequence':'/Game/Sequencer/Battle/EnemySkill/500560/500562/SEQ_Battle_500562_Master','soundSequence':'None'}

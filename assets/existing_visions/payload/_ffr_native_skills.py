@@ -9,6 +9,23 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
 
+def binding_digest(value):
+    """Compare audited routes across the verified empty-reference expansion.
+
+    Keep the serialized row intact. Only the two known, explicitly empty new
+    fields can be omitted from this comparison; populated or unknown fields,
+    IDs, sequence/sound paths and camera settings remain strict audit inputs.
+    """
+    added = ('_StudioPreservedSkillSequence3', '_StudioPreservedSkillSound4')
+    if isinstance(value, dict) and all(value.get(name) == 'None' for name in added):
+        value = {name: data for name, data in value.items() if name not in added}
+    return digest(value)
+
+
+def binding_matches(value, expected):
+    return digest(value) == expected or binding_digest(value) == expected
+
+
 RELS = ('Asset/Skill/DT_SkillAsset', 'Asset/Skill/CDT_SkillAsset_Demo')
 
 
@@ -29,7 +46,7 @@ def audit(sid, rule, definitions, originals, root, rows, extract=None):
     source_binding = rule.get('sourceBinding', sid + 2)
     for rel, data in originals.items():
         found = [(key, row) for key, row in data.items() if row['ID'] == source_binding]
-        if len(found) != 1 or digest(found[0][1]) != rule['bindingSha256']:
+        if len(found) != 1 or not binding_matches(found[0][1], rule['bindingSha256']):
             reason = 'Original native binding differs from the audited demo.'
         else: donors[rel] = found[0]
     if rule.get('pointTargets'):

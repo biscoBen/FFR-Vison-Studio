@@ -15,6 +15,44 @@ from test_animation_and_library import motion
 
 
 class SephiraOriginalSequenceTests(unittest.TestCase):
+    def test_empty_new_binding_fields_preserve_audited_routes_and_reach_cloning(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);unit,game,tables,support=self.fixture(root)
+            policy=json.loads((root/sequences.POLICY).read_bytes())
+            policy['skills']['501510']['originBinding']={'ID':501512,'sha256':policy['skills']['501510']['bindingSha256']}
+            (root/sequences.POLICY).write_text(json.dumps(policy))
+            for rel in sequences.RELS:
+                game[rel]['Enemy binding'].update(_StudioPreservedSkillSequence3='None',_StudioPreservedSkillSound4='None')
+            before=copy.deepcopy(game);original_tables=copy.deepcopy(tables)
+            support['clone']=mock.Mock(return_value={
+                'LevelSequence':'/Game/private/485003/485004/SEQ_Battle_485004_Master',
+                'soundSequence':'/Game/private/485003/485004/Track/SEQ_Battle_485004_Sound_001'})
+            with mock.patch.object(sequences,'__file__',str(root/'module.py')):
+                # Reproduce the exact old comparison failure, then use the fix.
+                with mock.patch.object(sequences,'binding_matches',lambda value,expected:sequences.digest(value)==expected):
+                    with self.assertRaisesRegex(ValueError,'source no longer points'):
+                        sequences.prepare(tables,[],[unit],root,game.__getitem__,mock.Mock(),support)
+                self.assertEqual(tables,original_tables);support['clone'].assert_not_called()
+                result=sequences.prepare(tables,[],[unit],root,game.__getitem__,mock.Mock(),support)
+            self.assertEqual(result[0]['status'],'own_source_player_route')
+            self.assertEqual(support['clone'].call_args.args[0],game[sequences.RELS[0]]['Enemy binding'])
+            self.assertEqual(game,before)
+
+    def test_binding_expansion_does_not_allow_changed_routes_camera_or_populated_references(self):
+        for field,value in [('LevelSequence','/Game/Changed'),('soundSequence','/Game/Other'),
+                            ('bChangeNearClipPlane',True),('_StudioPreservedSkillSequence3','/Game/New'),
+                            ('_StudioPreservedSkillSound4','/Game/NewSound'),('unknown','None')]:
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as temp:
+                root=Path(temp);unit,game,tables,support=self.fixture(root)
+                for rel in sequences.RELS:
+                    game[rel]['Enemy binding'].update(_StudioPreservedSkillSequence3='None',_StudioPreservedSkillSound4='None')
+                game[sequences.RELS[0]]['Enemy binding'][field]=value
+                before=copy.deepcopy(tables)
+                with mock.patch.object(sequences,'__file__',str(root/'module.py')):
+                    with self.assertRaisesRegex(ValueError,'animation binding changed'):
+                        sequences.prepare(tables,[],[unit],root,game.__getitem__,mock.Mock(),support)
+                support['clone'].assert_not_called();self.assertEqual(tables,before)
+
     def test_elemental_finish_uses_cosmetic_hit_data_and_preserves_original_feedback_and_timing(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); unit, game, tables, support = self.fixture(root)

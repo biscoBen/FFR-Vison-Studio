@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from _ffr_native_skills import digest
+from _ffr_native_skills import binding_matches, digest
 
 RELS = ('Asset/Skill/DT_SkillAsset', 'Asset/Skill/CDT_SkillAsset_Demo')
 POLICY = 'sephira_native_presentations.json'
@@ -155,14 +155,14 @@ def prepare(tables, clones, units, root, rows, extract, support):
         if digest(native) != rule['definitionSha256']:
             raise ValueError(f'{unit["en"]} / {recipe["en"]}: the original skill definition changed; re-audit its own animation.')
         origin = rule.get('originBinding')
-        if origin and any(origin['ID'] not in data or digest(data[origin['ID']][1]) != origin['sha256']
+        if origin and any(origin['ID'] not in data or not binding_matches(data[origin['ID']][1], origin['sha256'])
                           for data in assets.values()):
             raise ValueError(f'{unit["en"]} / {recipe["en"]}: the original source no longer points to its audited player/enemy family.')
         donors = {rel: data.get(rule['sourceBinding']) for rel, data in assets.items()}
         if any(not donor for donor in donors.values()):
             entry.update(status='unresolved', reason='The original source binding is unavailable.')
             continue
-        if any(digest(donor[1]) != rule['bindingSha256'] for donor in donors.values()):
+        if any(not binding_matches(donor[1], rule['bindingSha256']) for donor in donors.values()):
             raise ValueError(f'{unit["en"]} / {recipe["en"]}: the original animation binding changed; re-audit it.')
         if source not in verified:
             if rule.get('pointTargets'):

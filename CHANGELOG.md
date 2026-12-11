@@ -11,6 +11,30 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Empty native binding-field compatibility — candidate 1.2.176
+
+- Fix the 1.2.175 build stopping at **A2 / Grand Slash: the original source no
+  longer points to its audited player/enemy family**. The captured current
+  player/enemy rows retain the exact audited ID, sequence, sound and camera
+  fields; their fingerprints differ only because the updated schema exposes
+  `_StudioPreservedSkillSequence3` and `_StudioPreservedSkillSound4` as `None`.
+- Compare binding audits using the original fields only when **both** known
+  additions are explicitly the native string `None`. Retain populated,
+  partial, differently typed or unknown fields as strict fingerprint inputs.
+  Keep the general digest, skill-definition, direction-point and source-file
+  guards unchanged. Do not change or strip fields from serialized rows.
+- Use the same comparison for Sephira donor/origin audits and native-skill
+  repair builder/verifier audits. Preserve original routes, private recipes,
+  character rewards and existing controls; no substituted animation is added.
+  The prior mapping/template repairs remain included. Already completed game
+  preparation is retained; update Studio and rebuild/install without another
+  refresh solely for this correction.
+- Regression coverage reproduces the old comparison failure and reaches
+  cloning with the full expanded row preserved. Real path/camera changes,
+  populated references, partial expansions and unknown fields still fail.
+  The current captured table corroborates the unchanged Grand Slash routes;
+  live build/install and game startup remain unconfirmed.
+
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
