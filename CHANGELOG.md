@@ -11,6 +11,45 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Preserve native package creation dependencies — 2026-12-14
+
+- Candidate **1.2.177** also preserves source create-before-serialize self
+  dependencies that the pinned packager drops. Ben's current native asset
+  capture proves the loss: the two evasion widgets are missing 23 entries,
+  including eight whose restored dependency bytes exactly match the current
+  original widget. The source headers retain those entries, so no new game
+  capture or fresh preparation is required for this correction.
+- A scoped wrapper runs the unchanged SDK packer, restores only those explicit
+  source dependencies, then lets retoc rebuild indexes and verify all chunk
+  hashes before installation. Keep export command order, object imports, bulk
+  references, payloads and the companion PAK unchanged. Temporary repacking
+  files are removed after the build; packaging incurs additional I/O when
+  affected assets are present.
+- The reader matches all 1,029 captured native/built headers, with 8,615 source
+  self dependencies. A real pack-and-readback check restores all 23 evasion
+  entries and preserves payloads. Windows CI repeats that check with the pinned
+  Windows executable. This corrects a demonstrated packaging defect; launch
+  recovery remains unconfirmed. The independent, prepackaged treasure radar
+  and counter are not repaired by the main-build wrapper and should remain off
+  during the first launch check. The optional 1,000 Needles test is unchanged.
+
+### Crystal Fina casing preload correction — 2026-12-14
+
+- Candidate **1.2.177** corrects a dangling hard dependency found in Ben's
+  December 14 startup capture. The battle casing's visible material points to
+  its packaged battle material, but its cooked preload still points to the
+  absent cave-test material. Reassign that existing import in place so the
+  material slot and preload resolve to the same packaged asset.
+- Preserve the accepted native mesh, glass parameters, render/bulk data,
+  rotation and battle behavior. Normal, reassigned and boss vision IDs share
+  the correction. Existing cache inputs include this builder, so an update
+  rebuilds the affected presentation without requiring fresh game preparation.
+- The captured loader-disabled crash has the same async-loading signature;
+  all toggles off and a rebuild still fail. All 126 captured native/built table
+  files pass binary round-trip checks. The missing casing preload is a proved
+  asset defect; its role in the startup crash and live launch recovery remain
+  unconfirmed. This is not a confirmed fix for every game-update incompatibility.
+
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and

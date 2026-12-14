@@ -138,3 +138,76 @@ may need fresh data; ordinary Studio updates do not automatically re-extract it.
 These offline checks do not prove live startup, every feature combination or the
 new game setting's behavior with custom cinematics. No Multi-Cover duration fix
 is included in this candidate.
+
+## December 14 startup follow-up: a missing casing preload
+
+Ben confirms 1.2.176 prepares, builds and installs, but launch still fails. A
+loader-disabled crash contains no UE4SS frame and retains the same
+`FAsyncLoadingThread` signature and stack hash. Turning treasure radar off and
+then disabling all testing toggles and reinstalling do not restore launch.
+These observations narrow the investigation; they do not identify the native
+faulting function from its unsymbolized executable offset.
+
+The returned native-load capture includes all built asset headers, the current
+official package indexes, native script-object metadata and paired table files.
+All 126 captured table files decode and reproduce their bytes through the pinned
+native reader; no captured table falls back to `RawExport`. Every original row
+name remains in the paired built tables. The original 430 shared skill rows and
+942 production skill rows retain their values.
+
+Checking built header imports against the current game identifies one absent
+package: `/Game/Map/StudioCrystalCave/Test/MI_Studio_CrystalFinaTest`, retained by
+`Chara/StudioCrystalFinaBattle/13503/SM_Studio_CrystalFina`. This is a cooked
+preload, not only a leftover name. Its captured import -12 points through package
+import -11 to the absent material. The mesh's serialized create-before-serialize
+list is `[-5, 1, 2, -12]`; the visible material was independently reassigned to
+import -14 in the correctly packaged battle material. The casing generator had
+appended that new reference without retargeting the existing preload import.
+
+Candidate 1.2.177 renames the existing test-material import to the private battle
+material before assigning the material slot. The existing index and dependencies
+then resolve to the same packaged material. Do not prune/reindex native imports,
+change mesh render/bulk bytes or substitute another appearance. Test the normal,
+reassigned and boss vision IDs, preserving source metadata and glass parameters.
+The presentation cache already includes this builder's source identity.
+
+This establishes and corrects a missing hard dependency. It does not establish
+that the dependency caused the reported startup crash, or that every updated
+native asset format is compatible. Build/install after updating; successful
+preparation does not need repeating solely for this change. Live launch is the
+remaining validation.
+
+### Original Zen dependency comparison — December 14
+
+The subsequent native-dependency capture contains both official container
+headers and nine original Zen packages. The two original vision tables survive
+legacy extraction and repacking byte for byte, including their dependency
+records. All 46,707 current runtime package IDs form a closed import graph. The
+only absent hard package among the captured built headers is still the separate
+Crystal Fina cave-test material documented above. Fourteen object import hashes
+whose native targets are in the capture also match their actual exports.
+
+The UI comparison establishes another concrete defect: retoc v0.1.5 drops
+explicit self create-before-serialize dependencies. The native status list has
+eight, and the native parameter widget has fifteen. Restoring the source lists
+reproduces the status list's current native dependency bytes exactly. This is
+consistent with retoc's source condition excluding dependencies on the same
+export; retain its existing create-before-serialize sorting edge and export
+command order instead of changing the sort graph.
+
+Candidate 1.2.177 routes the SDK's build_mod invocation through a scoped wrapper.
+It reads only cooked header preload metadata, runs the unchanged SDK packer,
+restores explicit source self edges in raw Zen chunks, and uses retoc pack-raw
+and verify to recreate valid container metadata and checksums before install.
+The companion PAK, property/render/bulk payload bytes, native object indices and
+command order are preserved. Temporary raw chunks are deleted, including after
+failure. The new reader matches every preload list/export record in the 1,029
+captured headers; 8,615 exports have the source edge. Native evasion packaging
+restores 23 entries with opaque payloads unchanged. This proves preservation of
+the original metadata, not live game recovery.
+
+The unrelated prepackaged treasure radar/counter bypass this main build and
+remain under investigation; leave them off for the first check of this update.
+Do not broaden this into work on the optional 1,000 Needles experiment. Rebuild
+and install to regenerate affected packages after updating; Install last build
+would reuse the old package. Preparation that already passed need not repeat.

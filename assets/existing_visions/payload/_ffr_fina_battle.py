@@ -37,6 +37,27 @@ def package(unit, leaf):
     return PREFIX + str(unit['id']) + '/' + leaf
 
 
+def crystal_assets(source, unit):
+    """Keep the casing's material import and preload dependency together."""
+    private_mesh, private_material = package(unit, 'SM_Studio_CrystalFina'), package(unit, 'MI_Studio_CrystalFina')
+    assets = {}
+    for old, view in cave.test_crystal_assets(source).items():
+        new = private_mesh if old == cave.TEST_MESH else private_material
+        result = cave.private_level(view, '/Game/' + old, '/Game/' + new)
+        if old == cave.TEST_MESH:
+            # Reassign the existing import in place. Appending a new material
+            # changes StaticMaterials but leaves the cooked preload pointing
+            # to the unpackaged cave-test material at its original index.
+            result = cave.private_level(result, '/Game/' + cave.TEST_MATERIAL, '/Game/' + private_material)
+            _, mesh = cave.export(result, Path(new).name)
+            slot, = cave.property_data(mesh, 'StaticMaterials')['Value']
+            material = cave.property_data(slot, 'MaterialInterface')
+            material['Value'] = cave.asset_import(result, material['Value'], '/Game/' + private_material)
+            material['IsZero'] = False
+        assets[new] = result
+    return assets
+
+
 def glow_package(unit):
     return 'Effect/StudioCrystalFinaBattle/' + str(unit['id']) + '/NS_Studio_CrystalFinaGlow'
 
@@ -165,20 +186,10 @@ def build(units, env):
     content = out / 'FFRS/Content'
     # Match the casing/body ratio approved in the field test. Battle sprite and
     # attachment scales are separate native design parameters.
-    assets = {}
     clone_glow(legacy / ('FFRS/Content/' + AURA + '.uasset'), content / (glow_package(unit) + '.uasset'),
                unit, tool, usmap, run)
-    private_mesh, private_material = package(unit, 'SM_Studio_CrystalFina'), package(unit, 'MI_Studio_CrystalFina')
-    for old, view in cave.test_crystal_assets(source).items():
-        new = private_mesh if old == cave.TEST_MESH else private_material
-        result = cave.private_level(view, '/Game/' + old, '/Game/' + new)
-        if old == cave.TEST_MESH:
-            _, mesh = cave.export(result, Path(new).name)
-            slot, = cave.property_data(mesh, 'StaticMaterials')['Value']
-            material = cave.property_data(slot, 'MaterialInterface')
-            material['Value'] = cave.asset_import(result, material['Value'], '/Game/' + private_material)
-            material['IsZero'] = False
-        assets[new] = result
+    private_mesh = package(unit, 'SM_Studio_CrystalFina')
+    assets = crystal_assets(source, unit)
     for rel, view in assets.items():
         cave.names(view, [view['Imports'], view['Exports']])
         dump = work / (Path(rel).name + '-built.json'); dump.write_text(json.dumps(view), encoding='utf-8')

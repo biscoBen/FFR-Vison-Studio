@@ -14,12 +14,12 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '1.2.176'
+VERSION = '1.2.177'
 MARKER = '# FFR-EXISTING-VISIONS v1'
 STATE = '.ffr-existing-visions'
 SOURCES = ('tools/make_vision_mod.py', 'tools/devui/server.py', 'tools/verify_mod.py')
 HELPER = 'tools/_ffr_existingvisions.py'
-RESOURCES = ('_ffr_native_paths.py', '_ffr_skill_schema.py', 'skill_schema_update.json', '_ffr_evasion_stats.py', 'evasion_stats.lua', 'evasion_stats.zip', '_ffr_local_map.py', 'local_map.lua', 'local_map.zip', 'status_widget.zip', 'minimap_counter.zip', '_ffr_minimap.py', 'minimap_treasure.zip', '_ffr_runtime_loader.py', 'ue4ss_runtime.zip', '_ffr_esper_mastery.py', 'esper_mastery.json', 'esper_mastery.lua', 'sephira_mr_restoration.json', '_ffr_native_voices.py', 'native_voice_codec.ps1', '_ffr_movie_audio.py', '_ffr_incremental.py', '_ffr_build_progress.py', '_ffr_build_cache.py', '_ffr_storage.py', '_ffr_cave_music_preview.py', 'cave_music_preview.zip', 'CaveHcaV3.cs', 'cave_hca_v3.ps1', '_ffr_fina_cinematic.py', '_ffr_fina_cave_music.py', 'fina_cinematic.zip', '_ffr_sephira_lb_audio.py', 'sephira_lb_audio.zip', '_ffr_sephira_ffbe.py', 'sephira_blood_recovery.zip', '_ffr_sephira_sequences.py', 'sephira_native_presentations.json', '_ffr_shrine_challenges.py', 'sephira_challenges.json', '_ffr_game_tables.py', '_ffr_fina_boss.py', 'crystal_fina_boss.json', '_ffr_launch.py', 'launch_prep.html', 'launch_demo.json.gz', 'launch_tests.json', '_ffr_ffbe_download.py', 'ffbe_library_manifest.json', 'ffbe_library_browser.zip', '_ffr_ffbe_texture.py', '_ffr_ffbe_uv.py', '_ffr_ffbe_library.py', '_ffr_ffbe_placement.py', '_ffr_ffbe_renderer.py', 'ffbe_library.html', '_ffr_ffbe_needles.py', 'ffbe_needles.zip', '_ffr_native_skills.py', 'native_skill_repairs.json', '_ffr_build_icons.py', 'ability_live_tests.json', 'fina_battle.lua', '_ffr_fina_preview.py', 'fina_battle_preview.zip', '_ffr_fina_battle.py', '_ffr_fina_motion.py', '_ffr_deck_sync.py', '_ffr_sephira.py', 'sephira_visuals.json', '_ffr_ability_modes.py', 'ability_hiding_review.json', '_ffr_testing.py', '_ffr_crystal_cave.py', '_ffr_crystal_mesh.py', 'cave_terrain.json', '_ffr_party.py', '_ffr_party_voices.py', 'party_voice_cues.json', '_ffr_overworld.py', '_ffr_field_leader.py', 'field_leader.lua', 'encounter_toggle.lua', 'status_hud.lua', 'auto_battle.lua', 'vagrant_knight_rain_field.png', 'overworld_catalog.json', 'overworld_assets.zip', '_ffr_animation_repair.py', '_ffr_build_sprites.py', '_ffr_library.py', 'ffbe_animation_index.json', 'ffbe_barrage_index.json')
+RESOURCES = ('_ffr_package_dependencies.py', '_ffr_native_paths.py', '_ffr_skill_schema.py', 'skill_schema_update.json', '_ffr_evasion_stats.py', 'evasion_stats.lua', 'evasion_stats.zip', '_ffr_local_map.py', 'local_map.lua', 'local_map.zip', 'status_widget.zip', 'minimap_counter.zip', '_ffr_minimap.py', 'minimap_treasure.zip', '_ffr_runtime_loader.py', 'ue4ss_runtime.zip', '_ffr_esper_mastery.py', 'esper_mastery.json', 'esper_mastery.lua', 'sephira_mr_restoration.json', '_ffr_native_voices.py', 'native_voice_codec.ps1', '_ffr_movie_audio.py', '_ffr_incremental.py', '_ffr_build_progress.py', '_ffr_build_cache.py', '_ffr_storage.py', '_ffr_cave_music_preview.py', 'cave_music_preview.zip', 'CaveHcaV3.cs', 'cave_hca_v3.ps1', '_ffr_fina_cinematic.py', '_ffr_fina_cave_music.py', 'fina_cinematic.zip', '_ffr_sephira_lb_audio.py', 'sephira_lb_audio.zip', '_ffr_sephira_ffbe.py', 'sephira_blood_recovery.zip', '_ffr_sephira_sequences.py', 'sephira_native_presentations.json', '_ffr_shrine_challenges.py', 'sephira_challenges.json', '_ffr_game_tables.py', '_ffr_fina_boss.py', 'crystal_fina_boss.json', '_ffr_launch.py', 'launch_prep.html', 'launch_demo.json.gz', 'launch_tests.json', '_ffr_ffbe_download.py', 'ffbe_library_manifest.json', 'ffbe_library_browser.zip', '_ffr_ffbe_texture.py', '_ffr_ffbe_uv.py', '_ffr_ffbe_library.py', '_ffr_ffbe_placement.py', '_ffr_ffbe_renderer.py', 'ffbe_library.html', '_ffr_ffbe_needles.py', 'ffbe_needles.zip', '_ffr_native_skills.py', 'native_skill_repairs.json', '_ffr_build_icons.py', 'ability_live_tests.json', 'fina_battle.lua', '_ffr_fina_preview.py', 'fina_battle_preview.zip', '_ffr_fina_battle.py', '_ffr_fina_motion.py', '_ffr_deck_sync.py', '_ffr_sephira.py', 'sephira_visuals.json', '_ffr_ability_modes.py', 'ability_hiding_review.json', '_ffr_testing.py', '_ffr_crystal_cave.py', '_ffr_crystal_mesh.py', 'cave_terrain.json', '_ffr_party.py', '_ffr_party_voices.py', 'party_voice_cues.json', '_ffr_overworld.py', '_ffr_field_leader.py', 'field_leader.lua', 'encounter_toggle.lua', 'status_hud.lua', 'auto_battle.lua', 'vagrant_knight_rain_field.png', 'overworld_catalog.json', 'overworld_assets.zip', '_ffr_animation_repair.py', '_ffr_build_sprites.py', '_ffr_library.py', 'ffbe_animation_index.json', 'ffbe_barrage_index.json')
 
 
 def sha(data):
@@ -172,6 +172,11 @@ def hook_builder(raw):
              and ast.unparse(n.value.func) == 'stage' and 'Packing the mod' in ast.unparse(n.value)]
     if not loop.end_lineno < patch.lineno < pack.lineno:
         raise RuntimeError('Unsupported native vision build order.')
+    packer_path, = [n for n in ast.walk(main) if isinstance(n, ast.Call)
+                   and ast.unparse(n.func) == 'os.path.join'
+                   and [a.value for a in n.args if isinstance(a, ast.Constant)] == ['tools', 'build_mod.py']]
+    if packer_path.lineno != packer_path.end_lineno or packer_path.lineno <= pack.lineno:
+        raise RuntimeError('Unsupported native mod packer layout.')
     icon_tag, = [n for n in loop.body if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'icon_tag']
     icon_loop, = [n for n in loop.body if isinstance(n, ast.For) and ast.unparse(n.target) == 'rel'
                  and 'UI/Skill/DT_CommandSkillIcon' in ast.unparse(n.iter)]
@@ -251,6 +256,8 @@ def hook_builder(raw):
         if call.lineno != call.end_lineno: raise RuntimeError('Unsupported build subprocess layout.')
         lines[call.lineno - 1] = lines[call.lineno - 1].replace('subprocess.run(', '_ffr_cached_run(')
     lines[layout_source.lineno - 1] = '    layout = _ffr_existingvisions.menu_layout(dict(globals(), LEGACY=LEGACY), UNITS)' + nl
+    lines[packer_path.lineno - 1] = lines[packer_path.lineno - 1].replace(
+        ast.get_source_segment(text, packer_path), 'os.path.join(ROOT, "tools", "_ffr_package_dependencies.py")')
     # Party specs describe only appearance. The legacy vision loader adds
     # skills={} even to untouched party entries, violating that sparse contract.
     index = skill_conversion.lineno - 1

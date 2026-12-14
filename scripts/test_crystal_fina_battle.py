@@ -29,6 +29,40 @@ def cube_triangles():
 
 
 class FinaBattleTests(unittest.TestCase):
+    def test_private_casing_retargets_the_preload_import_without_changing_native_mesh_data(self):
+        from test_crystal_cave import CrystalFinaTestModeTests
+        source = CrystalFinaTestModeTests.source()
+        before = copy.deepcopy(source)
+        cave = battle.cave
+        field_mesh = cave.test_crystal_assets(source)[cave.TEST_MESH]
+        _, field_export = cave.export(field_mesh, Path(cave.TEST_MESH).name)
+        slot, = cave.property_data(field_export, 'StaticMaterials')['Value']
+        field_index = cave.property_data(slot, 'MaterialInterface')['Value']
+        self.assertIn(field_index, field_export['CreateBeforeSerializationDependencies'])
+        for identity in (13503, 13603, 29670):
+            unit = dict(UNIT, id=identity)
+            built = battle.crystal_assets(source, unit)
+            mesh = built[battle.package(unit, 'SM_Studio_CrystalFina')]
+            _, export = cave.export(mesh, 'SM_Studio_CrystalFina')
+            slot, = cave.property_data(export, 'StaticMaterials')['Value']
+            material_index = cave.property_data(slot, 'MaterialInterface')['Value']
+            self.assertEqual(material_index, field_index)
+            self.assertEqual(len(mesh['Imports']), len(field_mesh['Imports']))
+            self.assertEqual(export['CreateBeforeSerializationDependencies'],
+                             field_export['CreateBeforeSerializationDependencies'])
+            reference = mesh['Imports'][-material_index - 1]
+            parent = mesh['Imports'][-reference['OuterIndex'] - 1]
+            expected = battle.package(unit, 'MI_Studio_CrystalFina')
+            self.assertEqual(parent['ObjectName'], '/Game/' + expected)
+            self.assertEqual(reference['ObjectName'], Path(expected).name)
+            self.assertIn(expected, built)
+            self.assertNotIn('/Game/' + cave.TEST_MATERIAL,
+                             [i['ObjectName'] for i in mesh['Imports']])
+            self.assertEqual(export['Extras'], field_export['Extras'])
+            self.assertEqual(cave.property_data(export, 'ExtendedBounds'),
+                             cave.property_data(field_export, 'ExtendedBounds'))
+        self.assertEqual(source, before)
+
     def test_native_glow_clone_keeps_opaque_export_data_and_rejects_loss(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / 'Source.uasset'; source.write_bytes(b'header')
