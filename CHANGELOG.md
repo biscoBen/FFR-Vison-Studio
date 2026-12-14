@@ -11,45 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Preserve native package creation dependencies — 2026-12-14
-
-- Candidate **1.2.177** also preserves source create-before-serialize self
-  dependencies that the pinned packager drops. Ben's current native asset
-  capture proves the loss: the two evasion widgets are missing 23 entries,
-  including eight whose restored dependency bytes exactly match the current
-  original widget. The source headers retain those entries, so no new game
-  capture or fresh preparation is required for this correction.
-- A scoped wrapper runs the unchanged SDK packer, restores only those explicit
-  source dependencies, then lets retoc rebuild indexes and verify all chunk
-  hashes before installation. Keep export command order, object imports, bulk
-  references, payloads and the companion PAK unchanged. Temporary repacking
-  files are removed after the build; packaging incurs additional I/O when
-  affected assets are present.
-- The reader matches all 1,029 captured native/built headers, with 8,615 source
-  self dependencies. A real pack-and-readback check restores all 23 evasion
-  entries and preserves payloads. Windows CI repeats that check with the pinned
-  Windows executable. This corrects a demonstrated packaging defect; launch
-  recovery remains unconfirmed. The independent, prepackaged treasure radar
-  and counter are not repaired by the main-build wrapper and should remain off
-  during the first launch check. The optional 1,000 Needles test is unchanged.
-
-### Crystal Fina casing preload correction — 2026-12-14
-
-- Candidate **1.2.177** corrects a dangling hard dependency found in Ben's
-  December 14 startup capture. The battle casing's visible material points to
-  its packaged battle material, but its cooked preload still points to the
-  absent cave-test material. Reassign that existing import in place so the
-  material slot and preload resolve to the same packaged asset.
-- Preserve the accepted native mesh, glass parameters, render/bulk data,
-  rotation and battle behavior. Normal, reassigned and boss vision IDs share
-  the correction. Existing cache inputs include this builder, so an update
-  rebuilds the affected presentation without requiring fresh game preparation.
-- The captured loader-disabled crash has the same async-loading signature;
-  all toggles off and a rebuild still fail. All 126 captured native/built table
-  files pass binary round-trip checks. The missing casing preload is a proved
-  asset defect; its role in the startup crash and live launch recovery remain
-  unconfirmed. This is not a confirmed fix for every game-update incompatibility.
-
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
@@ -307,6 +268,55 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published native package dependency preservation — 2026-12-14
+
+- Published **1.2.177** on `Sephira's-Update`: code
+  [`ce3a12d`](https://github.com/biscoBen/FFR-Vison-Studio/commit/ce3a12d29201b90ad47a528b084650b8e1bd4740),
+  [Windows run 49388453600](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/49388453600),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49388453600/Sephira-Studio-Test.zip), **83,422,079 bytes**,
+  SHA-256 `469c190a900875c2c2698d963cc61b5498f41cc6b900438c33a95b87bedd4e7e`.
+- Preserve explicit source create-before-serialize self dependencies dropped by
+  the pinned packager. The native capture proves 23 missing entries across the
+  two evasion widgets; restoring eight reproduces the current original status
+  list's dependency bytes exactly. The bounded reader matches all 1,029 captured
+  headers and identifies 8,615 affected source exports.
+- Run the unchanged SDK packer through a scoped wrapper, restore only those
+  source edges, rebuild container metadata with retoc and verify chunk hashes
+  before installation. Keep command order, imports, payloads, bulk references
+  and the companion PAK unchanged. Temporary raw chunks are cleaned after
+  success or failure; affected builds incur extra packaging I/O.
+- Retarget Crystal Fina's existing cave-test material import in place. The
+  visible battle casing and its cooked preload now resolve to the same private
+  packaged material. Preserve the accepted mesh, glass, rotation, render/bulk
+  data and normal/reassigned/boss identities. Existing generator cache keys
+  include the changed builder and rebuild that presentation automatically.
+- Close Studio/game, update while preserving **Studio Test Data**, then
+  **GO / Build and install** with the desired added visions. Keep successful
+  preparation; do not use **Install last build**, which reuses the old package.
+  Keep **Treasure radar OFF** for the first launch check: its independent
+  prepackaged radar/counter bypass this main-build correction and remain under
+  investigation. The optional 1,000 Needles trial is unchanged.
+- Final local checks: **1,065 Python tests, 78 skips**; **360 Flutter tests,
+  one skip**; analysis and both bundle checks pass. Windows: **360 Flutter
+  tests, one skip**, **1,065 Python tests, 33 skips**, including the actual pinned
+  Windows packager's 23-edge restoration/readback and unchanged payload checks.
+  Compile, combined gate and publication pass for the same commit. The downloaded
+  public-release asset matches its digest/provenance; all **98 outer / 96 payload
+  manifest entries**, helper bytes and update version verify. This establishes
+  corrected package metadata, not confirmed in-game launch or gameplay recovery.
+- The first attempt, run 49386831852, failed four startup tests because the new
+  helper was missing from the Dart allowlist/exact file count. Fix both to include
+  the 98-file bundle and require the helper in staged/real Windows startup tests;
+  no failed package was published. The matching successful run was reused,
+  without a duplicate dispatch.
+- Timing: original complete candidate **2026-12-14T18:15:21.706084+00:00** to verified
+  delivery **2026-12-14T20:57:24.036965+00:00**: **162.0 minutes**, including follow-up
+  diagnosis, code corrections, local checks and both Windows attempts. Successful
+  CI wall time **633 s**, unrounded runner job time **901 s**; failed/superseded
+  attempt runner time **709 s**, **1,610 s total**. These are measured build/job
+  times, not download/install benchmarks; the sub-two-minute install goal is not
+  established.
 
 ## Published empty native binding-field compatibility — 2026-12-10
 

@@ -4,6 +4,23 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Native package dependency preservation — 2026-12-14
+
+[Verified Studio 1.2.177 / run 49388453600](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49388453600/Sephira-Studio-Test.zip)
+(code `ce3a12d`; **83.4 MB**).
+
+Restore source loading dependencies lost during packaging and repair Crystal
+Fina's dangling battle-material preload. Native readback and Windows package
+checks pass; **live game launch recovery is still unconfirmed**.
+
+Close Studio and the game, update while keeping **Studio Test Data**, then
+**GO / Build and install** with the added visions you want to test. Keep the
+successful preparation and regenerate the package instead of using **Install
+last build**. Keep **Treasure radar OFF** for this first check: its independent
+packages still need investigation. Affected builds use temporary repacking
+space, which is cleaned afterwards.
+[Validation, scope and measured timings](CHANGELOG.md#published-native-package-dependency-preservation--2026-12-14).
+
 ### Expanded native binding audit compatibility — 2026-12-10
 
 [Verified Studio 1.2.176 / run 48696396951](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-48696396951/Sephira-Studio-Test.zip)
