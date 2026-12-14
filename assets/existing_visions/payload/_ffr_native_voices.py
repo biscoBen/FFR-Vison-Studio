@@ -480,7 +480,7 @@ def build(units,env):
     for rel,data in movies.items():
         target=stage/rel;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
     if old['files'] or movies:
-        destination=root/'build/out'/('zzz_'+env['ffrenv'].MOD_NAME+'_P.pak');destination.parent.mkdir(parents=True,exist_ok=True)
+        destination=root/'build/out'/(__import__('_ffr_package_order').stem(env['ffrenv'].MOD_NAME)+'.pak');destination.parent.mkdir(parents=True,exist_ok=True)
         temporary=work/'companion.pak'
         env['run']([str(root/'tools/repak/repak.exe'),'pack','--version','V11','--mount-point','../../../',str(stage),str(temporary)])
         os.replace(temporary,destination)

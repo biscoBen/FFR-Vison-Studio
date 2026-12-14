@@ -12,7 +12,10 @@ import _ffr_field_leader as leader
 
 KEEP = 3
 STAMP = re.compile(r'[0-9]{8}_[0-9]{6}')
-FILES = {f'zzz_EstherTsukiko_P.{ext}' for ext in ('utoc', 'ucas', 'pak')}
+import _ffr_package_order as order
+
+FILES = set(order.FILES)
+BACKUP_FILES = FILES | set(order.LEGACY_FILES)
 
 
 def regular(path):
@@ -47,7 +50,7 @@ def plan(root, game):
     for original in record.get('original', {}).values():
         if not isinstance(original, str): raise ValueError('Unreadable original-file backup reference.')
         parts = original.replace('\\', '/').split('/')
-        if len(parts) != 2 or parts[0] in ('', '.', '..') or parts[1] not in FILES:
+        if len(parts) != 2 or parts[0] in ('', '.', '..') or parts[1] not in BACKUP_FILES:
             raise ValueError('Unrecognized original-file backup reference; backups were preserved.')
         protected.add(parts[0])
     known = set()
@@ -67,7 +70,7 @@ def plan(root, game):
             if not folder.is_dir() or not STAMP.fullmatch(folder.name):
                 skipped += 1; continue
             children = sorted(folder.iterdir())
-            if not children or any(p.name not in FILES or not regular(p) for p in children):
+            if not children or any(p.name not in BACKUP_FILES or not regular(p) for p in children):
                 skipped += 1; continue
             metadata = []
             for path in children:
@@ -134,7 +137,7 @@ def preflight(source, destination, backups, files, unchanged=()):
         volumes[volume][1] += count
     source, destination = Path(source), Path(destination)
     reserve(destination, sum((source / name).stat().st_size for name in files if name not in unchanged))
-    reserve(backups, sum((destination / name).stat().st_size for name in files if (destination / name).is_file()))
+    reserve(backups, sum((destination / name).stat().st_size for name in set(files) | set(order.LEGACY_FILES) if (destination / name).is_file()))
     for path, required in volumes.values():
         # Leave room for ledgers/runtime files as well as the large package.
         required += 64 * 1024**2

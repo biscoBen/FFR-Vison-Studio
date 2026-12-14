@@ -29,7 +29,9 @@ CHANNEL = 'ffr-private-mod'
 SETTINGS = 'deck-sync-settings.json'
 VERIFIED = 'build/deck-sync/verified.json'
 MARKER = 'FFRS/Content/Paks/FFRS-Windows.utoc'
-PAKS = tuple('FFRS/Content/Paks/~mods/zzz_EstherTsukiko_P.' + ext for ext in ('utoc', 'ucas', 'pak'))
+PATCH = 999
+LEGACY_PAKS = tuple('FFRS/Content/Paks/~mods/zzz_EstherTsukiko_P.' + ext for ext in ('utoc', 'ucas', 'pak'))
+PAKS = tuple(name.replace('_P.', '_' + str(PATCH) + '_P.') for name in LEGACY_PAKS)
 BINARY = 'FFRS/Binaries/Win64/'
 LEADER = BINARY + 'ue4ss/Mods/FFRStudioFieldLeader/'
 LEADER_FILES = tuple(LEADER + name for name in ('enabled.txt', 'Scripts/config.lua', 'Scripts/main.lua'))
@@ -56,7 +58,7 @@ def sha(path):
 
 
 def allowed(name):
-    if name in PAKS + LEADER_FILES + LOADER_FILES:
+    if name in PAKS + LEGACY_PAKS + LEADER_FILES + LOADER_FILES:
         return True
     # Native signatures sometimes accompany the working loader. Never ship
     # another mod, logs, dumps, saves, the engine, or the whole binaries folder.
@@ -526,12 +528,13 @@ def validate_package(archive, destination):
                     or not isinstance(manifest.get('files'), dict)):
                 raise SyncError('Unsupported finished-mod manifest.')
             files = manifest['files']
-            if not set(PAKS).issubset(files) or set(names) != {'manifest.json', *('files/' + k for k in files)}:
+            package_files = set(files) & set(PAKS + LEGACY_PAKS)
+            if package_files not in (set(PAKS), set(LEGACY_PAKS)) or set(names) != {'manifest.json', *('files/' + k for k in files)}:
                 raise SyncError('The mod package is incomplete or contains extra files.')
             runtime = set(files) & set(LEADER_FILES)
             if runtime and (runtime != set(LEADER_FILES) or not set(REQUIRED_LOADER).issubset(files)):
                 raise SyncError('The cycling runtime is incomplete.')
-            if not runtime and any(k not in PAKS for k in files):
+            if not runtime and any(k not in package_files for k in files):
                 raise SyncError('A loader without the cycling mod is unsupported.')
             for name, expected in files.items():
                 if not allowed(name) or not isinstance(expected, dict) or set(expected) != {'size', 'sha256'}:
@@ -548,6 +551,13 @@ def validate_package(archive, destination):
                     shutil.copyfileobj(source, out, length=1024**2)
                 if sha(target) != expected['sha256']:
                     raise SyncError('A transferred mod file failed its checksum.')
+            # Verify the original ZIP names and hashes first, then deploy older
+            # snapshots at the corrected mount priority without changing bytes.
+            if package_files == set(LEGACY_PAKS):
+                for old, new in zip(LEGACY_PAKS, PAKS):
+                    source = checked(destination, old)
+                    source.replace(checked(destination, new))
+                    files[new] = files.pop(old)
             return manifest
     except (zipfile.BadZipFile, KeyError, ValueError, TypeError) as error:
         raise SyncError('The downloaded mod package is invalid.') from error

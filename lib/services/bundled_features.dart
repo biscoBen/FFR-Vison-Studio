@@ -241,6 +241,7 @@ class BundledFeatures {
           'install_existing_visions.py',
           'payload/manifest.json',
           'payload/_ffr_existingvisions.py',
+          'payload/_ffr_package_order.py',
           'payload/_ffr_package_dependencies.py',
           'payload/_ffr_game_tables.py',
           'payload/_ffr_launch.py',
@@ -337,7 +338,7 @@ class BundledFeatures {
           'payload/ffbe_animation_index.json',
           'payload/ffbe_barrage_index.json',
         }).isNotEmpty ||
-        (manifest['files'] as Map).length != 98) {
+        (manifest['files'] as Map).length != 99) {
       throw StateError('Existing vision extension is incomplete.');
     }
     final files = <String, Uint8List>{};

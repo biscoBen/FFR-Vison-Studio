@@ -243,9 +243,13 @@ def runner(original):
 
 
 def main():
-    # Run the unchanged SDK packer with one scoped subprocess wrapper. Source,
-    # mod name, --install and --game arguments keep their native meanings.
+    # Change only the output package name, never the roster/config directory.
+    # Source, --install and --game arguments keep their native meanings.
     packer = Path(__file__).with_name('build_mod.py')
+    import _ffr_package_order as order
+    previous_argv = sys.argv[:]
+    if len(sys.argv) >= 3:
+        sys.argv[2] = order.build_name(sys.argv[2])
     original = subprocess.run
     subprocess.run = runner(original)
     try:
@@ -253,6 +257,7 @@ def main():
         runpy.run_path(str(packer), run_name='__main__')
     finally:
         subprocess.run = original
+        sys.argv[:] = previous_argv
 
 
 if __name__ == '__main__':

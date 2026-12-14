@@ -11,6 +11,37 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Official patch package precedence — 2026-12-14
+
+- The new 1.2.177 minidump identifies an import lookup in `DT_CommandSkillIcon`:
+  slot 40 / export-hash index 30, dependency 3 / import 75, with 68 dependencies
+  in the built table. The official package-store entry has only 38. The invalid
+  pointer exactly matches native imported-package ID 2, consistent with reading
+  two entries past the shorter pointer array. This is stronger evidence than
+  the earlier call-stack-only capture; heap arrays are not present in the dump.
+- The official `FFRS-Windows_0_P` package outranks the former Studio `_P`
+  package (104 versus 103). Raise Studio's three-file package to `_999_P`
+  (100003), so its asset chunks and matching package-store entries take priority
+  together. Preserve roster directories, asset contents, source-dependency
+  repair, character kits, movies and voices. Apply the same priority to the
+  separate treasure radar and counter packages, retaining their reviewed bytes.
+- Back up and retire exact old Studio names after successful copying/runtime
+  deployment. Retain original-file protection and three-copy cleanup policy;
+  restore older backups under the active names. Accept old Deck snapshots after
+  validating their original checksums, then migrate their package names. Keep
+  edited radar files and unrelated mods protected.
+- This is an app update for every PC, not a game-folder workaround. Keep Studio
+  Test Data and the successful preparation; rebuild/install once after updating.
+  Packaging, migration and native readback checks are required before publication.
+  Actual game startup and save loading remain to be confirmed on Ben's game.
+- Local checks: **1,080 Python tests, 79 skips**; **360 Flutter tests, one skip**;
+  analysis and both bundle checks pass. Fourteen migration/priority regressions
+  cover failed copies/runtime/ledger writes, stale files, mixed rollback sets,
+  old snapshots and radar ownership. The pinned packer also builds the corrected
+  names, preserves the companion PAK and verifies the 23 restored evasion edges.
+  Windows CI and delivered ZIP verification are pending.
+
+
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
@@ -304,7 +335,8 @@ test-update version; the commit and workflow run identify the exact package. Dat
   Compile, combined gate and publication pass for the same commit. The downloaded
   public-release asset matches its digest/provenance; all **98 outer / 96 payload
   manifest entries**, helper bytes and update version verify. This establishes
-  corrected package metadata, not confirmed in-game launch or gameplay recovery.
+  corrected package metadata. Ben subsequently confirmed the crash still occurs;
+  the fresh minidump led to the separate package-priority correction above.
 - The first attempt, run 49386831852, failed four startup tests because the new
   helper was missing from the Dart allowlist/exact file count. Fix both to include
   the 98-file bundle and require the helper in staged/real Windows startup tests;

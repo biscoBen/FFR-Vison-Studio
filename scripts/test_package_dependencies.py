@@ -153,6 +153,42 @@ class DependencyTests(unittest.TestCase):
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('GITHUB_ACTIONS') == 'true',
                      'Requires Windows CI and the checksum-verified SDK cache.')
 class NativePackagingTests(unittest.TestCase):
+    def test_real_sdk_packer_and_prepared_companion_share_corrected_priority(self):
+        from test_engine_particle_contract import ENGINE_SHA
+        import hashlib
+        import _ffr_package_order as order
+        archive = Path(os.environ['RUNNER_TEMP']) / 'ffr-studio-engine-cache' / (ENGINE_SHA + '.zip')
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), ENGINE_SHA)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); tools = root / 'tools'; tools.mkdir()
+            retoc = tools / 'retoc.exe'
+            with zipfile.ZipFile(archive) as sdk:
+                retoc.write_bytes(sdk.read('tools/retoc/retoc.exe'))
+                (tools / 'build_mod.py').write_bytes(sdk.read('tools/build_mod.py'))
+            for name in ('_ffr_package_dependencies.py', '_ffr_package_order.py', '_ffr_deck_sync.py'):
+                (tools / name).write_bytes((ROOT / 'assets/existing_visions/payload' / name).read_bytes())
+            (tools / 'ffrenv.py').write_text('RETOC = ' + repr(str(retoc)) + '\ndef detect_game(): return None\n')
+            source = root / 'source'; source.mkdir()
+            with zipfile.ZipFile(ROOT / 'assets/existing_visions/payload/evasion_stats.zip') as bundle:
+                bundle.extractall(source)
+            output = root / 'build/out'; output.mkdir(parents=True)
+            # A valid reviewed companion PAK (not a mock command) must survive.
+            with zipfile.ZipFile(ROOT / 'assets/existing_visions/payload/minimap_treasure.zip') as bundle:
+                companion = bundle.read('MinimapShowTreasure_P.pak')
+            (output / (order.stem('EstherTsukiko') + '.pak')).write_bytes(companion)
+            result = subprocess.run([sys.executable, str(tools / '_ffr_package_dependencies.py'),
+                str(source), 'EstherTsukiko'], check=True, capture_output=True, text=True)
+            self.assertIn('restored 23 source', result.stdout)
+            self.assertEqual({p.name for p in output.iterdir()}, set(order.FILES))
+            self.assertEqual((output / (order.stem('EstherTsukiko') + '.pak')).read_bytes(), companion)
+            subprocess.run([str(retoc), 'verify', str(output / order.FILES[0])], check=True, capture_output=True)
+            subprocess.run([str(retoc), 'unpack-raw', str(output / order.FILES[0]),
+                str(root / 'readback')], check=True, capture_output=True)
+            manifest = json.loads((root / 'readback/manifest.json').read_bytes())
+            self.assertEqual(len(manifest['chunk_paths']), 4)
+            for chunk in manifest['chunk_paths']:
+                self.assertTrue((root / 'readback/chunks' / chunk).is_file())
+
     def test_real_packer_preserves_23_widget_edges_and_opaque_payloads(self):
         from test_engine_particle_contract import ENGINE_SHA
         import hashlib

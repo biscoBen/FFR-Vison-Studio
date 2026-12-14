@@ -198,7 +198,7 @@ def prepare_pak(root, ffrenv, run, video=None):
     if video is None:
         if target.exists(): target.unlink()
     else: target.write_bytes(video)
-    destination = root / 'build/out' / ('zzz_' + ffrenv.MOD_NAME + '_P.pak')
+    destination = root / 'build/out' / (__import__('_ffr_package_order').stem(ffrenv.MOD_NAME) + '.pak')
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = folder / 'companion.pak'
     repak = root / 'tools/repak/repak.exe'

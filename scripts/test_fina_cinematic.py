@@ -273,7 +273,7 @@ class CinematicTests(unittest.TestCase):
             obsolete=root/'build/fina-cinematic/pak-input'/(film.PRIVATE+'.usm')
             obsolete.parent.mkdir(parents=True);obsolete.write_bytes(b'old misplaced movie')
             film.prepare_pak(root,environment,run,b'CRID test media')
-            pak=root/'build/out/zzz_EstherTsukiko_P.pak'
+            pak=root/'build/out'/(__import__('_ffr_package_order').stem('EstherTsukiko')+'.pak')
             self.assertEqual(json.loads(pak.read_bytes()),{film.VIDEO:b'CRID test media'.hex()})
             self.assertEqual(film.VIDEO,'FFRS/Content/Streams/Movies/Studio/CrystalFina_Test.usm')
             self.assertFalse(obsolete.exists())

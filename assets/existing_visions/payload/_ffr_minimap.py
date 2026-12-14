@@ -21,24 +21,32 @@ COUNTER_HASHES = {
 }
 
 
-def bundle():
-    with zipfile.ZipFile(Path(__file__).with_name('minimap_treasure.zip')) as archive:
-        if set(archive.namelist()) != set(HASHES):
+LEGACY_HASHES, LEGACY_COUNTER_HASHES = HASHES, COUNTER_HASHES
+LEGACY_NAME, LEGACY_COUNTER_NAME = NAME, COUNTER_NAME
+NAME = NAME.replace('_P', '_' + str(sync.PATCH) + '_P')
+COUNTER_NAME = COUNTER_NAME.replace('_P', '_' + str(sync.PATCH) + '_P')
+HASHES = {name.replace(LEGACY_NAME, NAME): digest for name, digest in LEGACY_HASHES.items()}
+COUNTER_HASHES = {name.replace(LEGACY_COUNTER_NAME, COUNTER_NAME): digest for name, digest in LEGACY_COUNTER_HASHES.items()}
+ALL_HASHES = HASHES | COUNTER_HASHES | LEGACY_HASHES | LEGACY_COUNTER_HASHES
+ALIASES = dict(zip(LEGACY_HASHES, HASHES)) | dict(zip(LEGACY_COUNTER_HASHES, COUNTER_HASHES))
+
+
+def _bundle(archive_name, legacy, current):
+    with zipfile.ZipFile(Path(__file__).with_name(archive_name)) as archive:
+        if len(archive.namelist()) != len(legacy) or set(archive.namelist()) != set(legacy):
             raise ValueError('The bundled treasure radar package is incomplete. Reinstall Studio.')
-        files = {name: archive.read(name) for name in HASHES}
-    if any(hashlib.sha256(raw).hexdigest() != HASHES[name] for name, raw in files.items()):
+        files = {ALIASES[name]: archive.read(name) for name in legacy}
+    if any(hashlib.sha256(raw).hexdigest() != current[name] for name, raw in files.items()):
         raise ValueError('The bundled treasure radar checksum does not match. Reinstall Studio.')
     return files
 
 
+def bundle():
+    return _bundle('minimap_treasure.zip', LEGACY_HASHES, HASHES)
+
+
 def counter_bundle():
-    with zipfile.ZipFile(Path(__file__).with_name('minimap_counter.zip')) as archive:
-        if set(archive.namelist()) != set(COUNTER_HASHES):
-            raise ValueError('The bundled remaining-item counter is incomplete. Reinstall Studio.')
-        files = {name: archive.read(name) for name in COUNTER_HASHES}
-    if any(hashlib.sha256(raw).hexdigest() != COUNTER_HASHES[name] for name, raw in files.items()):
-        raise ValueError('The remaining-item counter checksum does not match. Reinstall Studio.')
-    return files
+    return _bundle('minimap_counter.zip', LEGACY_COUNTER_HASHES, COUNTER_HASHES)
 
 
 def ledger(root, game):
@@ -49,7 +57,7 @@ def ledger(root, game):
 def known_files(game):
     files, conflicts = {}, []
     for folder in (PAKS, PAKS + '~mods/'):
-        for name, digest in (HASHES | COUNTER_HASHES).items():
+        for name, digest in ALL_HASHES.items():
             relative = folder + name
             path = sync.checked(game, relative)
             if path.exists():
@@ -62,8 +70,8 @@ def status(game):
     if not game: return {'available': False, 'enabled': False, 'message': 'Select your game folder first.'}
     files, conflicts = known_files(game)
     available = sync.checked(game, sync.MARKER).is_file()
-    complete = any(all(folder + name in files for name in HASHES) for folder in (PAKS, PAKS + '~mods/'))
-    counter = any(all(folder + name in files for name in COUNTER_HASHES) for folder in (PAKS, PAKS + '~mods/'))
+    complete = any(all(folder + name in files for name in group) for group in (HASHES, LEGACY_HASHES) for folder in (PAKS, PAKS + '~mods/'))
+    counter = any(all(folder + name in files for name in group) for group in (COUNTER_HASHES, LEGACY_COUNTER_HASHES) for folder in (PAKS, PAKS + '~mods/'))
     message = ('A different or edited treasure radar package is present. Its files have been preserved.' if conflicts else
                'Switch treasure radar off and on once to add its remaining-item counter. No vision rebuild needed.' if complete and not counter else
                'Close Resonance before switching. Radar and remaining-item counter apply on the next launch; no vision rebuild needed.' if available else
@@ -76,7 +84,7 @@ def status(game):
 def owned(root, game):
     import _ffr_field_leader as leader
     value = sync.read_json(ledger(root, game), {'schema': 1, 'game': str(game), 'files': {}})
-    hashes = HASHES | COUNTER_HASHES
+    hashes = ALL_HASHES
     allowed = {folder + name for folder in (PAKS, PAKS + '~mods/') for name in hashes}
     if (not isinstance(value, dict) or value.get('schema') != 1 or leader.game_key(value.get('game', '')) != leader.game_key(game)
             or not isinstance(value.get('files'), dict) or set(value['files']) - allowed
@@ -102,6 +110,21 @@ def plan(root, game, enabled=None):
     changes = {}
     next_owned = dict(record['files'])
     if enabled:
+        # Rename exact reviewed old packages first. A manual install remains
+        # manual; Studio's ownership follows only the files it originally added.
+        projected = dict(current)
+        for relative, raw in current.items():
+            old = Path(relative).name
+            if old not in ALIASES: continue
+            new = relative[:-len(old)] + ALIASES[old]
+            changes[relative] = None
+            if new not in current:
+                changes[new] = raw
+                if relative in next_owned: next_owned[new] = ALL_HASHES[old]
+            next_owned.pop(relative, None)
+            projected.pop(relative)
+            projected[new] = raw
+        current = projected
         # Preserve recognized manual packages; add only each missing companion.
         folder = PAKS if any(name.startswith(PAKS + NAME) for name in current) else PAKS + '~mods/'
         for files, hashes in ((bundle(), HASHES), (counter_bundle(), COUNTER_HASHES)):
@@ -133,7 +156,7 @@ def deploy(value):
     if not value['changes'] and not value['previous']: return
     written = []
     try:
-        for name, raw in value['changes'].items():
+        for name, raw in sorted(value['changes'].items(), key=lambda item: item[1] is None):
             path = sync.checked(game, name); written.append(name)
             if raw is None: path.unlink(missing_ok=True)
             else: sync.atomic(path, raw)
@@ -147,6 +170,13 @@ def deploy(value):
         if value['previous'] is None: state.unlink(missing_ok=True)
         else: sync.atomic(state, value['previous'])
         raise
+
+
+def upgrade(root, game):
+    current, conflicts = known_files(game)
+    if any(Path(name).name in ALIASES for name in current):
+        if conflicts: raise ValueError('Preserving an edited treasure radar package; switch it off before upgrading.')
+        deploy(plan(root, game, True))
 
 
 def register(app, env):
