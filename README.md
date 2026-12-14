@@ -17,8 +17,14 @@ movies and voices. Older rollback sets and Deck snapshots use the corrected name
 
 Close Studio and the game, update while keeping **Studio Test Data**, then
 **GO / Build and install** with your current selections. Use the existing prepared
-data. The Windows checks, native packaging and downloaded ZIP verification pass;
-**actual game launch and save-load recovery still need confirmation**.
+data. The Windows checks, native packaging and downloaded ZIP verification pass.
+**Ben reports that the startup crash appears resolved.** Save-load and treasure
+radar recovery still need separate confirmation.
+
+The same update already applies the package-priority correction to treasure
+radar and its counter. With the game closed, enable **Show treasure on the minimap**
+(or switch it OFF then ON once if already enabled) to reinstall those separate
+packages. This toggle applies directly; no preparation or vision rebuild is needed.
 [Validation, scope and measured timings](CHANGELOG.md#published-official-patch-package-precedence--2026-12-14).
 
 ### Native package dependency preservation — 2026-12-14

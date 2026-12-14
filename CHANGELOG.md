@@ -297,7 +297,12 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - This is an app update for every PC, not a game-folder workaround. Keep Studio
   Test Data and the successful preparation; rebuild/install once after updating.
   Packaging, migration and native readback checks passed before publication.
-  Actual game startup and save loading remain to be confirmed on Ben's game.
+  Ben subsequently reports that the startup crash appears resolved; this is
+  tentative user feedback, not a claim of complete gameplay validation. Separate
+  save-load and treasure radar confirmation remain pending. The same package
+  priority is already delivered for radar/counter: with the game closed, enable
+  **Show treasure on the minimap**, or OFF then ON once if already enabled, to
+  reinstall them directly. No preparation or vision rebuild is required.
 - Local checks: **1,080 Python tests, 79 skips**; **360 Flutter tests, one skip**;
   analysis and both bundle checks pass. Fourteen migration/priority regressions
   cover failed copies/runtime/ledger writes, stale files, mixed rollback sets,
