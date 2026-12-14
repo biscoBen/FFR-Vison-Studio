@@ -4,22 +4,30 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
-### Native package dependency preservation — 2026-12-14
+### Official patch package precedence — 2026-12-14
 
-[Verified Studio 1.2.177 / run 49388453600](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49388453600/Sephira-Studio-Test.zip)
-(code `ce3a12d`; **83.4 MB**).
+[Verified Studio 1.2.178 / run 49398574281](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49398574281/Sephira-Studio-Test.zip)
+(code `3413b98`; **83.4 MB**).
 
-Restore source loading dependencies lost during packaging and repair Crystal
-Fina's dangling battle-material preload. Native readback and Windows package
-checks pass; **live game launch recovery is still unconfirmed**.
+Correct the asset-loading conflict identified by the new crash dump: the game
+was resolving the mod's expanded command-icon table with the official patch's
+shorter dependency list. Raise the main mod and separate treasure packages above
+the official patch, migrate their old names and preserve backups, roster data,
+movies and voices. Older rollback sets and Deck snapshots use the corrected names.
 
 Close Studio and the game, update while keeping **Studio Test Data**, then
-**GO / Build and install** with the added visions you want to test. Keep the
-successful preparation and regenerate the package instead of using **Install
-last build**. Keep **Treasure radar OFF** for this first check: its independent
-packages still need investigation. Affected builds use temporary repacking
-space, which is cleaned afterwards.
-[Validation, scope and measured timings](CHANGELOG.md#published-native-package-dependency-preservation--2026-12-14).
+**GO / Build and install** with your current selections. Use the existing prepared
+data. The Windows checks, native packaging and downloaded ZIP verification pass;
+**actual game launch and save-load recovery still need confirmation**.
+[Validation, scope and measured timings](CHANGELOG.md#published-official-patch-package-precedence--2026-12-14).
+
+### Native package dependency preservation — 2026-12-14
+
+Studio **1.2.177** restored source loading dependencies lost during packaging and
+repaired Crystal Fina's dangling battle-material preload. Ben confirmed that its
+successful install still crashed. The subsequent dump led to the package-priority
+correction in **1.2.178 above**, which includes both earlier repairs.
+[Earlier validation and timings](CHANGELOG.md#published-native-package-dependency-preservation--2026-12-14).
 
 ### Expanded native binding audit compatibility — 2026-12-10
 

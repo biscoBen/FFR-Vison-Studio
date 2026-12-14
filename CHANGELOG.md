@@ -11,37 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Official patch package precedence — 2026-12-14
-
-- The new 1.2.177 minidump identifies an import lookup in `DT_CommandSkillIcon`:
-  slot 40 / export-hash index 30, dependency 3 / import 75, with 68 dependencies
-  in the built table. The official package-store entry has only 38. The invalid
-  pointer exactly matches native imported-package ID 2, consistent with reading
-  two entries past the shorter pointer array. This is stronger evidence than
-  the earlier call-stack-only capture; heap arrays are not present in the dump.
-- The official `FFRS-Windows_0_P` package outranks the former Studio `_P`
-  package (104 versus 103). Raise Studio's three-file package to `_999_P`
-  (100003), so its asset chunks and matching package-store entries take priority
-  together. Preserve roster directories, asset contents, source-dependency
-  repair, character kits, movies and voices. Apply the same priority to the
-  separate treasure radar and counter packages, retaining their reviewed bytes.
-- Back up and retire exact old Studio names after successful copying/runtime
-  deployment. Retain original-file protection and three-copy cleanup policy;
-  restore older backups under the active names. Accept old Deck snapshots after
-  validating their original checksums, then migrate their package names. Keep
-  edited radar files and unrelated mods protected.
-- This is an app update for every PC, not a game-folder workaround. Keep Studio
-  Test Data and the successful preparation; rebuild/install once after updating.
-  Packaging, migration and native readback checks are required before publication.
-  Actual game startup and save loading remain to be confirmed on Ben's game.
-- Local checks: **1,080 Python tests, 79 skips**; **360 Flutter tests, one skip**;
-  analysis and both bundle checks pass. Fourteen migration/priority regressions
-  cover failed copies/runtime/ledger writes, stale files, mixed rollback sets,
-  old snapshots and radar ownership. The pinned packer also builds the corrected
-  names, preserves the companion PAK and verifies the 23 restored evasion edges.
-  Windows CI and delivered ZIP verification are pending.
-
-
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
@@ -299,6 +268,52 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published official patch package precedence — 2026-12-14
+
+- Published **1.2.178** on `Sephira's-Update`: code
+  [`3413b98`](https://github.com/biscoBen/FFR-Vison-Studio/commit/3413b98af1a37290931888b2cd3165253e5b45e5),
+  [Windows run 49398574281](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/49398574281),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49398574281/Sephira-Studio-Test.zip), **83,426,155 bytes**,
+  SHA-256 `9c5aebe81768a0b8c3358c7524747c55246279313eb2f563bcec84f1dd1e1ec1`.
+
+- The new 1.2.177 minidump identifies an import lookup in `DT_CommandSkillIcon`:
+  slot 40 / export-hash index 30, dependency 3 / import 75, with 68 dependencies
+  in the built table. The official package-store entry has only 38. The invalid
+  pointer exactly matches native imported-package ID 2, consistent with reading
+  two entries past the shorter pointer array. This is stronger evidence than
+  the earlier call-stack-only capture; heap arrays are not present in the dump.
+- The official `FFRS-Windows_0_P` package outranks the former Studio `_P`
+  package (104 versus 103). Raise Studio's three-file package to `_999_P`
+  (100003), so its asset chunks and matching package-store entries take priority
+  together. Preserve roster directories, asset contents, source-dependency
+  repair, character kits, movies and voices. Apply the same priority to the
+  separate treasure radar and counter packages, retaining their reviewed bytes.
+- Back up and retire exact old Studio names after successful copying/runtime
+  deployment. Retain original-file protection and three-copy cleanup policy;
+  restore older backups under the active names. Accept old Deck snapshots after
+  validating their original checksums, then migrate their package names. Keep
+  edited radar files and unrelated mods protected.
+- This is an app update for every PC, not a game-folder workaround. Keep Studio
+  Test Data and the successful preparation; rebuild/install once after updating.
+  Packaging, migration and native readback checks passed before publication.
+  Actual game startup and save loading remain to be confirmed on Ben's game.
+- Local checks: **1,080 Python tests, 79 skips**; **360 Flutter tests, one skip**;
+  analysis and both bundle checks pass. Fourteen migration/priority regressions
+  cover failed copies/runtime/ledger writes, stale files, mixed rollback sets,
+  old snapshots and radar ownership. The pinned packer also builds the corrected
+  names, preserves the companion PAK and verifies the 23 restored evasion edges.
+  Windows: Flutter suite, fresh frozen-engine setup, **1,080 Python tests,
+  33 skips**, real SDK packer/companion/readback, updater and compile checks all
+  pass. The public ZIP digest, exact commit/run provenance and **99 outer / 97
+  payload manifest entries** verify against source; the portable Deck script
+  matches. These are package checks, not live game or Deck gameplay proof.
+- Timing: first complete candidate **2026-12-14T21:30:50.130143+00:00** to
+  verified delivery **2026-12-14T21:47:34.774501+00:00**: **16.7 minutes**,
+  including local corrections, checks, Windows waiting and download verification.
+  CI wall time **673 s**; unrounded runner job time **939 s** across
+  the single reused matching push run. No duplicate build was dispatched. These
+  are build/job measurements, not PC installation or sub-two-minute goal proof.
 
 ## Published native package dependency preservation — 2026-12-14
 
