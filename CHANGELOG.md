@@ -11,36 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Lunera and Barusa elemental MR rewards
-
-- Lunera MR5 teaches native Wind Immunity (1364, 30 AP), replacing and removing
-  Speed +5%. MR9 Auto-Haste remains in place. Barusa MR9 teaches native Earth
-  Eater (1346, 50 AP), replacing Critical Counter; Lilith still teaches Critical
-  Counter at MR7. Keep the normal native effects and equip costs.
-- Append a third staged MR migration for each vision. Existing Studio rosters
-  retain progression, private edits and acquisition choices. The source audit
-  records the requested Speed +5% removal explicitly: 74/75 original MR rewards
-  remain, with no other missing MR rewards. The original native rows stay intact.
-- Add an owned UE4SS reconciliation on save load: already-earned Lunera MR5
-  removes learned Speed +5%, clears its equipped slot and learns Wind Immunity;
-  already-earned Barusa MR9 learns Earth Eater while retaining Critical Counter.
-  Unmastered ranks grant nothing, and new abilities are available to equip at
-  their normal AP costs. Validate the native getter signature and array writer
-  before changes, verify writes and roll back failures; preserve mastery points
-  and unrelated skills. The game persists the result through normal saving.
-- Reconciliation runs on load and uses a bounded menu-read fallback, without a
-  polling loop. A transient data object checks the installed UE4SS writer before
-  touching active progress. Native fields/functions were checked against the
-  supplied current mappings/script-object inventory; real-save feedback is pending.
-- Record Ben’s confirmation that treasure radar also works after 1.2.178.
-  The existing package-priority correction stays included in this update.
-- Local validation: 1,094 Python checks (79 environment skips), 361 Flutter
-  checks (one skip), analysis and bundle checks pass. Fourteen focused checks
-  cover real prior roster profiles, actual Lua execution, mastered/unmastered
-  saves, equipment slots, changed signatures, writer checks, rollback, save
-  switching and composed runtime staging. Windows packaging is pending.
-
-
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
@@ -299,6 +269,60 @@ test-update version; the commit and workflow run identify the exact package. Dat
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
 
+## Published elemental MR rewards and learned-save migration — 2026-12-15
+
+- Published **1.2.179** on `Sephira's-Update`: code
+  [`24bd8ae`](https://github.com/biscoBen/FFR-Vison-Studio/commit/24bd8ae4baf6f015d75eac3a742c13241047aeb6),
+  [Windows run 49670609884](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/49670609884),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49670609884/Sephira-Studio-Test.zip),
+  **83,431,300 bytes**, SHA-256
+  `259b457ac7709aa70601d0e6ab8e21f9a46fc3991687d984bdaefd12255dbcbb`.
+
+- Lunera MR5 teaches native Wind Immunity (1364, 30 AP), replacing and removing
+  Speed +5%. MR9 Auto-Haste remains in place. Barusa MR9 teaches native Earth
+  Eater (1346, 50 AP), replacing Critical Counter; Lilith still teaches Critical
+  Counter at MR7. Keep the normal native effects and equip costs.
+- Append a third staged MR migration for each vision. Existing Studio rosters
+  retain progression, private edits and acquisition choices. The source audit
+  records the requested Speed +5% removal explicitly: 74/75 original MR rewards
+  remain, with no other missing MR rewards. The original native rows stay intact.
+- Add an owned UE4SS reconciliation on save load: already-earned Lunera MR5
+  removes learned Speed +5%, clears its equipped slot and learns Wind Immunity;
+  already-earned Barusa MR9 learns Earth Eater while retaining Critical Counter.
+  Unmastered ranks grant nothing, and new abilities are available to equip at
+  their normal AP costs. Validate the native getter signature and array writer
+  before changes, verify writes and roll back failures; preserve mastery points
+  and unrelated skills. The game persists the result through normal saving.
+- Reconciliation runs on load and uses a bounded menu-read fallback, without a
+  polling loop. A transient data object checks the installed UE4SS writer before
+  touching active progress. Native fields/functions were checked against the
+  supplied current mappings/script-object inventory; real-save feedback is pending.
+- Record Ben’s confirmation that treasure radar also works after 1.2.178.
+  The existing package-priority correction stays included in this update.
+- Local validation: 1,094 Python checks (79 environment skips), 361 Flutter
+  checks (one skip), analysis and bundle checks pass. Fourteen focused checks
+  cover real prior roster profiles, actual Lua execution, mastered/unmastered
+  saves, equipment slots, changed signatures, writer checks, rollback, save
+  switching and composed runtime staging. The full Windows Flutter and Python
+  suites, fresh frozen-engine setup, native SDK packaging/readback, updater and
+  compilation all pass for the same commit.
+- Verify the public ZIP digest and exact commit/run provenance, all **101 outer /
+  99 payload manifest entries** and their source bytes, and the portable Deck
+  script. The delivered catalog matches source exactly apart from Windows
+  checkout line endings, with both new rewards and complete three-step histories.
+  These checks do not establish live save, battle or Deck behavior.
+- Close Studio and the game, update while retaining **Studio Test Data**, then
+  **GO / Build and install** with the UE4SS runtime enabled. Keep the existing
+  preparation and roster. Load an existing save to reconcile already-earned
+  rewards, equip new passives normally and save through the game; no mastery
+  reset or relearning is required. Live learned-list confirmation remains pending.
+- Timing: first complete candidate **2026-12-15T22:56:40.061677+00:00** to
+  verified delivery **2026-12-15T23:17:48+00:00**: **21.1 minutes**, including
+  local checks, a coverage-test correction, Windows waiting, an HTTP 503 download
+  retry and delivered-file verification. CI wall time **509 s**; unrounded runner
+  job time **750 s** across the single reused matching push run. No duplicate
+  build was dispatched. These measurements do not measure PC installation time.
+
 ## Published official patch package precedence — 2026-12-14
 
 - Published **1.2.178** on `Sephira's-Update`: code
@@ -328,8 +352,8 @@ test-update version; the commit and workflow run identify the exact package. Dat
   Test Data and the successful preparation; rebuild/install once after updating.
   Packaging, migration and native readback checks passed before publication.
   Ben subsequently reports that the startup crash appears resolved; this is
-  tentative user feedback, not a claim of complete gameplay validation. Separate
-  save-load and treasure radar confirmation remain pending. The same package
+  tentative user feedback, not a claim of complete gameplay validation. Ben
+  subsequently also confirmed that treasure radar works. The same package
   priority is already delivered for radar/counter: with the game closed, enable
   **Show treasure on the minimap**, or OFF then ON once if already enabled, to
   reinstall them directly. No preparation or vision rebuild is required.

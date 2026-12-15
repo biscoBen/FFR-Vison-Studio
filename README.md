@@ -4,6 +4,28 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Elemental MR rewards and existing saves — 2026-12-15
+
+[Verified Studio 1.2.179 / run 49670609884](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49670609884/Sephira-Studio-Test.zip)
+(code `24bd8ae`; **83.4 MB**).
+
+Lunera MR5 teaches **Wind Immunity**, replacing Speed +5%; her MR9 Auto-Haste
+stays in place. Barusa MR9 teaches **Earth Eater**, replacing Critical Counter,
+which Lilith still teaches at MR7. Preserve the native 30/50 AP equip costs.
+
+For each character who already earned the changed rank, reconcile the learned
+list on save load: remove Speed +5% and learn Wind Immunity, or learn Earth Eater
+while keeping Critical Counter. An equipped Speed +5% slot becomes empty; new
+passives are available to equip normally. Mastery points and other abilities stay.
+
+Close Studio and the game, update while keeping **Studio Test Data**, then
+**GO / Build and install** with the UE4SS runtime enabled. Keep the existing
+prepared data and roster. Load your save, check the learned abilities and save
+normally; no reset or relearning is required. Windows and downloaded-package
+checks pass; real-save confirmation is pending. The working 1.2.178 startup and
+treasure corrections remain included.
+[Validation and measured timings](CHANGELOG.md#published-elemental-mr-rewards-and-learned-save-migration--2026-12-15).
+
 ### Official patch package precedence — 2026-12-14
 
 [Verified Studio 1.2.178 / run 49398574281](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49398574281/Sephira-Studio-Test.zip)
@@ -18,8 +40,8 @@ movies and voices. Older rollback sets and Deck snapshots use the corrected name
 Close Studio and the game, update while keeping **Studio Test Data**, then
 **GO / Build and install** with your current selections. Use the existing prepared
 data. The Windows checks, native packaging and downloaded ZIP verification pass.
-**Ben reports that the startup crash appears resolved.** Save-load and treasure
-radar recovery still need separate confirmation.
+**Ben reports that the startup crash appears resolved and treasure radar works.**
+This is user feedback, not complete gameplay validation.
 
 The same update already applies the package-priority correction to treasure
 radar and its counter. With the game closed, enable **Show treasure on the minimap**
