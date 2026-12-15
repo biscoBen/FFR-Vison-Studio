@@ -102,7 +102,7 @@
       ]
     },
     "barusa": {
-      "version": 2,
+      "version": 3,
       "mr": [
         {
           "rank": 3,
@@ -225,6 +225,28 @@
               1336
             ]
           ],
+          "add": [],
+          "move": [],
+          "exactAwakeningRanks": true
+        },
+        {
+          "version": 3,
+          "mr": [
+            {
+              "rank": 9,
+              "from": [
+                "PassiveSkill",
+                1333,
+                -1
+              ],
+              "to": [
+                "PassiveSkill",
+                1346,
+                -1
+              ]
+            }
+          ],
+          "remove": [],
           "add": [],
           "move": [],
           "exactAwakeningRanks": true
@@ -1197,7 +1219,7 @@
       ]
     },
     "lunera": {
-      "version": 2,
+      "version": 3,
       "mr": [
         {
           "rank": 1,
@@ -1345,6 +1367,28 @@
               "to": [
                 "PassiveSkill",
                 1074,
+                -1
+              ]
+            }
+          ],
+          "remove": [],
+          "add": [],
+          "move": [],
+          "exactAwakeningRanks": true
+        },
+        {
+          "version": 3,
+          "mr": [
+            {
+              "rank": 5,
+              "from": [
+                "PassiveSkill",
+                1316,
+                -1
+              ],
+              "to": [
+                "PassiveSkill",
+                1364,
                 -1
               ]
             }

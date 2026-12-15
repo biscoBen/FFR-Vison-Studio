@@ -1,10 +1,10 @@
 # Sephira MR equipable coverage
 
-The 15 excluded originals grant 75 distinct individual MR abilities. **75 are currently covered as Sephira MR rewards; 0 exist only in awakening.** Private MR copies needing a mechanics review: 0. Abilities absent from learned kits entirely: 0.
+The 15 excluded originals grant 75 distinct individual MR abilities. **74 are currently covered as Sephira MR rewards; 0 exist only in awakening.** Private MR copies needing a mechanics review: 0. Abilities absent from learned kits entirely: 1.
 
 Coverage here requires an MR grant. An awakening grant or an unused skill definition does not count. Private active copies are listed for review rather than assumed to have identical mechanics. This compares the bundled presets, not additional edits in a personal Studio roster.
 
-There are 0 active-skill gaps; 50 original passive MR rewards are offered through MR. The earlier 131-passive check covered original awakening bonuses as well as MR rewards; it did not establish full MR coverage.
+There are 0 active-skill gaps; 49 original passive MR rewards are offered through MR. The earlier 131-passive check covered original awakening bonuses as well as MR rewards; it did not establish full MR coverage.
 
 Each new Spirit follows its own vision's MR list. It does not grant an awakening-only ability. Original Spirit wrappers and permanent stat grants are separate from the individual equipable abilities audited below; new Spirits have their own reward bundles.
 
@@ -12,6 +12,7 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 
 | Original vision | MR | Reward | Current awakening location |
 |---|---:|---|---|
+| Bartz | 5 | Speed +5% (1316) | None |
 
 ## Full comparison
 
@@ -25,7 +26,7 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 | Wilhelm | 1 | Strategic Acumen (1336) | Barusa MR1 | covered mr |
 | Wilhelm | 3 | Chakra (400440) | Barusa MR3 | covered mr |
 | Wilhelm | 5 | Guard (400640) | Barusa MR5 | covered mr |
-| Wilhelm | 7 | Critical Counter (1333) | Barusa MR9; Lilith MR7 | covered mr |
+| Wilhelm | 7 | Critical Counter (1333) | Lilith MR7 | covered mr |
 | Wilhelm | 9 | Riposte (1339) | Lilith MR5 | covered mr |
 | Warrior of Light | 1 | Restore HP on Stagger (1284) | Lenneth MR1 | covered mr |
 | Warrior of Light | 3 | Multi-Cover (400390) | Lenneth MR3 | covered mr |
@@ -49,7 +50,7 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 | Cecil | 9 | Dark Immunity (1369) | Lilith MR9 | covered mr |
 | Bartz | 1 | Wait (400760) | Lunera MR1 | covered mr |
 | Bartz | 3 | HP Stroll (1066) | Relm MR1 | covered mr |
-| Bartz | 5 | Speed +5% (1316) | Lunera MR5 | covered mr |
+| Bartz | 5 | Speed +5% (1316) | — | missing from learned kits |
 | Bartz | 7 | Dual Spellblade (1414) | Fryevia MR9 | covered mr |
 | Bartz | 9 | Mimic (400330) | Relm MR9 | covered mr |
 | Cloud | 1 | Restore MP on Critical Hit (1323) | Jade MR1 | covered mr |
@@ -97,5 +98,5 @@ Each new Spirit follows its own vision's MR list. It does not grant an awakening
 
 Run `python scripts/audit_sephira_mr.py` after changing the catalog. The accompanying JSON records source IDs, original MR ranks, current MR/awakening placements and input fingerprints. A repository check rejects stale reports. This report does not change a kit or reward.
 
-Catalog fingerprint: `7e807ca75f8beafcfa54d5efcee12e0dabba1454cc8cb0473fd83c3a592b9782`.
+Catalog fingerprint: `7f9175bfb7f988c1eb555a5cde0d379ad2c2176c7b54fff42ee1406d63a0afd1`.
 Native coverage fingerprint: `cf5ec4a7afa36ede3e1b53ffb8f4524450a5298e109d69162e4931dfc2395536`.

@@ -190,7 +190,7 @@ Sprite `401003006` (GL); base-stat budget: Wilhelm. Growth: Cloud.
 - MR 6: Defence +10 (permanent).
 - MR 7: Unmoving Bulwark [1453].
 - MR 8: Attack +15 (permanent).
-- MR 9: Critical Counter [1333]; AP +8 (permanent); Spirit of Barusa.
+- MR 9: Earth Eater [1346]; AP +8 (permanent); Spirit of Barusa.
 
 Supplemental player copies (native source ID; final MP/power):
 
@@ -1054,7 +1054,7 @@ Sprite `100007506` (GL); base-stat budget: Bartz. Growth: Cloud.
 - MR 2: Agility +5 (permanent).
 - MR 3: Spry Steps [1258].
 - MR 4: AP +8 (permanent).
-- MR 5: Speed +5% [1316].
+- MR 5: Wind Immunity [1364].
 - MR 6: HP +60 (permanent).
 - MR 7: Guiding Wind [1458].
 - MR 8: Attack +15 (permanent).

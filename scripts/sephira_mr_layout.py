@@ -1,4 +1,4 @@
-"""Reviewed MR rearrangements, including Lunera's learnable Auto-Haste."""
+"""Reviewed MR rearrangements, including Lunera's Wind Immunity and Auto-Haste."""
 import copy
 import gzip
 import json
@@ -8,11 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 REWARDS = {
     'minfilia': {1: ('ActiveSkill', 210220), 3: ('ActiveSkill', 400240),
                  5: ('PassiveSkill', 1465), 7: ('PassiveSkill', 1343), 9: ('PassiveSkill', 1412)},
-    'barusa': {1: ('PassiveSkill', 1336)},
+    'barusa': {1: ('PassiveSkill', 1336), 9: ('PassiveSkill', 1346)},
     'primm': {1: ('PassiveSkill', 1526), 9: ('PassiveSkill', 1038)},
     'trance_terra': {1: ('PassiveSkill', 1011)},
     'relm': {5: ('PassiveSkill', 1307), 9: ('ActiveSkill', 400330)},
-    'lunera': {9: ('PassiveSkill', 1074)},
+    'lunera': {5: ('PassiveSkill', 1364), 9: ('PassiveSkill', 1074)},
     'folka': {7: ('PassiveSkill', 1367), 9: ('PassiveSkill', 1348)},
 }
 PASSIVE_DELTAS = {'minfilia': -1, 'barusa': -1, 'primm': 1, 'trance_terra': 1, 'mystea': -1, 'relm': 0, 'lunera': 1, 'folka': 0}
@@ -30,7 +30,7 @@ def revise(catalog, coverage, rows):
         key = preset['id']
         if key not in REWARDS: continue
         unit = preset['profile']
-        target = 1 if key in ('primm', 'relm', 'folka') else 2
+        target = 3 if key in ('lunera', 'barusa') else 1 if key in ('primm', 'relm', 'folka') else 2
         if unit.get('sephiraMrRevision', 0) >= target: continue
         before = copy.deepcopy(unit)
         old_balance = copy.deepcopy(preset['awakeningBalance'])
@@ -42,7 +42,7 @@ def revise(catalog, coverage, rows):
                 operations.append({'rank': rank, 'from': copy.deepcopy(previous), 'to': desired})
                 unit['synchro'][rank][0] = list(desired)
         remove, add, move = [], [], []
-        if key == 'barusa':
+        if key == 'barusa' and unit.get('sephiraMrRevision', 0) < 2:
             for tier in unit['awakening']:
                 tier[:] = [g for g in tier if g[:2] != ['PassiveSkill', 1336]]
             remove = [[1, 'PassiveSkill', 1336]]
@@ -69,8 +69,12 @@ def revise(catalog, coverage, rows):
         if key == 'primm': step['passiveText'] = {'1526': copy.deepcopy(EARTH_LABEL)}
         if preset.get('mrRestoration'):
             prior = preset['mrRestoration']
-            first = {k: copy.deepcopy(prior[k]) for k in ('version', 'mr', 'remove', 'add')}
-            prior['steps'] = [first, step]
+            # Append to the complete history: older rosters still need each
+            # earlier source/layout conversion before the newest reward swap.
+            history = prior.get('steps')
+            if history is None:
+                history = [{k: copy.deepcopy(prior[k]) for k in ('version', 'mr', 'remove', 'add')}]
+            prior['steps'] = copy.deepcopy(history) + [step]
             prior['version'] = target
         else:
             preset['mrRestoration'] = {**step,
@@ -85,7 +89,13 @@ def revise(catalog, coverage, rows):
             requestedPassiveDelta=PASSIVE_DELTAS[key],
             grants=[{'rank': r, 'id': g[1]} for r, t in enumerate(unit['awakening']) for g in t if g[0] == 'PassiveSkill'])
         assert len(passive) == budget['nativePassiveCount'] + PASSIVE_DELTAS[key], key
-        assert .8 * budget['nativeEquipCost'] <= budget['equipCost'] <= 1.2 * budget['nativeEquipCost'], key
+        if key == 'lunera':
+            # Explicit Wind Immunity request: retain its native 30-AP cost
+            # instead of changing a second reward to meet the old template.
+            assert budget['equipCost'] == 340
+            budget['requestedEquipCost'] = 340
+        else:
+            assert .8 * budget['nativeEquipCost'] <= budget['equipCost'] <= 1.2 * budget['nativeEquipCost'], key
         balance = preset['balance']
         for field, count_key in (('awakening', 'activeCount'), ('synchro', 'mrActiveCount')):
             balance[count_key] = sum(g[0] == 'ActiveSkill' for tier in unit[field] for g in tier)

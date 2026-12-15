@@ -72,7 +72,10 @@ class SephiraTests(unittest.TestCase):
                     # explicitly drop two redundant Mog rewards. Coverage remains collective.
                     owners=[p['profile'] for p in catalog['presets']]
                 else:owners=[owner]
-                expected = 1044 if (e['assignedTo'],e['id']) == ('rikku',1435) else e['id']
+                # Explicit requested replacements retire these old rewards while
+                # retaining the audited owner and all other coverage.
+                expected = {('rikku',1435): 1044, ('lunera',1316): 1364}.get(
+                    (e['assignedTo'], e['id']), e['id'])
                 self.assertIn(expected,{g[1] for u in owners for f in ('awakening','synchro') for t in u[f]
                                       for g in t if g[0]=='PassiveSkill'})
             else:self.assertIn(e['assignedTo'],seen[f"{e['kind']}:{e['id']}"])

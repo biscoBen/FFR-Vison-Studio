@@ -11,6 +11,36 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Lunera and Barusa elemental MR rewards
+
+- Lunera MR5 teaches native Wind Immunity (1364, 30 AP), replacing and removing
+  Speed +5%. MR9 Auto-Haste remains in place. Barusa MR9 teaches native Earth
+  Eater (1346, 50 AP), replacing Critical Counter; Lilith still teaches Critical
+  Counter at MR7. Keep the normal native effects and equip costs.
+- Append a third staged MR migration for each vision. Existing Studio rosters
+  retain progression, private edits and acquisition choices. The source audit
+  records the requested Speed +5% removal explicitly: 74/75 original MR rewards
+  remain, with no other missing MR rewards. The original native rows stay intact.
+- Add an owned UE4SS reconciliation on save load: already-earned Lunera MR5
+  removes learned Speed +5%, clears its equipped slot and learns Wind Immunity;
+  already-earned Barusa MR9 learns Earth Eater while retaining Critical Counter.
+  Unmastered ranks grant nothing, and new abilities are available to equip at
+  their normal AP costs. Validate the native getter signature and array writer
+  before changes, verify writes and roll back failures; preserve mastery points
+  and unrelated skills. The game persists the result through normal saving.
+- Reconciliation runs on load and uses a bounded menu-read fallback, without a
+  polling loop. A transient data object checks the installed UE4SS writer before
+  touching active progress. Native fields/functions were checked against the
+  supplied current mappings/script-object inventory; real-save feedback is pending.
+- Record Ben’s confirmation that treasure radar also works after 1.2.178.
+  The existing package-priority correction stays included in this update.
+- Local validation: 1,094 Python checks (79 environment skips), 361 Flutter
+  checks (one skip), analysis and bundle checks pass. Fourteen focused checks
+  cover real prior roster profiles, actual Lua execution, mastered/unmastered
+  saves, equipment slots, changed signatures, writer checks, rollback, save
+  switching and composed runtime staging. Windows packaging is pending.
+
+
 ### Multi-Cover duration stacking investigation — 2026-12-08
 
 - Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and

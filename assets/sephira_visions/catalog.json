@@ -7028,7 +7028,7 @@
           [
             [
               "PassiveSkill",
-              1333,
+              1346,
               -1
             ],
             [
@@ -7098,7 +7098,7 @@
             "desc": "Increases the stagger power of Barusa\u2019s skills. The effect increases with the number of allies under Protect."
           }
         },
-        "sephiraMrRevision": 2
+        "sephiraMrRevision": 3
       },
       "balance": {
         "nativeBudget": 13062,
@@ -8007,7 +8007,7 @@
         "nativePassiveCount": 11,
         "totalPassiveCount": 10,
         "nativeEquipCost": 325,
-        "equipCost": 285,
+        "equipCost": 310,
         "grants": [
           {
             "rank": 0,
@@ -8315,7 +8315,7 @@
         }
       },
       "mrRestoration": {
-        "version": 2,
+        "version": 3,
         "before": {
           "awakening": [
             [
@@ -8684,6 +8684,28 @@
                 1336
               ]
             ],
+            "add": [],
+            "move": [],
+            "exactAwakeningRanks": true
+          },
+          {
+            "version": 3,
+            "mr": [
+              {
+                "rank": 9,
+                "from": [
+                  "PassiveSkill",
+                  1333,
+                  -1
+                ],
+                "to": [
+                  "PassiveSkill",
+                  1346,
+                  -1
+                ]
+              }
+            ],
+            "remove": [],
             "add": [],
             "move": [],
             "exactAwakeningRanks": true
@@ -63721,7 +63743,7 @@
           [
             [
               "PassiveSkill",
-              1316,
+              1364,
               -1
             ]
           ],
@@ -63819,7 +63841,7 @@
             "desc": "Double MRP gained."
           }
         },
-        "sephiraMrRevision": 2
+        "sephiraMrRevision": 3
       },
       "balance": {
         "nativeBudget": 13105,
@@ -64811,7 +64833,7 @@
         "nativePassiveCount": 9,
         "totalPassiveCount": 10,
         "nativeEquipCost": 270,
-        "equipCost": 320,
+        "equipCost": 340,
         "grants": [
           {
             "rank": 0,
@@ -64849,7 +64871,8 @@
           1316,
           1414
         ],
-        "requestedPassiveDelta": 1
+        "requestedPassiveDelta": 1,
+        "requestedEquipCost": 340
       },
       "descriptionUpdate": {
         "schema": 1,
@@ -64922,7 +64945,7 @@
         }
       },
       "mrRestoration": {
-        "version": 2,
+        "version": 3,
         "before": {
           "awakening": [
             [
@@ -65301,6 +65324,28 @@
                 "to": [
                   "PassiveSkill",
                   1074,
+                  -1
+                ]
+              }
+            ],
+            "remove": [],
+            "add": [],
+            "move": [],
+            "exactAwakeningRanks": true
+          },
+          {
+            "version": 3,
+            "mr": [
+              {
+                "rank": 5,
+                "from": [
+                  "PassiveSkill",
+                  1316,
+                  -1
+                ],
+                "to": [
+                  "PassiveSkill",
+                  1364,
                   -1
                 ]
               }
@@ -72018,7 +72063,7 @@
     "originalCount": 131,
     "extraCount": 19,
     "totalCount": 150,
-    "distinctCount": 118,
+    "distinctCount": 119,
     "mrActiveCount": 27,
     "mrPassiveCount": 123
   }

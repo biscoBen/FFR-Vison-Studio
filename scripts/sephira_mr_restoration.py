@@ -82,23 +82,28 @@ def write_reports(catalog,coverage,english):
            (('ActiveSkill','skills'),('PassiveSkill','passives'))}
     for preset in catalog['presets']:
         names['PassiveSkill'].update({int(k):v['name'] for k,v in preset['profile'].get('sephiraPassiveText',{}).items()})
-    def label(g):return f"{names[g[0]][g[1]]} ({g[1]})"
+    def label(g,preset):
+        if preset['id']=='reberta' and g[:2]==['PassiveSkill',1442]:
+            return 'Reberta’s Limit Break (1442; private label 1946 at build time)'
+        return f"{names[g[0]][g[1]]} ({g[1]})"
     rewards=[g for p in catalog['presets'] for tier in p['profile']['synchro'] for g in tier]
     passive_count=sum(g[0]=='PassiveSkill' for g in rewards)
     active_count=sum(g[0]=='ActiveSkill' for g in rewards)
     lines=['# Sephira mastery reward allocation','',
-        'All 75 individual equipable MR rewards from the 15 excluded originals are available as Sephira MR rewards: '
-        '50 passives and 25 active skills. Original active rewards retain their acquisition families except '
+        '74 of 75 individual equipable MR rewards from the 15 excluded originals are available as Sephira MR rewards: '
+        '49 passives and 25 active skills. Lunera’s Speed +5% was explicitly replaced with Wind Immunity. '
+        'Original active rewards retain their acquisition families except '
         'Mimic, which Ben selected for Relm at the Shantotto challenge. '
         'The remaining MR choices preserve themed transferable bonuses. The 150 odd-rank slots contain '
         f'{passive_count} passive grants and {active_count} active grants, one per rank, including Minfilia’s new Libra and Relm’s Mimic. ','',
-        '130 of 131 distinct excluded-original passives remain available across the complete kits; Rikku’s '
-        'Vaan-only One for the Road was explicitly replaced with Pharmacology. Original MR passives stay transferable. '
+        '129 of 131 distinct excluded-original passives remain available across the complete kits; Rikku’s '
+        'Vaan-only One for the Road was explicitly replaced with Pharmacology, and Lunera’s Speed +5% '
+        'was explicitly replaced with Wind Immunity at MR5. The other original MR passives stay transferable. '
         'Command/LB-bound traits remain awakening bonuses for their owners. Christine’s True Stagger stays in '
         'awakening; her transferable MR7 reward is Fill LB on Stagger. Permanent stats, AP and Spirit identities stay unchanged. ','',
         '| Vision | MR 1 | MR 3 | MR 5 | MR 7 | MR 9 |','|---|---|---|---|---|---|']
     for p in catalog['presets']:
-        lines.append('| '+p['name']+' | '+' | '.join(label(p['profile']['synchro'][r][0]) for r in ((2,3,5,7,9) if p['id']=='mystea' else (1,3,5,7,9)))+' |')
+        lines.append('| '+p['name']+' | '+' | '.join(label(p['profile']['synchro'][r][0],p) for r in (1,3,5,7,9))+' |')
     lines += ['', 'The native Spirit wrapper follows its owner’s current MR rewards, including active rewards. '
         'Awakening bonuses and permanent MR stats are not copied into the Spirit. Crystal Fina and Aria retain '
         'their reviewed kits, rewards and Spirit identities unchanged. See [the healer kits](SEPHIRA_USER_KITS.md), '
@@ -109,8 +114,9 @@ def write_reports(catalog,coverage,english):
     lines=['# Restore the original transferable MR rewards','',
         'The complete-kit audit previously counted 25 original MR active skills as covered because they were learned '
         'in awakening. Those skills were not transferable MR rewards. The revised layout restores all 25 as MR '
-        'rewards without increasing the number of rewards at any rank. All 50 original passive MR rewards remain '
-        'transferable. The [reproducible coverage report](SEPHIRA_MR_COVERAGE.md) now shows 75/75.','',
+        'rewards without increasing the number of rewards at any rank. 49 of the 50 original passive MR rewards remain '
+        'transferable; the requested Lunera Wind Immunity replaces Speed +5%. The '
+        '[reproducible coverage report](SEPHIRA_MR_COVERAGE.md) records 74/75 and that one explicit omission.','',
         'Each restored active has its stock native mechanics, equip cost, MP cost, general-command membership and '
         'animation. Acquisition families match the originals except the requested Relm Mimic reward at '
         'the Shantotto challenge. Minfilia’s Throw is now MR3 instead of the original MR1, '
@@ -124,24 +130,38 @@ def write_reports(catalog,coverage,english):
         lines.append(f"| {origins} | {names['ActiveSkill'][sid]} ({sid}) | {rank} | {by[key]['name']} |")
     lines += ['', '## Balance and migration','',
         'Twelve original MR passive placements move to another compatible slot, retaining their native MR rank and '
-        'acquisition family. Every original MR passive stays an MR reward. 130 of 131 excluded-original passives remain '
-        'learned across the kits after the approved Rikku replacement. The new swaps remove one passive each from '
+        'acquisition family. Except the explicitly retired Speed +5%, original MR passives stay MR rewards. '
+        '129 of 131 excluded-original passives remain learned across the kits after the approved Rikku and Lunera replacements. '
+        'The new swaps remove one passive each from '
         'Minfilia and Barusa and add one each to Primm and Trance Terra, preserving the collection total. Each remains '
-        'within 20% of its native passive AP budget. The historical restoration plan and the later requested swaps are '
+        'within 20% of its native passive AP budget except Lunera’s explicitly requested native-cost Wind Immunity swap '
+        '(340 AP total versus Bartz’s 270). The historical restoration plan and the later requested swaps are '
         'recorded separately in `scripts/fixtures/sephira_mr_restoration_plan.json` and `scripts/sephira_mr_layout.py`. ','',
         'Trance Terra’s Fire Eater moves to awakening tier 3 and Primm MR9. Primm’s Boundless Flames moves to awakening '
         'tier4, and Terra’s Trance Apocalypse moves from tier 3 to tier 4 to keep every tier within eight slots. '
         'Relm now teaches MP Stroll at MR5 and native Mimic at MR9; Fill LB on Stagger and Stagger Power +20% '
         'move to awakening tier 4. Her total passive count and AP budget are unchanged. '
         'Lunera now teaches native Auto-Haste (1074, 30 AP) at MR9 instead of duplicating Mimic; '
-        'her AP +8 and Spirit are unchanged. Relm remains the Mimic teacher at her existing Shantotto gate. '
+        'her AP +8 and Spirit are unchanged. Her MR5 is now Wind Immunity (1364, 30 AP), replacing Speed +5%. '
+        'Barusa MR9 is Earth Eater (1346, 50 AP), replacing Critical Counter, which Lilith still teaches at MR7. '
+        'Relm remains the Mimic teacher at her existing Shantotto gate. '
         'Folka now teaches Water Immunity at MR7 and Water Eater at MR9, preserving her permanent AP and Spirit. '
-        'Original MR rewards remain transferable. Crystal Fina and Aria are unchanged. '
+        'Original MR rewards other than the requested Speed +5% removal remain transferable. Crystal Fina and Aria are unchanged. '
         'Private recipes, artwork, stats, permanent rewards, allocated IDs and acquisition choices are preserved.','',
         'Studio backs up and migrates untouched saved reward layouts once on loading. The build also applies the '
         'same staged migration to older configs. Previously learned Barusa Earth-imbue IDs remain defined. Edited affected MR slots or full awakening tiers '
         'are left intact and reported before building; use **Apply MR and acquisition update** after resolving '
         'the conflict. Later edits to migrated units remain user edits.','',
+        '## Already-earned elemental MR rewards','',
+        'Studio config migration and in-game learned-skill migration are separate. The owned UE4SS runtime checks '
+        'the active save manager and the game’s native MR-level getter after loading. Characters who already '
+        'mastered Lunera MR5 lose learned Speed +5% and gain Wind Immunity; any equipped Speed +5% slot is cleared. '
+        'Characters who mastered Barusa MR9 gain Earth Eater while retaining Critical Counter. New passives are '
+        'learned without automatically equipping them, preserving their native 30/50-AP costs. Unmastered ranks '
+        'grant nothing. MR points, stats, equipment other than the retired Speed slot, and other learned skills stay intact. '
+        'The native writer is checked on transient data first; changed signatures and failed writes refuse or roll back '
+        'the update. The runtime does not write save files directly; the game persists changes through normal saving. '
+        'There is no polling loop. Live-save confirmation is still required.','',
         'Native table writing/readback checks verify all 30 collection kits plus an independent Fina, Spirit owner '
         'bindings and all 25 stock active rows. Live-game equipment and balance still need playtesting.','']
     (ROOT/'docs/SEPHIRA_MR_RESTORATION.md').write_text('\n'.join(line.rstrip() for line in lines),encoding='utf-8')

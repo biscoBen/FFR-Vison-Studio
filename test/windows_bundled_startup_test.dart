@@ -73,6 +73,8 @@ void main() {
         'skill_schema_update.json',
         '_ffr_build_progress.py',
         '_ffr_build_cache.py',
+        '_ffr_mr_migration.py',
+        'mr_migration.lua',
         '_ffr_package_order.py',
         '_ffr_package_dependencies.py',
         '_ffr_storage.py',

@@ -16,6 +16,31 @@ List<List<String>> signature(Map u,String f)=>[for(final t in u[f] as List)
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('shipped elemental MR layouts migrate once and preserve custom edits and all other rewards', () async {
+    final presets = await SephiraVisions.bundled;
+    final fixture = json.decode(File('scripts/fixtures/sephira_elemental_mr_before.json').readAsStringSync()) as Map;
+    for (final choice in [('lunera', 5, 1364), ('barusa', 9, 1346)]) {
+      final unit = CharacterConfig.copy(Map<String, dynamic>.from(fixture['profiles'][choice.$1] as Map));
+      unit[SephiraVisions.field] = {'version': 1, 'preset': choice.$1, 'enabled': true};
+      unit['stats']['Attack'] = 83;
+      unit['studioAcquisition'] = {'version': 1, 'location': 'mitra_shop', 'random': false, 'hideSpoilers': false};
+      final before = CharacterConfig.copy(unit);
+      final next = SephiraVisions.repairEquipableMr(unit, presets, strict: true);
+      final expected = CharacterConfig.copy(unit);
+      expected['synchro'][choice.$2][0] = ['PassiveSkill', choice.$3, -1];
+      expected['sephiraMrRevision'] = 3;
+      expect(next, expected);
+      expect(unit, before);
+      expect(identical(SephiraVisions.repairEquipableMr(next, presets, strict: true), next), isTrue);
+      CharacterConfig.decode(CharacterConfig.encode(next));
+      unit['synchro'][choice.$2][0] = ['PassiveSkill', 1009, -1];
+      final edited = CharacterConfig.copy(unit);
+      expect(() => SephiraVisions.repairEquipableMr(unit, presets, strict: true), throwsStateError);
+      expect(unit, edited);
+      next['synchro'][choice.$2][0] = ['PassiveSkill', 1009, -1];
+      expect(identical(SephiraVisions.repairEquipableMr(next, presets, strict: true), next), isTrue);
+    }
+  });
   test('all original MR equipables are available through MR and retain their rank',() async {
     final presets=await SephiraVisions.bundled;
     final plan=json.decode(File('scripts/fixtures/sephira_mr_restoration_plan.json').readAsStringSync()) as Map;

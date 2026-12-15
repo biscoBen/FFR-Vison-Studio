@@ -1,4 +1,4 @@
-"""Cosmetic field leader bank and owned UE4SS mod; never edits save/party identity."""
+"""Cosmetic field bank and owned runtime, including scoped learned-MR migration."""
 import base64
 import copy
 import hashlib
@@ -226,10 +226,15 @@ def build(units, env):
     auto = _ffr_testing.settings(root)['autoBattle']
     local_map = _ffr_testing.settings(root)['localMap']
     evasion = _ffr_testing.settings(root)['evasionStats']
-    if field or walking or selected or espers or encounters or auto or local_map or evasion:
+    import _ffr_mr_migration
+    migration = _ffr_mr_migration.policy(units)
+    if field or walking or selected or espers or encounters or auto or local_map or evasion or migration:
         import _ffr_overworld
         config = bank(units, env['rows'])[1] if field else _ffr_overworld.runtime_config(units, env['rows'])
         code = ''
+        if migration:
+            config['mrRewardMigration'] = migration
+            code += '(function()\n' + Path(__file__).with_name('mr_migration.lua').read_text(encoding='utf-8') + '\nend)();\n'
         if encounters or auto:
             if env.get('OUT'): copy_hud_assets(env['OUT'])
             code += 'local create_status_hud = (function()\n' + Path(__file__).with_name('status_hud.lua').read_text(encoding='utf-8') + '\nend)();\n'

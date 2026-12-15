@@ -14,7 +14,7 @@ SOURCE = 'https://github.com/UE4SS-RE/RE-UE4SS/releases/download/experimental-la
 CORE = ('dwmapi.dll', 'ue4ss/UE4SS.dll', 'ue4ss/UE4SS-settings.ini', 'ue4ss/LICENSE')
 SKIPPED = ('UE4SS is not installed. Installed the game assets without Studio runtime features: '
            'overworld replacements/cycling, Crystal Fina runtime presentation/movie music, '
-           'custom esper mastery bonuses, and the in-game encounter toggle. Install UE4SS and reinstall to enable them.')
+           'custom esper mastery bonuses, learned MR reward migration, and the in-game encounter toggle. Install UE4SS and reinstall to enable them.')
 
 
 def choice_path(root, game):

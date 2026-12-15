@@ -42,10 +42,11 @@ class PassiveMasteryTests(unittest.TestCase):
                 self.assertEqual({g[1] for tier in unit['awakening'] for g in tier if g[0]=='ActiveSkill'}, previous)
         self.assertEqual(len(required), 131)
         self.assertEqual(len(actual), 150)
-        # The user explicitly replaced Vaan-only One for the Road with
-        # Pharmacology. Keep the collected original audit intact.
-        self.assertEqual(required - learned, {1435})
+        # Explicit removals only: Vaan-only One for the Road -> Pharmacology;
+        # Lunera's Speed +5% -> Wind Immunity. Keep the original audit intact.
+        self.assertEqual(required - learned, {1435, 1316})
         self.assertIn(1044, learned)
+        self.assertIn(1364, learned)
 
     def test_scope_repair_preserves_complete_kits_and_old_private_reward_ids(self):
         catalog, rows, units = inputs()
@@ -108,6 +109,10 @@ class PassiveMasteryTests(unittest.TestCase):
                 # Explicit utility trade: replace the 40-AP defense passive with
                 # the native 10-AP Provoke, preserving all other bonuses.
                 self.assertEqual(cost,275)
+            elif preset['id']=='lunera':
+                # Requested Speed +5% (10 AP) -> Wind Immunity (30 AP).
+                self.assertEqual(cost,340)
+                self.assertEqual(preset['awakeningBalance']['requestedEquipCost'],340)
             else:self.assertTrue(.8*original['cost'] <= cost <= 1.2*original['cost'],unit['key'])
         tronn = next(p for p in catalog['presets'] if p['id']=='christine')['profile']
         self.assertEqual(sum(g[0]!='ActiveSkill' for f in ('awakening','synchro')

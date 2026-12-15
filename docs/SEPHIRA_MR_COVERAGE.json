@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "catalogSha256": "7e807ca75f8beafcfa54d5efcee12e0dabba1454cc8cb0473fd83c3a592b9782",
+  "catalogSha256": "7f9175bfb7f988c1eb555a5cde0d379ad2c2176c7b54fff42ee1406d63a0afd1",
   "nativeAuditSha256": "cf5ec4a7afa36ede3e1b53ffb8f4524450a5298e109d69162e4931dfc2395536",
   "source": "assets/sephira_visions/native_coverage.json",
   "summary": {
     "originalVisions": 15,
     "originalRewards": 75,
-    "covered_mr": 75,
+    "covered_mr": 74,
     "mr_copy_needs_review": 0,
     "awakening_only": 0,
-    "missing_from_learned_kits": 0
+    "missing_from_learned_kits": 1
   },
   "rewards": [
     {
@@ -282,13 +282,6 @@
         }
       ],
       "mr": [
-        {
-          "preset": "barusa",
-          "vision": "Barusa",
-          "rank": 9,
-          "grantId": 1333,
-          "privateCopy": false
-        },
         {
           "preset": "lilith",
           "vision": "Lilith",
@@ -899,17 +892,9 @@
           "rank": 5
         }
       ],
-      "mr": [
-        {
-          "preset": "lunera",
-          "vision": "Lunera",
-          "rank": 5,
-          "grantId": 1316,
-          "privateCopy": false
-        }
-      ],
+      "mr": [],
       "awakening": [],
-      "status": "covered_mr"
+      "status": "missing_from_learned_kits"
     },
     {
       "kind": "PassiveSkill",

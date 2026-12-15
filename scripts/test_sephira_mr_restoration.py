@@ -11,11 +11,14 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class MrRestorationTests(unittest.TestCase):
-    def test_all_75_original_rewards_are_mr_and_restored_actives_keep_gates_ranks_and_native_commands(self):
+    def test_original_rewards_except_requested_speed_removal_keep_mr_gates_ranks_and_native_commands(self):
         catalog,rows,units=inputs();source=json.loads((ROOT/'assets/sephira_visions/native_coverage.json').read_bytes())
         result=audit(catalog,source)
-        self.assertEqual(result['summary']['covered_mr'],75)
-        self.assertFalse(any(result['summary'][s] for s in ('awakening_only','missing_from_learned_kits','mr_copy_needs_review')))
+        self.assertEqual(result['summary']['covered_mr'],74)
+        self.assertFalse(any(result['summary'][s] for s in ('awakening_only','mr_copy_needs_review')))
+        self.assertEqual(result['summary']['missing_from_learned_kits'],1)
+        self.assertEqual([(r['kind'],r['id']) for r in result['rewards'] if r['status']!='covered_mr'],
+                         [('PassiveSkill',1316)])
         plan=json.loads((ROOT/'scripts/fixtures/sephira_mr_restoration_plan.json').read_bytes())
         by={p['id']:p for p in catalog['presets']};original={r['id']:r for r in result['rewards']}
         origin_ids={v['name']:v['id'] for v in source['excludedVisions']}

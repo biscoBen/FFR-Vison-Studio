@@ -1,15 +1,15 @@
 # Sephira mastery reward allocation
 
-All 75 individual equipable MR rewards from the 15 excluded originals are available as Sephira MR rewards: 50 passives and 25 active skills. Original active rewards retain their acquisition families except Mimic, selected for Relm at the Shantotto challenge. The remaining MR choices preserve themed transferable bonuses. The 150 odd-rank slots contain 124 passive grants and 26 active grants, one per rank, including Minfilia’s Libra, Relm’s Mimic and Lunera’s Auto-Haste.
+74 of 75 individual equipable MR rewards from the 15 excluded originals are available as Sephira MR rewards: 49 passives and 25 active skills. Lunera’s Speed +5% was explicitly replaced with Wind Immunity. Original active rewards retain their acquisition families except Mimic, which Ben selected for Relm at the Shantotto challenge. The remaining MR choices preserve themed transferable bonuses. The 150 odd-rank slots contain 123 passive grants and 27 active grants, one per rank, including Minfilia’s new Libra and Relm’s Mimic.
 
-130 of 131 distinct excluded-original passives remain available across the complete kits; Rikku’s Vaan-only One for the Road was explicitly replaced with Pharmacology. Original MR passives stay transferable. Command/LB-bound traits remain awakening bonuses for their owners. Christine’s True Stagger stays in awakening; her transferable MR7 reward is Fill LB on Stagger. Permanent stats, AP and Spirit identities stay unchanged.
+129 of 131 distinct excluded-original passives remain available across the complete kits; Rikku’s Vaan-only One for the Road was explicitly replaced with Pharmacology, and Lunera’s Speed +5% was explicitly replaced with Wind Immunity at MR5. The other original MR passives stay transferable. Command/LB-bound traits remain awakening bonuses for their owners. Christine’s True Stagger stays in awakening; her transferable MR7 reward is Fill LB on Stagger. Permanent stats, AP and Spirit identities stay unchanged.
 
 | Vision | MR 1 | MR 3 | MR 5 | MR 7 | MR 9 |
 |---|---|---|---|---|---|
 | A2 | Improvement (1421) | Gut Rip (400690) | Trigger (1422) | Lone Lion (1423) | Double Action (400710) |
 | Christine | Restore MP on Stagger (1281) | Stagger Power +30% (1376) | Focus Magic (400630) | Fill LB on Stagger (1280) | Half MP Cost (1045) |
 | Crystal Fina | Healing Magic +20% (1283) | Magic Evasion +15% (1551) | Auto-Regen (1077) | LB Charge on Action (1552) | Grit (1042) |
-| Barusa | Strategic Acumen (1336) | Chakra (400440) | Guard (400640) | Unmoving Bulwark (1453) | Critical Counter (1333) |
+| Barusa | Strategic Acumen (1336) | Chakra (400440) | Guard (400640) | Unmoving Bulwark (1453) | Earth Eater (1346) |
 | Blue Sky Belle Fran | Add Poison (1125) | Add Blind (1128) | Add Silence (1126) | Critical Hit Rate +5% (1321) | Decimating Attacks (1337) |
 | Oracle Maiden Lunafreya | Add Deprotect (1131) | Regen on Stagger (1286) | Gil Toss (400250) | Insult to Injury (1425) | Aggravation (1468) |
 | Minfilia | Libra (210220) | Throw (400240) | Observe and Recover HP (1465) | Observe and Attack (1343) | Chuck (1412) |
@@ -17,7 +17,7 @@ All 75 individual equipable MR rewards from the 15 excluded originals are availa
 | Fryevia | Knight of the Sacred Frost (1463) | Critical Focus (1539) | Spellblade Wielder (1415) | Spellblade Mastery (1416) | Dual Spellblade (1414) |
 | Lenneth | Restore HP on Stagger (1284) | Multi-Cover (400390) | Physical Counter (1029) | Lustrous Shield (1408) | Heroic Nature (1409) |
 | Lila | Fill LB when Taking Damage (1331) | Bladeblitz (400310) | Bravery on Stagger (1288) | Nullify Instant Death (1325) | Arms Akimbo (400650) |
-| Mystea | Physical Defense +20% (1313) | Magic Defense +20% (1315) | Magic Counter (1030) | Magic Evasion +20% (1530) | Shell at Half HP (1299) |
+| Mystea | Provoke (486142) | Magic Defense +20% (1315) | Magic Counter (1030) | Magic Evasion +20% (1530) | Shell at Half HP (1299) |
 | Reberta (JP) | Opening Honed Senses (1507) | Restore HP on Defeating Foes (1318) | Power Stagger (1385) | Mirage (400670) | Reberta’s Limit Break (1442; private label 1946 at build time) |
 | Snow White | Darkness (400490) | Vigorous Attacks (1358) | Staggeringly Risky (1405) | Dark Rite (1431) | Dark Sword (1457) |
 | Aria | Nullify Poison (1104) | Resist Water (1251) | MP +20% (1381) | Magic Attack +20% (1311) | Imbue Water (1524) |
@@ -35,6 +35,6 @@ All 75 individual equipable MR rewards from the 15 excluded originals are availa
 | Rikku (FFX-2) | Steal (400260) | Treasure Hunter (1387) | Mug (400270) | Pharmacology (1044) | Misfortune (400750) |
 | Nalu | Restore MP on Attack (1124) | Deathblow (400530) | Scan and Strike (1399) | Stagger Power +20% (1279) | Critical Boost (1234) |
 | Elza | Resist Dark (1253) | Speed +20% (1317) | Reckless Abandonment (400700) | Skyward Dreams (1434) | Tip-Top Shape (1428) |
-| Lunera | Wait (400760) | Spry Steps (1258) | Speed +5% (1316) | Guiding Wind (1458) | Auto-Haste (1074) |
+| Lunera | Wait (400760) | Spry Steps (1258) | Wind Immunity (1364) | Guiding Wind (1458) | Auto-Haste (1074) |
 
 The native Spirit wrapper follows its owner’s current MR rewards, including active rewards. Awakening bonuses and permanent MR stats are not copied into the Spirit. Crystal Fina and Aria retain their reviewed kits, rewards and Spirit identities unchanged. See [the healer kits](SEPHIRA_USER_KITS.md), [the MR coverage audit](SEPHIRA_MR_COVERAGE.md), and [the restoration details](SEPHIRA_MR_RESTORATION.md).
