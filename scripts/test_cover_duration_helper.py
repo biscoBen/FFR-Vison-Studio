@@ -175,7 +175,10 @@ class CoverDurationInstallerTests(unittest.TestCase):
         record = json.loads((self.mod / 'observer.json').read_text(encoding='utf-8-sig'))
         self.assertEqual(record['scriptSha256'].lower(), hashlib.sha256(script.read_bytes()).hexdigest())
         (self.binary / 'ue4ss/UE4SS.log').write_text('[OtherMod] private unrelated log\n'
-            '[FFR Cover Duration] READY | reader=2\n[FFR Cover Duration] EFFECT | lifeTurns=2\n')
+            '[FFR Cover Duration] READY | reader=2\n[FFR Cover Duration] EFFECT | lifeTurns=2\n' +
+            ''.join(f'[FFR Cover Duration] CAPTURE | number={n} | reader=2\n'
+                    f'[FFR Cover Duration] CAPTURE_END | number={n} | partyParameters=4 | effects=3 | '
+                    f'relevant=3 | lifetimeReads=3 | reader=2 | lines=100\n' for n in (1, 2, 3)))
         output = self.root / 'output'
         self.run_helper('Collect', output=output)
         archive, = output.glob('*.zip')
@@ -184,7 +187,13 @@ class CoverDurationInstallerTests(unittest.TestCase):
             log = z.read('cover-duration.txt').decode('utf-8-sig')
             self.assertIn('lifeTurns=2', log)
             self.assertNotIn('private unrelated log', log)
-            self.assertFalse(json.loads(z.read('report.json').decode('utf-8-sig'))['gameplayModified'])
+            report = json.loads(z.read('report.json').decode('utf-8-sig'))
+            self.assertFalse(report['gameplayModified'])
+            self.assertTrue(report['reader2Ready'])
+            self.assertEqual(report['captures'], 3)
+            self.assertEqual(report['liveDurationCaptures'], 3)
+            self.assertEqual(report['observerReadFailures'], 0)
+            self.assertEqual(report['observerWarnings'], [])
         self.run_helper('Disable')
         self.assertFalse((self.mod / 'enabled.txt').exists())
         self.assertEqual(script.read_bytes(), (FOLDER / 'main.lua').read_bytes())
@@ -196,6 +205,25 @@ class CoverDurationInstallerTests(unittest.TestCase):
         result = self.run_helper('Install', success=False)
         self.assertIn('Preserving an edited observer file', result.stdout)
         self.assertEqual(script.read_bytes(), b'private edits')
+
+    def test_the_returned_failure_shape_is_reported_as_unreadable_not_missing_buffs(self):
+        lines = ['[FFR Cover Duration] READY | F8 only; 4 captures maximum; no gameplay changes']
+        for n in (1, 2, 3):
+            lines.append(f'[FFR Cover Duration] CAPTURE | number={n}')
+            lines.extend("[FFR Cover Duration] UNAVAILABLE | party effects | attempt to call a nil value (method 'GetArrayNum')" for _ in range(4))
+            lines.append(f'[FFR Cover Duration] CAPTURE_END | number={n} | partyParameters=4 | effects=0 | lines=60')
+        (self.binary / 'ue4ss/UE4SS.log').write_text('\n'.join(lines))
+        output = self.root / 'output'
+        result = self.run_helper('Collect', output=output)
+        archive, = output.glob('*.zip')
+        with zipfile.ZipFile(archive) as z:
+            report = json.loads(z.read('report.json').decode('utf-8-sig'))
+        self.assertFalse(report['reader2Ready'])
+        self.assertEqual(report['captures'], 3)
+        self.assertEqual(report['liveDurationCaptures'], 0)
+        self.assertEqual(report['observerReadFailures'], 12)
+        self.assertTrue(any('before repeating the battle' in value for value in report['observerWarnings']))
+        self.assertIn('send this ZIP for diagnosis', result.stdout)
 
     def test_unknown_folder_and_missing_loader_are_preserved(self):
         self.mod.mkdir()

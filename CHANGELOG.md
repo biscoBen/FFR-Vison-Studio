@@ -33,10 +33,14 @@ test-update version; the commit and workflow run identify the exact package. Dat
   gameplay writes, save access, hard-coded memory offsets or new Studio runtime.
   The installer updates the owned old observer in place, preserving other mods
   and the existing loader. No Studio update, preparation or rebuild is required.
+- Collection reports successful live-duration reads and observer failures, so
+  another unreadable capture cannot silently look like zero buffs. Keep the ZIP
+  for diagnosis and avoid another battle until its failure has been assessed.
 - Eleven executable Lua/ZIP checks pass locally, including reproducing all twelve
   original errors, both array forms, current getter values, ownership, changed
-  signatures, array/line/key limits and unchanged game objects. Four PowerShell
-  install/upgrade/collect/disable protection checks await Windows validation.
+  signatures, array/line/key limits and unchanged game objects. Five PowerShell
+  install/upgrade/collect/disable and failed-capture reporting checks pass with
+  portable PowerShell on Linux; Windows validation is pending.
   A new live capture remains necessary; these tests do not establish actual
   duration extension or tick behavior. No gameplay fix is included.
 

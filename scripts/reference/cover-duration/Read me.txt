@@ -28,6 +28,8 @@ snapshots and 1,800 scoped log lines. All callbacks remain rooted in Lua.
 The current log should say READY | reader=2. Relevant EFFECT records now contain
 lifeTurns= (live value) and baseTurns= (definition value); CAPTURE_END reports
 lifetimeReads=. Errors are reported as UNAVAILABLE rather than zero durations.
+Collection reports the number of snapshots with live values and any read errors.
+If it reports missing values, send that ZIP for diagnosis before repeating a battle.
 
 The installer changes only its own FFRStudioCoverDurationTrace folder and
 refuses to overwrite edited or unknown observer files. It requires the existing

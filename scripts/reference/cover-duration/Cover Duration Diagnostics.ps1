@@ -128,10 +128,29 @@ try {
         if ($r.exists) { $r['sha256'] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash }
         $files += [pscustomobject]$r
     }
+    $readerReady = @($lines | Where-Object { $_ -match '\[FFR Cover Duration\] READY \| reader=2' }).Count -gt 0
+    $captures = @($lines | Where-Object { $_ -match '\[FFR Cover Duration\] CAPTURE \| number=' }).Count
+    $summaries = @($lines | ForEach-Object {
+        $match = [regex]::Match($_,'CAPTURE_END \| number=(\d+).*?effects=(\d+).*?lifetimeReads=(\d+).*?reader=2')
+        if ($match.Success) {
+            [pscustomobject]@{capture=[int]$match.Groups[1].Value;effects=[int]$match.Groups[2].Value;
+                lifetimeReads=[int]$match.Groups[3].Value}
+        }
+    })
+    $liveCaptures = @($summaries | Where-Object { $_.lifetimeReads -gt 0 }).Count
+    $readFailures = @($lines | Where-Object { $_ -match '\[FFR Cover Duration\] (UNAVAILABLE|SIGNATURE_MISMATCH|QUEUE_UNAVAILABLE) \|' }).Count
+    $observerWarnings = @()
+    if (-not $readerReady) { $observerWarnings += 'Reader 2 readiness was not recorded.' }
+    if ($liveCaptures -eq 0) { $observerWarnings += 'No live duration values were captured; send this ZIP for diagnosis before repeating the battle.' }
+    if ($readFailures -gt 0) { $observerWarnings += ('Observer read failures: ' + $readFailures) }
     [pscustomobject]@{schema=1;collectedUtc=[DateTime]::UtcNow.ToString('o');game=$game;files=$files;
-        errors=$errors;traceLines=$lines.Count;f8Only=$true;gameplayModified=$false;logTailLimitBytes=16MB} |
+        errors=$errors;traceLines=$lines.Count;f8Only=$true;gameplayModified=$false;logTailLimitBytes=16MB;
+        collectorRevision=2;reader2Ready=$readerReady;captures=$captures;liveDurationCaptures=$liveCaptures;
+        snapshotSummaries=$summaries;observerReadFailures=$readFailures;observerWarnings=$observerWarnings} |
         ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $root 'report.json') -Encoding UTF8
     $zip = $root + '.zip'; [IO.Compression.ZipFile]::CreateFromDirectory($root,$zip)
+    Write-Host ('Snapshots: ' + $captures + '; with live duration values: ' + $liveCaptures)
+    foreach ($warning in $observerWarnings) { Write-Host $warning -ForegroundColor Yellow }
     Write-Host ('Send this ZIP: ' + $zip) -ForegroundColor Green
     Write-Output $zip
 } catch {
