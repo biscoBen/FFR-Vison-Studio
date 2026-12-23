@@ -11,46 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Cover duration reader repair — 2026-12-23
-
-- Receive `Cover-Duration-Diagnostics-20261223-120834-378b29.zip`, **1,985
-  bytes**, SHA-256 `1ba9e2612ec0fee593d83468af42fa1881783f5899272c5f86f38851c97b66d7`.
-  All three F8 captures registered with four party parameters each. Every party
-  effect read failed at the observer's nonexistent `GetArrayNum` method: twelve
-  errors and zero read effects. This is a collector defect, not evidence of
-  missing buffs, a failed user test, or a confirmed Multi-Cover cause.
-- Recover and verify the original 7,456-byte helper and its exact Lua hash from
-  the returned report. Check in its reader as a regression fixture and preserve
-  the returned native signatures without game paths or unrelated log contents.
-- Reader 2 uses the same Lua-table/`ForEach` array handling as the working evasion
-  readout, with a 256-entry bound. Read the captured `GetLifeTurn(): IntProperty`
-  getter to distinguish current `lifeTurns` from definition `baseTurns`; record
-  the actual action/target unit references, Cover target and extension parameters.
-  Recognize colon-qualified reflected fields and continue after one unreadable
-  record. Keep incompatible getters unavailable rather than guessing a duration.
-- Retain F8-only operation, four snapshots, a shared 1,800-line limit, rooted
-  callbacks and retiring-object/signature guards. No polling, native hooks,
-  gameplay writes, save access, hard-coded memory offsets or new Studio runtime.
-  The installer updates the owned old observer in place, preserving other mods
-  and the existing loader. No Studio update, preparation or rebuild is required.
-- Collection reports successful live-duration reads and observer failures, so
-  another unreadable capture cannot silently look like zero buffs. Keep the ZIP
-  for diagnosis and avoid another battle until its failure has been assessed.
-- Eleven executable Lua/ZIP checks pass locally, including reproducing all twelve
-  original errors, both array forms, current getter values, ownership, changed
-  signatures, array/line/key limits and unchanged game objects. Five PowerShell
-  install/upgrade/collect/disable and failed-capture reporting checks pass with
-  portable PowerShell on Linux; Windows validation is pending.
-  The first Windows validation found the legacy-shell test inheriting the
-  parent PS7 module path through Python, preventing `Get-FileHash` autoloading.
-  Isolate that child environment so Windows PowerShell builds its own standard
-  module path; keep the actual 5.1 tests and all assertions. The three CMD
-  launchers also isolate this variable locally, supporting launch from PS7
-  without changing the caller's environment. Add a Windows-only end-to-end
-  launcher check with an invalid inherited module path and quoted game paths.
-  A new live capture remains necessary; these tests do not establish actual
-  duration extension or tick behavior. No gameplay fix is included.
-
 ### Multi-Cover caster-turn timing and duration stacking — 2026-12-23
 
 - Resume the investigation after the game-update repair. Ben still reports
@@ -72,22 +32,24 @@ test-update version; the commit and workflow run identify the exact package. Dat
   The declared skill targets exclude
   self, but this does not identify the runtime buff holder: Ben confirms that
   the Cover buff appears on the caster. Do not infer passive eligibility from
-  the target mask alone. The live Cover duration API and stacking path still
-  need verification; do not hard-code a global passive multiplier.
+  the target mask alone. The returned capture records the `GetLifeTurn` getter
+  signature; actual duration values, tick behavior and stacking still require
+  the corrected reader. Do not hard-code a global passive multiplier.
 - The earlier native-code upload is not visible through the current saved-file
   surface, and no native Cover implementation is present in this cloud checkout.
-  Prepare [Cover-Duration-Reference.zip](https://chatgpt.com/api/library/files/libfile_fde3_f-9298964a991c8191baac68d7eafb403e_7f89c2e9e2308191989ddac45a0d0b56/download),
-  **7,456 bytes**, SHA-256 `e6df0f0b7fd2c8eb4aa0c99ce0243612a63e25b7566c3125e0045f765c2f2329`. The helper records native effect
+  Use corrected [Cover-Duration-Reference.zip](https://chatgpt.com/api/library/files/libfile_fde3_f-9298964a991c8191baac68d7eafb403e_7f89c2e9e2308191989ddac45a0d0b56/download),
+  **9,341 bytes**, SHA-256 `82c44be970f29fcf1e7e2d4ad25a25986fd07234d3e9a577779173affc325529`. Reader 2 records native effect
   identities, duration/count fields and function signatures only when F8 is
   pressed, with four snapshots and a 1,800-line maximum. It has no hook,
   polling timer, asset loading, save access or gameplay writes. The owned-folder
   installer preserves other mods and the existing UE4SS loader.
-- Seven checks pass: actual Lua execution with retained callbacks and unchanged
-  effect state, retiring-object/non-battle guards, changed signatures and array
-  bounds, delivered source equality, PowerShell syntax, install/collect/disable,
-  edited/unknown ownership preservation and missing-drive handling. Installer
-  execution is tested with PowerShell 7.7.1 on Linux, not a live Windows game.
-- Pending input: three F8 snapshots with both bonuses equipped, before
+- The initial synthetic checks missed the unsupported array-count method and
+  did not exercise the available live-duration getter. Reader 2 reproduces the
+  returned failure and verifies both array interfaces, live getter values,
+  holder identities, read-quality reporting and the Windows upgrade path.
+  See the published reader-2 validation below; live game behavior is still pending.
+- The first three snapshots were received, but all effect enumeration failed.
+  Pending input: one repeat with reader 2 and the same two bonuses: F8 before
   Multi-Cover at the caster's command menu, at the next party command menu after
   casting, and when that caster next receives a turn. Collect the scoped log ZIP
   before restarting. This uses the existing four-snapshot helper, not a repeated
@@ -321,6 +283,73 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published Cover duration observer reader 2 — 2026-12-23
+
+- Published standalone [reader-2 helper ZIP](https://chatgpt.com/api/library/files/libfile_fde3_f-9298964a991c8191baac68d7eafb403e_7f89c2e9e2308191989ddac45a0d0b56/download),
+  **9,341 bytes**, SHA-256
+  `82c44be970f29fcf1e7e2d4ad25a25986fd07234d3e9a577779173affc325529`.
+  The existing Library file is updated to version 1 and read back byte for byte.
+  Code [`54ff13a`](https://github.com/biscoBen/FFR-Vison-Studio/commit/54ff13a3a0f7690b976b1de91a209e89aecd1721),
+  [successful Windows run 51432852427](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/51432852427).
+  Studio stays **1.2.179**; only the diagnostic helper needs replacing.
+
+- Receive `Cover-Duration-Diagnostics-20261223-120834-378b29.zip`, **1,985
+  bytes**, SHA-256 `1ba9e2612ec0fee593d83468af42fa1881783f5899272c5f86f38851c97b66d7`.
+  All three F8 captures registered with four party parameters each. Every party
+  effect read failed at the observer's nonexistent `GetArrayNum` method: twelve
+  errors and zero read effects. This is a collector defect, not evidence of
+  missing buffs, a failed user test, or a confirmed Multi-Cover cause.
+- Recover and verify the original 7,456-byte helper and its exact Lua hash from
+  the returned report. Check in its reader as a regression fixture and preserve
+  the returned native signatures without game paths or unrelated log contents.
+- Reader 2 uses the same Lua-table/`ForEach` array handling as the working evasion
+  readout, with a 256-entry bound. Read the captured `GetLifeTurn(): IntProperty`
+  getter to distinguish current `lifeTurns` from definition `baseTurns`; record
+  the actual action/target unit references, Cover target and extension parameters.
+  Recognize colon-qualified reflected fields and continue after one unreadable
+  record. Keep incompatible getters unavailable rather than guessing a duration.
+- Retain F8-only operation, four snapshots, a shared 1,800-line limit, rooted
+  callbacks and retiring-object/signature guards. No polling, native hooks,
+  gameplay writes, save access, hard-coded memory offsets or new Studio runtime.
+  The installer updates the owned old observer in place, preserving other mods
+  and the existing loader. No Studio update, preparation or rebuild is required.
+- Collection reports successful live-duration reads and observer failures, so
+  another unreadable capture cannot silently look like zero buffs. Keep the ZIP
+  for diagnosis and avoid another battle until its failure has been assessed.
+- Eleven executable Lua/ZIP checks pass locally, including reproducing all twelve
+  original errors, both array forms, current getter values, ownership, changed
+  signatures, array/line/key limits and unchanged game objects. Five PowerShell
+  install/upgrade/collect/disable and failed-capture reporting checks pass with
+  portable PowerShell on Linux. All **17 helper checks** pass on Windows,
+  including Windows PowerShell 5.1 and the actual CMD launchers. The full Python
+  and Flutter suites, analysis, frozen-engine setup, native packaging/readback,
+  launcher/updater and compilation checks pass for the final commit.
+  The first Windows validation found the legacy-shell test inheriting the
+  parent PS7 module path through Python, preventing `Get-FileHash` autoloading
+  ([Microsoft's documented inheritance behavior](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-7.6#starting-windows-powershell-from-powershell-7)).
+  Isolate that child environment so Windows PowerShell builds its own standard
+  module path; keep the actual 5.1 tests and all assertions. The three CMD
+  launchers also isolate this variable locally, supporting launch from PS7
+  without changing the caller's environment. Add a Windows-only end-to-end
+  launcher check with an invalid inherited module path and quoted game paths.
+  A new live capture remains necessary; these tests do not establish actual
+  duration extension or tick behavior. No gameplay fix is included.
+- Verify the exact six helper sources against the ZIP, the remote Git blob against
+  the delivery bytes, and the saved Library version against the reviewed ZIP.
+  The compiled test package's exact commit/run provenance, **101 outer / 99
+  payload entries** and portable Deck script also verify against source. These
+  are package and interface checks; the actual game's duration behavior remains
+  unconfirmed. No gameplay patch, new Studio version, preparation or rebuild.
+- Timing: first complete candidate **2026-12-23T20:20:54.917814+00:00** to
+  verified delivery **2026-12-23T20:51:12.004522+00:00**: **30.3 minutes**,
+  including report-quality changes, legacy-shell corrections, extra builds,
+  waiting, download and saved-file verification. Final CI wall **705 s**;
+  total CI window **1,679 s** and unrounded runner job time **2,126 s** across
+  three automatic push runs (one superseded, one failed harness, one successful).
+  Every matching run was reused; no manual duplicate build was dispatched.
+  These measurements describe diagnostic development and CI, not game installation.
+
 
 ## Published elemental MR rewards and learned-save migration — 2026-12-15
 
