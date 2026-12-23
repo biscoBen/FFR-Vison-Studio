@@ -11,15 +11,25 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Multi-Cover duration stacking investigation — 2026-12-08
+### Multi-Cover caster-turn timing and duration stacking — 2026-12-23
 
-- Ben reports Multi-Cover displays 2 after casting with Enchanted Ring and
-  Strategic Acumen on the caster. Requested behavior is 2 base turns, 3 with
-  either duration bonus, and 4 with both before the normal turn tick. No
-  gameplay correction is published; this investigation is paused during the
-  game-update compatibility repair.
+- Resume the investigation after the game-update repair. Ben still reports
+  Multi-Cover displaying 2 and requiring recasting every round with Enchanted
+  Ring and Strategic Acumen. His clarified target is one full interval until
+  the caster's next turn without bonuses, two with either bonus, and three
+  with both. Casting last must not shorten that interval. This is the requested
+  behavior, not verified native behavior; no gameplay correction is published.
+- Strategic Acumen (passive 1336 / effect 19044) adds one turn to buffs received;
+  Enchanted Ring supplies Angelic Advocate (1401 / 19043), adding one to buffs
+  applied. Both native effect records are distinct and still have their normal
+  +1 parameters. That does not prove how the native Cover path combines them.
 - Lenneth MR3 grants stock skill 400390 / Cover effect 19026. The effect's base
-  duration is 2 with BeginTurn progression. The declared skill targets exclude
+  duration is 2 with BeginTurn progression in the captured source rows. A
+  single round tick from 2 would leave 1, so turn order alone does not establish
+  immediate expiry. If both +1 extensions applied to the native counter, a
+  starting 4 would leave 3 after one tick. These are conditional counter examples;
+  actual ticking, extension eligibility and display updates need live evidence.
+  The declared skill targets exclude
   self, but this does not identify the runtime buff holder: Ben confirms that
   the Cover buff appears on the caster. Do not infer passive eligibility from
   the target mask alone. The live Cover duration API and stacking path still
@@ -37,9 +47,12 @@ test-update version; the commit and workflow run identify the exact package. Dat
   bounds, delivered source equality, PowerShell syntax, install/collect/disable,
   edited/unknown ownership preservation and missing-drive handling. Installer
   execution is tested with PowerShell 7.7.1 on Linux, not a live Windows game.
-- Pending input: two F8 snapshots with both bonuses equipped, before Multi-Cover
-  and at the next party command menu after casting. Collect the scoped log ZIP
-  before restarting. No repeat equipment matrix or heavy per-frame tracing.
+- Pending input: three F8 snapshots with both bonuses equipped, before
+  Multi-Cover at the caster's command menu, at the next party command menu after
+  casting, and when that caster next receives a turn. Collect the scoped log ZIP
+  before restarting. This uses the existing four-snapshot helper, not a repeated
+  equipment matrix or heavy per-frame tracing. No new Studio binary or change
+  to shared native duration rows is needed for this evidence request.
 
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
