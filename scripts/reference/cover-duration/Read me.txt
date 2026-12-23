@@ -1,0 +1,41 @@
+Cover duration reference - reader 2 - read-only diagnostic, NOT a gameplay fix
+
+Reader 2 fixes the missing GetArrayNum method in the first capture. It accepts
+native ForEach arrays and returned Lua tables. It also calls the verified
+GetLifeTurn getter to record the LIVE remaining duration, separately from the
+base duration in the effect definition. The first capture did not read effects;
+your F8 timing was correct.
+
+This captures Cover's holder/caster, active duration extenders, their parameters,
+live duration/count values and native function signatures. No polling timer,
+native hooks, gameplay writes, save access or memory offsets. At most four F8
+snapshots and 1,800 scoped log lines. All callbacks remain rooted in Lua.
+
+1. Close Resonance. Extract this entire ZIP to a fresh folder and run
+   Install Cover Duration.cmd. It updates the previous owned observer in place;
+   you do not need to remove the old folder. Other mods and UE4SS stay intact.
+   Accept the detected game folder, or enter the folder containing FFRS.
+   No Studio update, game preparation or build/install is required.
+2. Start the game normally with BOTH Enchanted Ring and Strategic Acumen on Lid.
+   At Lid's battle command menu BEFORE casting Multi-Cover, press F8.
+3. Cast Multi-Cover once. At the NEXT party command menu, press F8 again.
+4. When LID gets her next turn, press F8 a third time. Keep the same equipment;
+   no extra equipment combinations or repeated battle tests are needed.
+5. Run Collect Cover Duration.cmd BEFORE restarting the game. Send the new
+   Cover-Duration-Diagnostics-...zip from Downloads\FFR Mod.
+6. Close the game and run Disable Cover Duration.cmd when finished.
+
+The current log should say READY | reader=2. Relevant EFFECT records now contain
+lifeTurns= (live value) and baseTurns= (definition value); CAPTURE_END reports
+lifetimeReads=. Errors are reported as UNAVAILABLE rather than zero durations.
+
+The installer changes only its own FFRStudioCoverDurationTrace folder and
+refuses to overwrite edited or unknown observer files. It requires the existing
+UE4SS loader and does not install or replace one. Collection exports only this
+observer's log lines, loader errors and observer/loader hashes. No saves copied.
+
+If an older, different F8 diagnostic observer is enabled, disable that observer
+before starting this capture. Replacing this observer requires closing the game.
+
+This package does not change buff duration, passive eligibility or stacking.
+The gameplay fix still needs the returned live-duration evidence.

@@ -11,6 +11,35 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Cover duration reader repair — 2026-12-23
+
+- Receive `Cover-Duration-Diagnostics-20261223-120834-378b29.zip`, **1,985
+  bytes**, SHA-256 `1ba9e2612ec0fee593d83468af42fa1881783f5899272c5f86f38851c97b66d7`.
+  All three F8 captures registered with four party parameters each. Every party
+  effect read failed at the observer's nonexistent `GetArrayNum` method: twelve
+  errors and zero read effects. This is a collector defect, not evidence of
+  missing buffs, a failed user test, or a confirmed Multi-Cover cause.
+- Recover and verify the original 7,456-byte helper and its exact Lua hash from
+  the returned report. Check in its reader as a regression fixture and preserve
+  the returned native signatures without game paths or unrelated log contents.
+- Reader 2 uses the same Lua-table/`ForEach` array handling as the working evasion
+  readout, with a 256-entry bound. Read the captured `GetLifeTurn(): IntProperty`
+  getter to distinguish current `lifeTurns` from definition `baseTurns`; record
+  the actual action/target unit references, Cover target and extension parameters.
+  Recognize colon-qualified reflected fields and continue after one unreadable
+  record. Keep incompatible getters unavailable rather than guessing a duration.
+- Retain F8-only operation, four snapshots, a shared 1,800-line limit, rooted
+  callbacks and retiring-object/signature guards. No polling, native hooks,
+  gameplay writes, save access, hard-coded memory offsets or new Studio runtime.
+  The installer updates the owned old observer in place, preserving other mods
+  and the existing loader. No Studio update, preparation or rebuild is required.
+- Eleven executable Lua/ZIP checks pass locally, including reproducing all twelve
+  original errors, both array forms, current getter values, ownership, changed
+  signatures, array/line/key limits and unchanged game objects. Four PowerShell
+  install/upgrade/collect/disable protection checks await Windows validation.
+  A new live capture remains necessary; these tests do not establish actual
+  duration extension or tick behavior. No gameplay fix is included.
+
 ### Multi-Cover caster-turn timing and duration stacking — 2026-12-23
 
 - Resume the investigation after the game-update repair. Ben still reports

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "description": "Anonymized interface evidence from the returned reader-1 capture. No effect state was read.",
+  "sourceArchive": "Cover-Duration-Diagnostics-20261223-120834-378b29.zip",
+  "archiveSha256": "1ba9e2612ec0fee593d83468af42fa1881783f5899272c5f86f38851c97b66d7",
+  "sourceScriptSha256": "8b55fcea2e2acbada2527e3959f7b78f0ade5037c2dff12e7fe9aa548642207f",
+  "captures": 3,
+  "arrayReadFailures": 12,
+  "functions": {
+    "/Script/mucha.CPP_UnitParameter:GetUnitId": "IntProperty",
+    "/Script/mucha.CPP_UnitParameter:GetContEffectList": "ArrayProperty",
+    "/Script/mucha.CPP_ContEffect:GetEffectData": "StructProperty",
+    "/Script/mucha.CPP_UnitParameter:GetRelation": "EnumProperty",
+    "/Script/mucha.CPP_ContEffect:GetLifeTurn": "IntProperty"
+  },
+  "properties": {
+    "CPP_ContEffect": [
+      "ObjectProperty /Script/mucha.CPP_ContEffect:m_pActionUnitParameter",
+      "ObjectProperty /Script/mucha.CPP_ContEffect:m_pTargetUnitParameter"
+    ],
+    "CPP_ContFxCover": [
+      "ObjectProperty /Script/mucha.CPP_ContFxCover:m_pCoverTarget"
+    ]
+  }
+}

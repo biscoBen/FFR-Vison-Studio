@@ -13,3 +13,6 @@ scripts/reference/crystal-fina-battle/* -text whitespace=cr-at-eol
 scripts/reference/battle-commands/* -text whitespace=cr-at-eol
 scripts/reference/game-crash/* -text whitespace=cr-at-eol
 scripts/reference/common/DiagnosticSession.ps1 -text whitespace=cr-at-eol
+# Preserve the returned reader's exact hash and the corrected standalone ZIP sources.
+scripts/fixtures/cover_duration_v1.lua -text
+scripts/reference/cover-duration/* -text whitespace=cr-at-eol
