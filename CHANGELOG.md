@@ -41,6 +41,13 @@ test-update version; the commit and workflow run identify the exact package. Dat
   signatures, array/line/key limits and unchanged game objects. Five PowerShell
   install/upgrade/collect/disable and failed-capture reporting checks pass with
   portable PowerShell on Linux; Windows validation is pending.
+  The first Windows validation found the legacy-shell test inheriting the
+  parent PS7 module path through Python, preventing `Get-FileHash` autoloading.
+  Isolate that child environment so Windows PowerShell builds its own standard
+  module path; keep the actual 5.1 tests and all assertions. The three CMD
+  launchers also isolate this variable locally, supporting launch from PS7
+  without changing the caller's environment. Add a Windows-only end-to-end
+  launcher check with an invalid inherited module path and quoted game paths.
   A new live capture remains necessary; these tests do not establish actual
   duration extension or tick behavior. No gameplay fix is included.
 

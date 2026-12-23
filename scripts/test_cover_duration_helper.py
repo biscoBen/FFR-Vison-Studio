@@ -149,6 +149,9 @@ class CoverDurationInstallerTests(unittest.TestCase):
         self.other.write_bytes(b'preserve other mod')
         self.env = dict(os.environ, USERPROFILE=str(self.root), XDG_CACHE_HOME=str(self.root / 'cache'),
                         XDG_CONFIG_HOME=str(self.root / 'config'), XDG_DATA_HOME=str(self.root / 'data'))
+        # Python launched by PS7 inherits its modules. Let Windows PowerShell
+        # 5.1 construct its own standard module path (including Get-FileHash).
+        self.env = {key: value for key, value in self.env.items() if key.upper() != 'PSMODULEPATH'}
 
     def run_helper(self, action, success=True, output=None):
         args = [PWSH, '-NoLogo', '-NoProfile', '-File', str(FOLDER / 'Cover Duration Diagnostics.ps1'),
@@ -239,6 +242,29 @@ class CoverDurationInstallerTests(unittest.TestCase):
         output = self.game / 'captures'
         self.run_helper('Collect', success=False, output=output)
         self.assertFalse(output.exists())
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows cmd.exe is required')
+    def test_windows_launchers_isolate_inherited_modules_and_preserve_argument_paths(self):
+        process_env = dict(self.env)
+        process_env['PSModulePath'] = str(self.root / 'incompatible parent modules')
+        output = self.root / 'output'
+        for action in ('Install', 'Collect', 'Disable'):
+            args = ['cmd.exe', '/d', '/c', 'call', str(FOLDER / f'{action} Cover Duration.cmd'),
+                    '-GamePath', str(self.game), '-NoPrompt']
+            if action == 'Collect':
+                args += ['-OutputRoot', str(output)]
+            result = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True,
+                                    text=True, env=process_env, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn('ERROR:', result.stdout)
+            if action == 'Install':
+                self.assertEqual((self.mod / 'Scripts/main.lua').read_bytes(), (FOLDER / 'main.lua').read_bytes())
+            elif action == 'Collect':
+                self.assertEqual(len(list(output.glob('*.zip'))), 1)
+            else:
+                self.assertFalse((self.mod / 'enabled.txt').exists())
+        self.assertEqual(self.loader.read_bytes(), b'existing loader')
+        self.assertEqual(self.other.read_bytes(), b'preserve other mod')
 
 
 if __name__ == '__main__':
