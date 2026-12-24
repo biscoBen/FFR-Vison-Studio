@@ -11,27 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Multi-Cover duration repair — 1.2.180 candidate
-
-- The successful reader-2 capture confirms both native extenders on Lid and
-  self-held Cover with a real counter of 2 after casting, then 1. This matches
-  the displayed number; neither bonus is reflected in the captured counter.
-- Give playable Multi-Cover a private effect using Guard's native ActionBegin
-  clock and base duration 1. Its intended lifetime is until the caster's next
-  action, extended to two with either Strategic Acumen or Enchanted Ring and
-  three with both. Global round boundaries no longer drive that private effect.
-- Add Cover-specific +1 effects to both passives using the native Royal Guard
-  extension selector. Preserve their original generic buff effects, costs,
-  learned IDs and other bundles. Named private copies inherit the extension.
-  Native Cover/Royal Guard effects and boss skill copies retain their sources.
-- Guard source definitions and private identities before building; check the
-  serialized skill, effect and passive tables before sprite conversion. This
-  is a native-table repair without hooks, polling, offsets or save migration.
-- The source templates support this approach, but package/readback checks do
-  not prove native additive stacking, extra-action behavior or recast behavior
-  in a running battle. In-game confirmation remains pending. No relearning or
-  progression reset is required; rebuild/install applies the table change.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -259,6 +238,69 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published Multi-Cover duration — 2026-12-23
+
+- Studio **1.2.180**, code [`0015c44`](https://github.com/biscoBen/FFR-Vison-Studio/commit/0015c44dfa6cd0075a6567ef922b0790ab970db7),
+  [successful Windows run 51500796023](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/51500796023),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-51500796023/Sephira-Studio-Test.zip),
+  **83,434,833 bytes**. ZIP SHA-256
+  `f3908c22a4e37cc2d12f9b4347d8b6705c76aa8e41f825b9cf23de68fd11ef15`.
+- The successful reader-2 capture confirms both native extenders on Lid and
+  self-held Cover with a real counter of 2 after casting, then 1. This matches
+  the displayed number. The snapshots do not expose the exact native extension
+  filter or every intervening tick.
+- Configure playable Multi-Cover with a private effect using Guard's native
+  **ActionBegin** clock and base duration **1**. The intended lifetime is until
+  the caster's next action, extended to two with either Strategic Acumen or
+  Enchanted Ring and three with both. The new effect uses the caster's action
+  interval rather than the original BeginTurn interval.
+- Add Cover-specific +1 effects to both passives using the native Royal Guard
+  extension selector. Preserve their original generic buff effects, costs,
+  learned IDs and other bundles. Named private copies inherit the extension.
+  Native Cover/Royal Guard effects and boss skill copies retain their sources.
+  Strict source and identity guards reject incompatible data before packing;
+  normal builds read back the serialized skill, effect and passive tables both
+  before sprite conversion and in final verification. There are no new hooks,
+  polling loops, native offsets or save writes.
+- Close the game and Studio, update while keeping **Studio Test Data**, then
+  use **GO / Build and install** with the existing prepared game data. The
+  learned Multi-Cover ID stays 400390; no progression reset or relearning.
+  **Native additive stacking, extra-action behavior, recasting and real battle
+  timing remain pending gameplay confirmation.** The tests verify the recipe
+  and readback checks; they do not execute the game's C++ battle loop.
+
+Validation and delivery:
+
+- The 122 focused Python checks passed. The corrected five-test reaction
+  fixture also runs the duration verifier using real native donor rows and
+  test-double exports. A broader local run completed 1,099 tests with no
+  failures/errors and 85 environment-specific skips; the optional FFBE archive
+  library module was omitted from that sparse-checkout run. Windows CI runs
+  the full unfiltered suite from the complete checkout.
+- Flutter analysis passed; the focused local app tests passed 31 tests with
+  one Windows-only skip. On the published commit, the full Windows Flutter and
+  Python suites, fresh frozen-engine startup, checksum-pinned bundle checks,
+  launcher/updater checks and compilation all passed. All 30 Sephira kits,
+  challenges, esper rewards and private bindings also compose locally.
+- Downloaded the published ZIP through the authenticated release endpoint and
+  checked its exact commit/run/build provenance, version, all **102 outer / 100
+  payload** manifest entries and the byte-exact new module against the source.
+  The new module SHA-256 is
+  `b93453ef0d85156dfff51612c48fb2bca911b56edbfc3fc09bb14ad2de659f8a`.
+- First complete candidate: **2026-12-24 03:10:23.655793 UTC**; published ZIP
+  verified **03:39:24.372476 UTC**: **29.0 minutes**, including local checks,
+  corrections, CI retries, waiting and download verification. The timer was
+  not restarted. The final passing CI run took **564 seconds** wall time;
+  the three-run CI window took **1,482 seconds**. Sum of recorded job durations
+  across all three runs: **2,019 seconds** (runner time, not billed minutes).
+- Run 51498518138 was superseded by the Windows test-path correction; run
+  51499024451 compiled but validation caught a sparse reaction fixture missing
+  the now-required Cover donors. That fixture now includes the donors and
+  actually exercises duration verification. Run 51500796023 passed all required
+  checks. Every helper call reused its matching automatic run; no duplicate
+  workflow was dispatched. These timings do not measure the user's install
+  time or establish the two-minute repeat-install goal.
 
 ## Published Cover duration observer reader 2 — 2026-12-23
 

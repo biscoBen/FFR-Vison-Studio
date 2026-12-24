@@ -4,6 +4,23 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Multi-Cover duration — 2026-12-23
+
+[Verified Studio 1.2.180 / run 51500796023](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-51500796023/Sephira-Studio-Test.zip)
+(code `0015c44`; **83.4 MB**).
+
+Multi-Cover now uses a private native effect configured to count the caster's
+own actions: one interval until their next action normally, two with either
+**Strategic Acumen** or **Enchanted Ring**, three with both. Each extender gets
+an explicit Cover-specific +1 while retaining its other buff effects. The
+learned skill ID stays the same, including Lenneth's MR reward.
+
+Close Studio and the game, update while keeping **Studio Test Data**, then
+**GO / Build and install** using the existing prepared data. No relearning or
+progression reset. Windows and downloaded-package checks pass; **actual battle
+timing, stacking, extra actions and recast behavior still need confirmation**.
+[Validation, scope and measured timings](CHANGELOG.md#published-multi-cover-duration--2026-12-23).
+
 ### Elemental MR rewards and existing saves — 2026-12-15
 
 [Verified Studio 1.2.179 / run 49670609884](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-49670609884/Sephira-Studio-Test.zip)
