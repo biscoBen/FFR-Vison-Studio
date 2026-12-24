@@ -3,6 +3,7 @@ import ast
 import contextlib
 import copy
 import glob
+import gzip
 import io
 import json
 import os
@@ -14,6 +15,7 @@ import unittest
 from unittest import mock
 
 from test_existing_visions import ROOT, native, animation, installer
+import _ffr_cover_duration as cover
 
 
 class ReactionVerificationTests(unittest.TestCase):
@@ -30,6 +32,17 @@ class ReactionVerificationTests(unittest.TestCase):
                      'UI/Skill/DT_CommandSkillIcon': {}, 'UI/Skill/CDT_SkillIcon': {}}
         self.game['Shop/DT_ShopList'] = {'Mitra': {'ShopID': 1, 'ItemList': [
             {'ItemId': -1, 'Condition': '', 'MaxOrderNum': -1, 'PriceRatio': 1.0}]}}
+        # The generated verifier now checks Multi-Cover on every build. Keep
+        # those real native donors in this end-to-end fixture and exercise the
+        # duration checks alongside the independent cosmetic row checks.
+        donors = json.loads(gzip.decompress((ROOT / 'scripts/fixtures/sephira_challenges/rows.json.gz').read_bytes()))
+        identities = {cover.SKILL: {400390}, cover.EFFECT: {19026, 1383, 19037, 19027, 19044, 19043},
+                      cover.PASSIVE: {1336, 1401}}
+        for rel, ids in identities.items():
+            self.game.setdefault(rel, {}).update({k: v for k, v in donors[rel].items() if v.get('ID') in ids})
+        self.cover_plan = {}; cover.prepare(self.cover_plan, self.game.__getitem__)
+        self.cover_built = {rel: cover.resolved(self.game[rel], op) for rel, op in self.cover_plan.items()}
+        self.save(self.root / 'build/visions_mod/patch.json', {'tables': list(self.cover_plan.values())})
         skills = []
         for sid, name in self.targets.items():
             donor, donor_name = self.sources[sid]; element = 'Water' if sid == 446800 else 'Wind'
@@ -57,11 +70,18 @@ class ReactionVerificationTests(unittest.TestCase):
         self.base = self.root / 'build/visions_mod/assets/FFRS/Content/Datatable'
         package = self.base / (self.rel + '.uasset'); package.parent.mkdir(parents=True)
         package.write_bytes(b'Explicit synthetic table presence; serializer returns test rows')
+        for rel in self.cover_plan:
+            target = self.base / (rel + '.uasset'); target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'Explicit duration table presence; serializer returns recipe rows')
         source = installer.hook_verifier((ROOT / 'scripts/fixtures/existing_visions/verify_mod.py').read_bytes())
         functions = [n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef)]
         def convert(args, **kwargs):
-            self.save(Path(args[3]), {'rows': self.built})
+            path = str(args[2]).replace('\\', '/')
+            rel = next((r for r in self.cover_built if path.endswith(r + '.uasset')), None)
+            value = self.cover_built[rel] if rel else self.built
+            self.save(Path(args[3]), {'rows': value})
             return SimpleNamespace(returncode=0, stderr='')
+        self.convert = convert
         self.env = {'ROOT': str(self.root), 'BASE': str(self.base), 'TMP': str(self.root / 'verify'),
             'os': os, 'json': json, 'sys': sys, 'glob': glob, 'subprocess': SimpleNamespace(run=convert),
             'UNUSED_ICON_TAGS': [13104], 'ffrenv': SimpleNamespace(FFRDT=['synthetic serializer'])}
@@ -78,6 +98,7 @@ class ReactionVerificationTests(unittest.TestCase):
         output = io.StringIO()
         with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_animation_repair': animation}), \
                 mock.patch.object(sys.modules['_ffr_crystal_cave'], 'verify_shops'), \
+                mock.patch('subprocess.run', side_effect=self.convert), \
                 contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as result:
             self.env['main']()
         return result.exception.code, output.getvalue()
