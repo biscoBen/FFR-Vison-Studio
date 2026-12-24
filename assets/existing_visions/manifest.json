@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "files": {
-    "install_existing_visions.py": "19c1dae1c94e20cdee2f977c59338351323d2e83be5decf742f7b907ff1a59a4",
+    "install_existing_visions.py": "57fee13a7c3c1f5f9b09533c4702cc609a2b058c86d0021c9fcdc4d5d781f033",
     "payload/CaveHcaV3.cs": "d2e381c4deb8c6986a30aee4c4f74fe2c6094075b115c9bab51e718e44566b4c",
     "payload/_ffr_ability_modes.py": "451effe383e043e99915e53bfff330dd793ee1a76dd1bf4fffd7aa60782a0456",
     "payload/_ffr_animation_repair.py": "fd6cf00b22947ba6efdc5abc805cdc3693561ebf86b987d4c1078d2076903b31",
@@ -10,6 +10,7 @@
     "payload/_ffr_build_progress.py": "ab7532c0e081f82bd4fbcba0eda4d78eb6e4ea088c29427e9769dbf676ce7c67",
     "payload/_ffr_build_sprites.py": "20f0e30a5917391eb8ce94edd57bdd0ff297af1919d9d0c6994e251f17518e25",
     "payload/_ffr_cave_music_preview.py": "37a87fc294332fefdea31288c5f4beb9a977979736bd12ec06e72191608b6e63",
+    "payload/_ffr_cover_duration.py": "b93453ef0d85156dfff51612c48fb2bca911b56edbfc3fc09bb14ad2de659f8a",
     "payload/_ffr_crystal_cave.py": "983c95a0e1505ccdd7c4d6d2b8cfeb2a9e26e5afd0a49c19a8d6149f708652e0",
     "payload/_ffr_crystal_mesh.py": "8ee7ccf20d35566ba0e9f4ecc11c150a3368e995801e07348d45bef0826b0ce9",
     "payload/_ffr_deck_sync.py": "8ba7241dcf6f80255fb0c02dccd0160d7069ceb08b2e72b92c8f2a0f97a1a92e",
@@ -82,7 +83,7 @@
     "payload/launch_tests.json": "e38536ccbb65d6c8cbaa3576736f798b43c90169971500760bad90db4a5b1f2b",
     "payload/local_map.lua": "913e7de9ad8a5f5f9a595786a2855ad92ab923d378c6c23d042035417b99d11a",
     "payload/local_map.zip": "ea9546e06526281db3842430e125546e5237ba9d2c6d58a4b9fffac85f3f5160",
-    "payload/manifest.json": "da465fefed151c7f4f81e2f21fc7ceafd38c1a360f63799719847a52330a143d",
+    "payload/manifest.json": "793e121cfbfaa37424448006c41f4458bd364225d96174ee4c7b8a9d4571f975",
     "payload/minimap_counter.zip": "2476274686b383c538d1416ac036c7293cee34d03ee27416cf70efda9f0143fb",
     "payload/minimap_treasure.zip": "f9abf345ce225f8a8b55252f1de8c37224956bc135b4c8c482377ac243cf131b",
     "payload/mr_migration.lua": "178536515b5c3c93190005e9bfc964ee0a8c21762960d83c2299b060f712f1a1",

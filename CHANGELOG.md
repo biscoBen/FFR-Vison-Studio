@@ -11,50 +11,26 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Multi-Cover caster-turn timing and duration stacking — 2026-12-23
+### Multi-Cover duration repair — 1.2.180 candidate
 
-- Resume the investigation after the game-update repair. Ben still reports
-  Multi-Cover displaying 2 and requiring recasting every round with Enchanted
-  Ring and Strategic Acumen. His clarified target is one full interval until
-  the caster's next turn without bonuses, two with either bonus, and three
-  with both. Casting last must not shorten that interval. This is the requested
-  behavior, not verified native behavior; no gameplay correction is published.
-- Strategic Acumen (passive 1336 / effect 19044) adds one turn to buffs received;
-  Enchanted Ring supplies Angelic Advocate (1401 / 19043), adding one to buffs
-  applied. Both native effect records are distinct and still have their normal
-  +1 parameters. That does not prove how the native Cover path combines them.
-- Lenneth MR3 grants stock skill 400390 / Cover effect 19026. The effect's base
-  duration is 2 with BeginTurn progression in the captured source rows. A
-  single round tick from 2 would leave 1, so turn order alone does not establish
-  immediate expiry. If both +1 extensions applied to the native counter, a
-  starting 4 would leave 3 after one tick. These are conditional counter examples;
-  actual ticking, extension eligibility and display updates need live evidence.
-  The declared skill targets exclude
-  self, but this does not identify the runtime buff holder: Ben confirms that
-  the Cover buff appears on the caster. Do not infer passive eligibility from
-  the target mask alone. The returned capture records the `GetLifeTurn` getter
-  signature; actual duration values, tick behavior and stacking still require
-  the corrected reader. Do not hard-code a global passive multiplier.
-- The earlier native-code upload is not visible through the current saved-file
-  surface, and no native Cover implementation is present in this cloud checkout.
-  Use corrected [Cover-Duration-Reference.zip](https://chatgpt.com/api/library/files/libfile_fde3_f-9298964a991c8191baac68d7eafb403e_7f89c2e9e2308191989ddac45a0d0b56/download),
-  **9,341 bytes**, SHA-256 `82c44be970f29fcf1e7e2d4ad25a25986fd07234d3e9a577779173affc325529`. Reader 2 records native effect
-  identities, duration/count fields and function signatures only when F8 is
-  pressed, with four snapshots and a 1,800-line maximum. It has no hook,
-  polling timer, asset loading, save access or gameplay writes. The owned-folder
-  installer preserves other mods and the existing UE4SS loader.
-- The initial synthetic checks missed the unsupported array-count method and
-  did not exercise the available live-duration getter. Reader 2 reproduces the
-  returned failure and verifies both array interfaces, live getter values,
-  holder identities, read-quality reporting and the Windows upgrade path.
-  See the published reader-2 validation below; live game behavior is still pending.
-- The first three snapshots were received, but all effect enumeration failed.
-  Pending input: one repeat with reader 2 and the same two bonuses: F8 before
-  Multi-Cover at the caster's command menu, at the next party command menu after
-  casting, and when that caster next receives a turn. Collect the scoped log ZIP
-  before restarting. This uses the existing four-snapshot helper, not a repeated
-  equipment matrix or heavy per-frame tracing. No new Studio binary or change
-  to shared native duration rows is needed for this evidence request.
+- The successful reader-2 capture confirms both native extenders on Lid and
+  self-held Cover with a real counter of 2 after casting, then 1. This matches
+  the displayed number; neither bonus is reflected in the captured counter.
+- Give playable Multi-Cover a private effect using Guard's native ActionBegin
+  clock and base duration 1. Its intended lifetime is until the caster's next
+  action, extended to two with either Strategic Acumen or Enchanted Ring and
+  three with both. Global round boundaries no longer drive that private effect.
+- Add Cover-specific +1 effects to both passives using the native Royal Guard
+  extension selector. Preserve their original generic buff effects, costs,
+  learned IDs and other bundles. Named private copies inherit the extension.
+  Native Cover/Royal Guard effects and boss skill copies retain their sources.
+- Guard source definitions and private identities before building; check the
+  serialized skill, effect and passive tables before sprite conversion. This
+  is a native-table repair without hooks, polling, offsets or save migration.
+- The source templates support this approach, but package/readback checks do
+  not prove native additive stacking, extra-action behavior or recast behavior
+  in a running battle. In-game confirmation remains pending. No relearning or
+  progression reset is required; rebuild/install applies the table change.
 
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 

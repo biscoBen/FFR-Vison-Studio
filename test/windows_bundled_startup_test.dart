@@ -76,6 +76,7 @@ void main() {
         '_ffr_mr_migration.py',
         'mr_migration.lua',
         '_ffr_package_order.py',
+        '_ffr_cover_duration.py',
         '_ffr_package_dependencies.py',
         '_ffr_storage.py',
         '_ffr_ffbe_library.py',

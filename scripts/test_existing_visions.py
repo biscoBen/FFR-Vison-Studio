@@ -369,7 +369,8 @@ class NativeVisionTests(unittest.TestCase):
             env = {'ROOT': str(root), 'BASE': str(base), 'TMP': str(root / 'verify'), 'os': os, 'json': json, 'sys': sys,
                    'glob': glob, 'subprocess': SimpleNamespace(run=convert), 'UNUSED_ICON_TAGS': [13104, 13106],
                    'ffrenv': SimpleNamespace(FFRDT=['fixture serializer'])}
-            with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_animation_repair': animation}):
+            with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_animation_repair': animation,
+                    '_ffr_cover_duration': SimpleNamespace(expected_edits=lambda rows: {}, verify=lambda *args: None)}):
                 exec(compile(ast.Module(body=functions, type_ignores=[]), 'native_verifier_fixture', 'exec'), env)
                 self.assertEqual(env['icon_rows']('UI/Skill/DT_CommandSkillIcon'), set())
                 for code, built in ((0, changed), (1, {**changed, 'Cloud': {**changed['Cloud'], 'SaveId': 999}}), (1, {})):
@@ -419,7 +420,10 @@ class NativeVisionTests(unittest.TestCase):
                    'ffrenv': SimpleNamespace(py=lambda *a: list(a), MOD_NAME='fixture'),
                    'ffbe_audio': SimpleNamespace(banks=lambda a: [])}
             fina = SimpleNamespace(prepare=lambda *args: None, copy_material=lambda *args: None)
-            with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_crystalfina': fina, '_ffr_animation_repair': animation}), \
+            with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_crystalfina': fina, '_ffr_animation_repair': animation,
+                    # This sprite-only synthetic fixture has no duration tables.
+                    # The real duration recipe/readback has its own integration tests.
+                    '_ffr_cover_duration': SimpleNamespace(prepare=lambda *args: None, verify=lambda *args: None)}), \
                     mock.patch.object(sys.modules['_ffr_testing'], 'verify_table_recipe'):
                 exec(compile(ast.Module(body=[main], type_ignores=[]), 'native_builder_fixture', 'exec'), env)
                 env['main']()
@@ -455,7 +459,10 @@ class NativeVisionTests(unittest.TestCase):
                    'ffrenv': SimpleNamespace(py=lambda *a: list(a), MOD_NAME='fixture'),
                    'ffbe_audio': SimpleNamespace(banks=lambda a: [])}
             fina = SimpleNamespace(prepare=lambda *args: None, copy_material=lambda *args: None)
-            with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_crystalfina': fina, '_ffr_animation_repair': animation}), \
+            with mock.patch.dict('sys.modules', {'_ffr_existingvisions': native, '_ffr_crystalfina': fina, '_ffr_animation_repair': animation,
+                    # This sprite-only synthetic fixture has no duration tables.
+                    # The real duration recipe/readback has its own integration tests.
+                    '_ffr_cover_duration': SimpleNamespace(prepare=lambda *args: None, verify=lambda *args: None)}), \
                     mock.patch.object(sys.modules['_ffr_testing'], 'verify_table_recipe'):
                 exec(compile(ast.Module(body=[main], type_ignores=[]), 'restored_builder_fixture', 'exec'), env)
                 env['main']()

@@ -265,6 +265,7 @@ class BundledFeatures {
           'payload/_ffr_deck_sync.py',
           'payload/_ffr_sephira.py',
           'payload/_ffr_esper_mastery.py',
+          'payload/_ffr_cover_duration.py',
           'payload/esper_mastery.json',
           'payload/esper_mastery.lua',
           'payload/_ffr_sephira_lb_audio.py',
@@ -340,7 +341,7 @@ class BundledFeatures {
           'payload/ffbe_animation_index.json',
           'payload/ffbe_barrage_index.json',
         }).isNotEmpty ||
-        (manifest['files'] as Map).length != 101) {
+        (manifest['files'] as Map).length != 102) {
       throw StateError('Existing vision extension is incomplete.');
     }
     final files = <String, Uint8List>{};
