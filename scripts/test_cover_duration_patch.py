@@ -113,7 +113,7 @@ class CoverDurationPatchTests(unittest.TestCase):
             root = Path(folder); patch = root / 'build/visions_mod/patch.json'
             patch.parent.mkdir(parents=True); patch.write_text(json.dumps({'tables': list(operations.values())}))
             def export(command, **_):
-                rel = next(r for r in operations if command[2].endswith(r + '.uasset'))
+                rel = next(r for r in operations if command[2].replace('\\', '/').endswith(r + '.uasset'))
                 Path(command[3]).write_text(json.dumps({'rows': built[rel]}), encoding='utf-8-sig')
             with mock.patch('_ffr_build_cache.subprocess_run', side_effect=export):
                 cover.verify(root, ['ffr-dt'], 'mapping', self.rows)
