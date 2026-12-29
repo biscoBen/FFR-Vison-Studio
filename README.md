@@ -4,6 +4,22 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Encounter status with field shortcuts — 2026-12-29
+
+[Verified Studio 1.2.182 / run 52612874496](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52612874496/Sephira-Studio-Test.zip)
+(code `307bf7a`, **83.4 MB**).
+
+The bottom **Random encounters** label follows the World Map, Mini-Map and
+Quests shortcuts. Press **F7** or hold **LT + RT** (**L2 + R2**) for one
+second to toggle encounters even while the label is hidden. If the shortcut
+list is unavailable, the label uses movement and reappears half a second
+after you stop.
+
+Close the game and Studio, update while keeping **Studio Test Data**, leave
+**In-game encounter toggle** enabled, then use **GO / Build and install**.
+Windows and package checks passed. The fade still needs in-game confirmation.
+[Validation and delivery](CHANGELOG.md#published-encounter-status-with-field-shortcuts--2026-12-29).
+
 ### Multi-Cover base duration — 2026-12-29
 
 [Verified Studio 1.2.181 / run 52597391004](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52597391004/Sephira-Studio-Test.zip)

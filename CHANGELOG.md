@@ -11,16 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Encounter status follows the field shortcuts
-
-- Keep the ON/OFF label at the bottom of the screen and follow the field
-  shortcut list's visibility and opacity. F7 and holding both triggers for
-  one second still toggle random encounters while the label is hidden.
-- Read the field layout without modifying it. When the game does not expose
-  a matching list, hide the label during travel and show it after half a
-  second at rest. If both checks are unavailable the status stays visible.
-- The native layout name and animation timing need in-game confirmation.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -248,6 +238,34 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published encounter status with field shortcuts — 2026-12-29
+
+- Studio **1.2.182**, code [`307bf7a`](https://github.com/biscoBen/FFR-Vison-Studio/commit/307bf7ac5e994c5ba89d2c71692a32681406b315),
+  [Windows run 52612874496](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52612874496),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52612874496/Sephira-Studio-Test.zip),
+  **83,436,395 bytes**. ZIP SHA-256
+  `cd0f8629bc06ba93551e5510492b7a2b631a951c50a0cb56699d4d28b0db5970`.
+- Keep the ON/OFF label at the bottom of the screen and follow the field
+  shortcut list's visibility and opacity. F7 and holding both triggers for
+  one second still toggle random encounters while the label is hidden.
+- Read the field layout without modifying it. When the game does not expose
+  a matching list, hide the label during travel and show it after half a
+  second at rest. If both checks are unavailable the status stays visible.
+- The native layout name and animation timing need in-game confirmation.
+- All 165 focused Python checks passed. A first portable packaging test
+  detected an edit during staging. After refreshing the manifests, 37 local
+  Flutter tests passed with one Windows-only skip. Windows validation and
+  compilation passed, including the fresh engine, full suites and updater.
+- Verified the published package against both extension manifests. Simulated
+  an upgrade from 1.2.181 and a restart with 30 test profiles, custom edits,
+  options, prepared data and a backup. The generated Lua passed visibility
+  and hidden-toggle tests with all eight combinations of auto-battle, local
+  map and evasion settings. The tests used a simulated field layout.
+- First candidate to verified download and checks took **894.7 seconds**
+  including local tests, edits, waiting and package verification. Windows CI
+  elapsed time was **690 seconds**. Summed job time was **877 seconds**
+  (14.6 runner-minutes). These times exclude the player's install.
 
 ## Published Multi-Cover base duration — 2026-12-29
 
