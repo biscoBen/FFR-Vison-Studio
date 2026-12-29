@@ -11,15 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Multi-Cover base duration
-
-- Studio **1.2.181** restores playable Multi-Cover to **2 turns**. The counter
-  still advances when the caster acts. Strategic Acumen and Enchanted Ring
-  each add one turn, giving **3** with either and **4** with both.
-- Ben saw 1, 2, 2 and 3 on Lid's icon in 1.2.180 with neither, each separately
-  and both. This update keeps those bonuses and the caster's action clock.
-  The new counts and actual expiry still need in-game confirmation.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -247,6 +238,40 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published Multi-Cover base duration — 2026-12-29
+
+- Studio **1.2.181**, code [`e28ed09`](https://github.com/biscoBen/FFR-Vison-Studio/commit/e28ed0944c007b21e7b166b6982628e8a97ae89c),
+  [Windows run 52597391004](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52597391004),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52597391004/Sephira-Studio-Test.zip),
+  **83,434,870 bytes**. ZIP SHA-256
+  `077d3542f63226aaf22161b593389facf38b0d6620672f55fa761cc4ce6c71f1`.
+- This update restores playable Multi-Cover to **2 turns**. The counter
+  still advances when the caster acts. Strategic Acumen and Enchanted Ring
+  each add one turn, giving **3** with either and **4** with both.
+- Ben saw 1, 2, 2 and 3 on Lid's icon in 1.2.180 with neither, each separately
+  and both. This update keeps those bonuses and the caster's action clock.
+  The new counts and actual expiry still need in-game confirmation.
+- Keep skill 400390 and its existing private effect, and inherit the native
+  two-turn duration. The original boss copies and Royal Guard remain unchanged.
+  A regression check rejects stale one-turn data during table verification.
+- Compared 1,886 skill, passive and effect rows generated from fixtures against
+  1.2.180. Only the duration and skill description differed. The four configured
+  counts are 2, 3, 3 and 4. These checks do not run the game's battle loop.
+- All 42 focused Python tests passed. The portable path test exceeded its
+  local 30-second timeout. Rerunning with a longer timeout passed all 31 local
+  Flutter tests with one Windows-only skip. Windows validation and compilation
+  passed, including the fresh engine test, full suites and updater checks.
+- Verified the published ZIP's commit and workflow, both manifests (102 and
+  100 files), and the shipped duration module. In a separate engine copy,
+  updating from 1.2.180 and repeating setup preserved 30 test profiles, a
+  custom name, settings, and sample prepared data and backups.
+- First complete candidate **2026-12-29T19:31:23.071420Z**. ZIP and upgrade verification
+  finished at **2026-12-29T19:43:20.987508Z**, **12.0 minutes** later including
+  local checks, the rerun, queue time, compilation, download and verification.
+  Windows CI took **604 seconds** elapsed. Summed job time was
+  **862 seconds** (14.4 runner-minutes). These measurements exclude
+  the player's install time.
 
 ## Published Multi-Cover duration — 2026-12-23
 

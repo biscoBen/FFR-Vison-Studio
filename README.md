@@ -4,6 +4,22 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Multi-Cover base duration — 2026-12-29
+
+[Verified Studio 1.2.181 / run 52597391004](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52597391004/Sephira-Studio-Test.zip)
+(code `e28ed09`, **83.4 MB**).
+
+Multi-Cover now starts at **2 turns**. Strategic Acumen and Enchanted Ring
+each add one turn, giving **3** with either and **4** with both. The counter
+still ticks at the start of the caster's actions. The learned skill ID stays
+the same, including Lenneth's MR reward.
+
+Close the game and Studio, update while keeping **Studio Test Data**, then use
+**GO / Build and install**. Keep your prepared data and learned abilities.
+Windows and package checks passed. The new counts and expiry still need
+in-game confirmation.
+[Validation and delivery](CHANGELOG.md#published-multi-cover-base-duration--2026-12-29).
+
 ### Multi-Cover duration — 2026-12-23
 
 [Verified Studio 1.2.180 / run 51500796023](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-51500796023/Sephira-Studio-Test.zip)
