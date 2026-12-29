@@ -506,8 +506,11 @@ class NativeInstallerTests(unittest.TestCase):
 
     def test_apply_restore_repeat_and_upstream_updates(self):
         installer.run(self.root, 'Apply'); first = self.builder.read_bytes()
+        knockout = self.root / 'tools/fina_party_knockout.png'
+        self.assertEqual(knockout.read_bytes(), (ROOT / 'assets/existing_visions/payload' / knockout.name).read_bytes())
         installer.run(self.root, 'Apply'); self.assertEqual(first, self.builder.read_bytes())
         installer.run(self.root, 'Restore')
+        self.assertFalse(knockout.exists())
         for p, raw in self.original.items(): self.assertEqual(p.read_bytes(), raw)
         self.builder.write_bytes(self.original[self.builder] + b'\n# new engine update\n')
         installer.run(self.root, 'Apply'); self.assertIn(b'new engine update', self.builder.read_bytes())

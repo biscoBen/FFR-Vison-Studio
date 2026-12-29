@@ -101,6 +101,7 @@ void main() {
         '_ffr_deck_sync.py',
         '_ffr_party.py',
         '_ffr_party_fina.py',
+        'fina_party_knockout.png',
         '_ffr_party_voices.py',
         '_ffr_native_voices.py',
         'native_voice_codec.ps1',

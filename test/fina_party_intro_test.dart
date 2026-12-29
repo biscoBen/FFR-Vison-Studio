@@ -194,6 +194,12 @@ void main() {
       await tester.tap(find.text(CrystalFina.introName));
       await tester.pumpAndSettle();
       expect(find.byType(FinaIntroPreview), findsOneWidget);
+      expect(
+        find.textContaining(
+          'At low HP, she sits and breathes gently. When knocked out, she falls and lies still.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(AnimViewer), findsNothing);
       expect(api.saves, 0);
       await choose(tester, 'USE THIS MODEL');

@@ -8,6 +8,28 @@ import _ffr_fina_motion as motion
 import _ffr_party as party
 
 SEATED = 'original_jacket_free_seated'
+KNOCKOUT = 'party_fina_knockout'
+KNOCKOUT_FILE = Path(__file__).with_name('fina_party_knockout.png')
+
+
+def _add_knockout(atlas, cells):
+    """Only the party model needs the extra, left-facing floor pose."""
+    from PIL import Image
+    if not KNOCKOUT_FILE.is_file():
+        raise ValueError('The Fina knockout sprite is missing. Reinstall the Studio update.')
+    with Image.open(KNOCKOUT_FILE) as image:
+        pose = image.convert('RGBA')
+    x, y = 0, 390
+    w, h = pose.size
+    if (w, h) != (48, 20) or not pose.getbbox():
+        raise ValueError('Unexpected Fina knockout sprite.')
+    if (x + w > atlas.width or y + h > atlas.height
+            or any(c['pos'][0] < x + w and c['pos'][0] + c['size'][0] > x
+                   and c['pos'][1] < y + h and c['pos'][1] + c['size'][1] > y for c in cells)
+            or atlas.crop((x, y, x + w, y + h)).getbbox()):
+        raise ValueError('The Fina knockout sprite no longer fits the unused native atlas space.')
+    atlas.paste(pose, (x, y))
+    cells.append({'name': KNOCKOUT, 'pos': [x, y], 'size': [w, h], 'pivot': [0.0, -0.5]})
 
 
 def _project(path, dump, env):
@@ -41,28 +63,40 @@ def _animations(clips, cells):
     def track(values):
         return [[t, value] for t, value in enumerate(values) if not t or value != values[t - 1]]
 
-    def action(name, frames, *, mirror=False, height=None):
+    def action(name, frames, *, mirror=False):
         length = len(frames)
         origins, heads, centers = [], [], []
+        scales, flips, head_x = [], [], []
         for t, frame in enumerate(frames):
             cell = by_name[frame]
             h = cell['size'][1]
             pivot = cell['pivot'][1] * h
-            # The native open-arm origin is 22 with the feet four pixels below
-            # zero. Lift the free body just clear of the floor. During descent,
-            # follow the changing pivots down to the supplied seated foot origin.
-            y = 26.0 if height is None else height(t, h, pivot)
+            y, scale = 26.0, 1.0
+            if frame == SEATED:
+                # Frame 174's pivot is at the floor, just above its shadow.
+                # Raise the crown by a single pixel without lifting the seat.
+                y = 0.0
+                scale += math.sin(math.pi * t / (length - 1)) ** 2 / (h / 2 - pivot)
+            elif frame == KNOCKOUT:
+                y = 0.0
+            elif name == 'dead':
+                y = h / 2 + pivot + max(0.0, 6 - 10 * (t / 8) ** 2)
             origins.append(y)
-            centers.append(y - pivot)
-            heads.append(y - pivot + h / 2)
+            scales.append(scale)
+            # The native descent faces right. Both custom cells already face left.
+            flips.append(float(mirror and frame not in (SEATED, KNOCKOUT)))
+            centers.append(y - pivot * scale)
+            heads.append(y + (h / 2 - pivot) * scale)
+            head_x.append(-12.0 if frame == KNOCKOUT else 0.0)
         parts = {
             'root': {'Hide': [[0, 0.0]]},
             'part_0': {'Cell': track(frames), 'Posx': [[0, 0.0]], 'Posy': track(origins),
-                       'Posz': [[0, 1.0]], 'Sclx': [[0, 1.0]], 'Scly': [[0, 1.0]],
-                       'Hide': [[0, 0.0]], 'Imgfliph': [[0, float(mirror)]]},
+                       'Posz': [[0, 1.0]], 'Sclx': [[0, 1.0]], 'Scly': track(scales),
+                       'Hide': [[0, 0.0]], 'Imgfliph': track(flips)},
         }
-        for socket, x in (('NULL_Head', 0), ('NULL_Center', 0), ('NULL_Weapon', 20), ('NULL_SKL000000_Magic', 0)):
-            parts[socket] = {'Posx': [[0, float(x)]], 'Posy': track(heads if socket == 'NULL_Head' else centers)}
+        parts['NULL_Head'] = {'Posx': track(head_x), 'Posy': track(heads)}
+        for socket, x in (('NULL_Center', 0), ('NULL_Weapon', 20), ('NULL_SKL000000_Magic', 0)):
+            parts[socket] = {'Posx': [[0, float(x)]], 'Posy': track(centers)}
         return {'name': name, 'fps': 60, 'frameCount': length, 'isSetup': name == 'Setup',
                 'canvas': [320.0, 320.0], 'pivot': [0.0, 0.0], 'parts': parts}
 
@@ -88,15 +122,11 @@ def _animations(clips, cells):
     yield action('LB1_before', ready, mirror=True)
     yield action('LB1', sample(cast, 65, cast['frameCount'], cast['frameCount'] - 65), mirror=True)
     yield action('jump', turn, mirror=True)
-    # Keep wounded Fina curled and breathing instead of replaying the whole
-    # turn or using the jacketed sit_pose2. The game requests death on KO.
-    curl = sample(cast, 65 + 50, 65 + 73, 24)
-    yield action('dying', curl + curl[::-1], mirror=True,
-                 height=lambda t, h, pivot: h / 2 + pivot + math.sin(math.pi * t / 47) ** 2)
-    # Fina's party death window is 11 ticks at 60 Hz. Land on frame 174 of
-    # the bundled sheet and stay there until the battle player changes clips.
-    yield action('dead', sample(fall, 0, 49, 8) + [SEATED] * 3, mirror=True,
-                 height=lambda t, h, pivot: h / 2 + pivot + 6 - 10 * (t / 8) ** 2 if t < 8 else 0.0)
+    yield action('dying', [SEATED] * 96)
+    # The last down6 cell throws her head back to the right. Fold forward
+    # into the left-facing landing instead, keeping the 11-tick death window.
+    descent = sample(fall, 0, 32, 5) + sample(cast, 65 + 50, 65 + 73, 3)
+    yield action('dead', descent + [KNOCKOUT] * 3, mirror=True)
     for name in ('win', 'Rankup'):
         yield action(name, ready)
         yield action(name + '_Loop', hover)
@@ -120,6 +150,7 @@ def prepare(u, env, battle):
     atlas, cells = motion.body_atlas(view, texture, sheet)
     if atlas.size != (256, 512):
         raise ValueError('Unexpected introductory Fina atlas size.')
+    _add_knockout(atlas, cells)
     animations = list(_animations(motion.decode(view), cells))
     model = {'parts': [{'name': name, 'parent': -1 if name == 'root' else 0,
                         'type': 'Normal' if name == 'part_0' else 'Null'} for name in animations[0]['parts']]}

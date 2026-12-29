@@ -51,7 +51,7 @@ class FinaIntroPreview extends StatelessWidget {
       const SizedBox(height: 16),
       Text(CrystalFina.introName, style: Guide.h2()),
       const SizedBox(height: 8),
-      Text('Fina fights without the crystal shell and uses her casting gestures to attack. At low HP she curls up. At knockout she falls into a seated pose.', style: Guide.text()),
+      Text('Fina fights without the crystal shell and uses her casting gestures to attack. At low HP, she sits and breathes gently. When knocked out, she falls and lies still.', style: Guide.text()),
       const SizedBox(height: 8),
       Text('Fina’s portrait is shown here. Build and install to see the battle animations in game.', style: Guide.small()),
     ],

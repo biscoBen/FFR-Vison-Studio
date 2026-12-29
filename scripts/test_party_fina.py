@@ -7,6 +7,7 @@ import shutil
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 from test_existing_visions import ROOT, party
 from test_party_characters import intro_fina, generator_env
@@ -127,15 +128,31 @@ class PartyFinaTests(unittest.TestCase):
                     self.assertLess(ticks[-1], a['frameCount'])
         def body(name):
             return clips[name]['parts']['part_0']
-        self.assertEqual(body('dying')['Cell'], [[0, 'curled']])
-        self.assertEqual(body('death')['Cell'], [[0, 'fall1'], [3, 'fall2'], [6, 'fall3'], [8, intro.SEATED]])
+        self.assertEqual(body('dying')['Cell'], [[0, intro.SEATED]])
+        self.assertEqual(body('dying')['Imgfliph'], [[0, 0.0]])
+        self.assertEqual(body('dying')['Posy'], [[0, 0.0]])
+        self.assertEqual(body('dying'), body('reverse_dying'))
+        self.assertEqual(clips['dying']['frameCount'], 96)
+        scales = [v for _, v in body('dying')['Scly']]
+        self.assertEqual((scales[0], scales[-1], min(scales)), (1, 1, 1))
+        self.assertAlmostEqual((max(scales) - 1) * 33, 1, places=3)
+        self.assertEqual(clips['dying']['parts']['NULL_Head']['Posy'],
+                         [[t, 33 * v] for t, v in body('dying')['Scly']])
+        self.assertEqual(body('death')['Cell'], [[0, 'fall1'], [3, 'fall2'], [5, 'curled'], [8, intro.KNOCKOUT]])
         self.assertEqual(clips['death']['frameCount'], 11)
         self.assertEqual(body('death')['Posy'][-1], [8, 0.0])
+        self.assertEqual(body('death')['Imgfliph'], [[0, 1.0], [8, 0.0]])
+        self.assertEqual(body('death')['Scly'], [[0, 1.0]])
+        self.assertEqual(clips['death']['parts']['NULL_Head']['Posx'][-1], [8, -12.0])
+        self.assertEqual(clips['death']['parts']['NULL_Head']['Posy'][-1], [8, 20.0])
         self.assertEqual(body('death'), body('dead'))
+        self.assertEqual(body('death'), body('reverse_death'))
         self.assertEqual(body('magic_attack')['Cell'][0], [0, 'shot'])
         self.assertEqual(body('idle')['Cell'][0], [0, 'rest'])
         self.assertNotIn('jacket', json.dumps(clips).replace(intro.SEATED, ''))
         for name in clips.keys() - {'dead', 'death', 'reverse_death'}:
+            self.assertNotIn(intro.KNOCKOUT, json.dumps(clips[name]))
+        for name in clips.keys() - {'dying', 'reverse_dying'}:
             self.assertNotIn(intro.SEATED, json.dumps(clips[name]))
         with Image.open(self.root / self.sheet) as raw:
             frame = raw.convert('RGBA').crop((1080, 1430, 1200, 1560))
@@ -143,6 +160,15 @@ class PartyFinaTests(unittest.TestCase):
         with Image.open(self.battle / 'atlas.png') as atlas:
             self.assertEqual(frame.size, (36, 37))
             self.assertEqual(atlas.crop((0, 330, 36, 367)).tobytes(), frame.tobytes())
+            ko = next(c for c in self.spec['cells'] if c['name'] == intro.KNOCKOUT)
+            self.assertEqual(ko['pivot'], [0, -.5])
+            self.assertEqual(ko['size'], [48, 20])
+            x, y = ko['pos']
+            with Image.open(intro.KNOCKOUT_FILE) as sprite:
+                rgba = sprite.convert('RGBA')
+                self.assertEqual(rgba.getbbox(), (0, 0, 48, 20))
+                self.assertEqual(rgba.getchannel('A').getextrema(), (0, 255))
+                self.assertEqual(atlas.crop((x, y, x+48, y+20)).tobytes(), rgba.tobytes())
             self.assertEqual(atlas.tobytes('raw', 'BGRA'), (self.battle / 'tex.bgra').read_bytes())
         self.assertEqual((self.battle / 'normal.bc5').stat().st_size, 256 * 512)
         self.assertEqual((self.battle / 'mreo.bgra').stat().st_size, 256 * 512 * 4)
@@ -166,6 +192,15 @@ class PartyFinaTests(unittest.TestCase):
         (self.root / self.sheet).unlink()
         with self.assertRaisesRegex(ValueError, 'seated frame'):
             party.generate(self.u, self.env)
+        self.assertEqual(self.outputs, [])
+
+    def test_missing_art_and_conflicting_atlas_rejected_before_serializing(self):
+        with patch.object(intro, 'KNOCKOUT_FILE', self.root / 'absent.png'):
+            with self.assertRaisesRegex(ValueError, 'knockout sprite is missing'):
+                party.generate(self.u, self.env)
+        cells = [{'pos': [47, 409], 'size': [16, 16]}]
+        with self.assertRaisesRegex(ValueError, 'no longer fits'):
+            intro._add_knockout(Image.new('RGBA', (256, 512)), cells)
         self.assertEqual(self.outputs, [])
 
 

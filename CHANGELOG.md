@@ -11,6 +11,15 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Separate low HP and knockout poses for party Fina
+
+- With **Crystal Fina (no shell)** selected for party Fina, she sits in the
+  original custom pose and breathes gently at low HP. On knockout, she
+  folds forward during the fall and lies still on her side, facing left.
+  The separate Crystal Fina vision is unchanged.
+- Rebuild and install once to update the battle model. In-game playback,
+  including revival, still needs confirmation.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

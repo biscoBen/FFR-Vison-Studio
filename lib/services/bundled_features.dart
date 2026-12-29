@@ -278,6 +278,7 @@ class BundledFeatures {
       'payload/sephira_visuals.json',
       'payload/_ffr_party.py',
       'payload/_ffr_party_fina.py',
+      'payload/fina_party_knockout.png',
       'payload/_ffr_party_voices.py',
       'payload/_ffr_native_voices.py',
       'payload/native_voice_codec.ps1',
