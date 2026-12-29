@@ -11,6 +11,7 @@ import '../services/crystal_fina.dart';
 import '../services/sephira_visions.dart';
 import '../services/overworld_appearance.dart';
 import 'overworld_anim_pane.dart';
+import 'party_portrait.dart';
 
 Future<void> showAddUnit(BuildContext context) => showDialog<void>(context: context, builder: (_) => const AddUnitDialog());
 
@@ -27,6 +28,11 @@ class AddUnitDialog extends StatefulWidget {
 }
 
 class _AddUnitDialogState extends State<AddUnitDialog> {
+  // A local choice, never a catalog ID to fetch or a vision to add.
+  static const _intro = <String, dynamic>{
+    'id': 'party.fina_intro', 'name': CrystalFina.introName,
+    'packs': [CrystalFina.spriteId],
+  };
   List<Map<String, dynamic>> list = [];
   Map<String, dynamic>? sel;
   Map<String, dynamic>? detail;
@@ -43,15 +49,19 @@ class _AddUnitDialogState extends State<AddUnitDialog> {
   void initState() {
     super.initState();
     if (widget.overworld) { list = OverworldAppearance.entries; return; }
+    final bundled = [
+      if (widget.replacePartyId == CrystalFina.partyId) _intro,
+      Map<String, dynamic>.from(CrystalFina.entry),
+    ];
     final app = context.read<AppState>();
     final hosted = (app.hostIndex?['units'] as List?)?.cast<Map<String, dynamic>>();
     if (hosted != null) {
       final named = hosted.where((u) => (u['name'] ?? '').toString().isNotEmpty).toList()
         ..sort((x, y) { final a = x['hasSprites'] == true ? 0 : 1, b = y['hasSprites'] == true ? 0 : 1; return a != b ? a - b : x['name'].toString().toLowerCase().compareTo(y['name'].toString().toLowerCase()); });
-      setState(() => list = [Map<String, dynamic>.from(CrystalFina.entry), ...named]);
+      list = [...bundled, ...named];
     } else {
-      list = [Map<String, dynamic>.from(CrystalFina.entry)];
-      app.api!.ffbeUnits().then((l) { if (mounted) { setState(() => list = [Map<String, dynamic>.from(CrystalFina.entry), ...l.cast<Map<String, dynamic>>()]); } }).catchError((e) { if (mounted) { setState(() => err = e.toString()); } });
+      list = bundled;
+      app.api!.ffbeUnits().then((l) { if (mounted) { setState(() => list = [...bundled, ...l.cast<Map<String, dynamic>>()]); } }).catchError((e) { if (mounted) { setState(() => err = e.toString()); } });
     }
   }
 
@@ -64,6 +74,10 @@ class _AddUnitDialogState extends State<AddUnitDialog> {
       if (widget.overworld) {
         final d = OverworldAppearance.detailFor(u['id'] as String);
         setState(() { detail = d; form = d['maxForm'] as String; name.text = d['name'] as String; });
+        return;
+      }
+      if (u == _intro) {
+        setState(() { detail = u; form = CrystalFina.spriteId; });
         return;
       }
       if (u['bundledPreset'] == CrystalFina.presetId) {
@@ -164,7 +178,8 @@ class _AddUnitDialogState extends State<AddUnitDialog> {
                           itemBuilder: (_, i) {
                             final u = shown[i];
                             final has = u['hasSprites'] == true || ((u['packs'] as List?)?.isNotEmpty ?? false);
-                            final here = u['bundledPreset'] == CrystalFina.presetId ? app.hasCrystalFina : inMod.contains(u['id']?.toString());
+                            final here = u == _intro ? app.units.cast<Map>().any(CrystalFina.isPartyIntro)
+                                : u['bundledPreset'] == CrystalFina.presetId ? app.hasCrystalFina : inMod.contains(u['id']?.toString());
                             final active = sel?['id'] == u['id'];
                             return Material(
                               color: active ? Guide.paper3 : (i.isOdd ? Guide.paper2 : Guide.paper),
@@ -174,12 +189,14 @@ class _AddUnitDialogState extends State<AddUnitDialog> {
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                                   child: Row(children: [
-                                    Frame(padding: 1, width: 1, child: SizedBox(width: 44, height: 30, child: widget.overworld ? _fieldIcon(u['id'] as String) : u['iconForm'] != null ? _icon(app, u['iconForm'].toString()) : const SizedBox.shrink())),
+                                    Frame(padding: 1, width: 1, child: SizedBox(width: 44, height: 30, child: u == _intro
+                                        ? const PartyPortrait(characterId: CrystalFina.partyId, width: 44, height: 30)
+                                        : widget.overworld ? _fieldIcon(u['id'] as String) : u['iconForm'] != null ? _icon(app, u['iconForm'].toString()) : const SizedBox.shrink())),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                         Text((u['name'] ?? u['jpname'] ?? u['id']).toString(), style: Guide.strong(has ? Guide.ink : Guide.inkFaint), maxLines: 1, overflow: TextOverflow.ellipsis),
-                                        Text(widget.overworld ? '${OverworldAppearance.nativeId(u['id'] as String) != null ? 'Resonance' : 'FFBE'} · ${u['directions']}-way' : '${u['bundledPreset'] == CrystalFina.presetId ? 'Bundled custom · NV' : rarityRange(u['rarity_min'], u['rarity_max'])} · ${((u['roles'] as List?) ?? []).join(', ')}', style: Guide.small(Guide.inkFaint), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                        Text(u == _intro ? 'Opening scene · Battle only' : widget.overworld ? '${OverworldAppearance.nativeId(u['id'] as String) != null ? 'Resonance' : 'FFBE'} · ${u['directions']}-way' : '${u['bundledPreset'] == CrystalFina.presetId ? 'Bundled custom · NV' : rarityRange(u['rarity_min'], u['rarity_max'])} · ${((u['roles'] as List?) ?? []).join(', ')}', style: Guide.small(Guide.inkFaint), maxLines: 1, overflow: TextOverflow.ellipsis),
                                       ]),
                                     ),
                                     if (here) _chip('in mod', Guide.blue) else if (!has) _chip('no sprites yet', Guide.inkFaint),
@@ -228,7 +245,8 @@ class _AddUnitDialogState extends State<AddUnitDialog> {
                       if (context.mounted) Navigator.of(context).pop();
                       return;
                     }
-                    if (bundled) { appearance = await app.features.profile(); }
+                    if (sel == _intro) { appearance = const {'ffbe': CrystalFina.introSprite}; }
+                    else if (bundled) { appearance = await app.features.profile(); }
                     else { await app.prepareUnitPreview(sel!['id'] as String, form); appearance = await app.api!.nativeModel(sel!['id'] as String, form); }
                     if (widget.replacePartyId != null) {
                       await app.editPartyCharacter(widget.replacePartyId!, appearance: appearance);
@@ -282,6 +300,7 @@ class _AddUnitDialogState extends State<AddUnitDialog> {
 
   Widget _detail(AppState app, bool hasPack, Set<String> packs) {
     final d = detail!;
+    if (d == _intro) return const Center(child: FinaIntroPreview());
     final forms = ((d['forms'] as Map?) ?? {}).map((k, v) => MapEntry(k.toString(), v as Map));
     final st = (d['ffrStats'] as Map?) ?? {};
     final anims = ((forms[form]?['sprites'] as List?) ?? []).map((e) => e.toString()).toList();

@@ -35,6 +35,10 @@ def snapshot(id, rows):
             'party': {'version': 1, 'id': id}}
 
 
+def is_intro(u):
+    return (u.get('ffbe') or {}).get('partyLook') == 'fina_intro'
+
+
 def validate(u):
     c = identity(u.get('id'))
     if (not c or type(u['id']) is not int or u.get('key') != f'party_{c[0]}'
@@ -51,6 +55,11 @@ def validate(u):
     if ff is not None:
         if not isinstance(ff, dict) or not isinstance(ff.get('id'), str) or not ff['id'].isdigit():
             raise ValueError('Invalid party sprite model.')
+        if 'partyLook' in ff and (not is_intro(u) or u['id'] != 1003
+                or ff['id'] != FINA or ff.get('base') != FINA or ff.get('source') != 'CUSTOM'
+                or ff.get('dir') != f'units/custom/crystal_fina_2/sprites/{FINA}'
+                or 'baseDir' in ff or 'baseForm' in ff):
+            raise ValueError('The intro look requires Fina and the original Crystal Fina sprite selection.')
         for field in ('dir', 'baseDir'):
             path = ff.get(field)
             if field == 'dir' and not path: raise ValueError('The party sprite folder is missing.')
@@ -67,6 +76,8 @@ def split(units, rows):
     party = []; others = []; ids = set()
     for u in units:
         if u.get('party') is None:
+            if isinstance(u.get('ffbe'), dict) and 'partyLook' in u['ffbe']:
+                raise ValueError('Party battle looks cannot be applied to visions.')
             others.append(u); continue
         validate(u); snapshot(u['id'], rows)
         if u['id'] in ids or any(v is not u and v.get('id') == u['id'] for v in units):
@@ -87,7 +98,7 @@ def asset_updates(u):
     path = package(u)
     fields = {'Ss6Project': path, 'textureBaseColor': path + '_tex', 'textureNormal': path + '_normal',
               'textureMetallicRoughness': path + '_mreo'}
-    if str(u['ffbe']['id']) == FINA: fields['Material'] = material(u)
+    if str(u['ffbe']['id']) == FINA and not is_intro(u): fields['Material'] = material(u)
     return {'animationAssetList[0].' + key: value for key, value in fields.items()}
 
 
@@ -203,20 +214,28 @@ def party_motions(spec):
 
 def generate(u, env):
     """Generate private battle SS6/texture assets; never menu or field assets."""
+    validate(u)
     root = Path(env['ROOT']); legacy = Path(env['LEGACY']); out = Path(env['OUT'])
     templates = legacy / 'FFRS/Content/Chara/summon/summon13110'
     if any(not (templates / f'summon13110{suffix}{extension}').is_file() for suffix in ('', '_tex', '_normal', '_mreo') for extension in ('.uasset', '.uexp')):
         env['run'](env['ffrenv'].py(str(root / 'tools/extract_legacy.py'), '--filter', 'Chara/summon/summon13110/'))
     tool = env['FFRDT']; usmap = env['USMAP']; run = env['run']; ff = u['ffbe']
-    import _ffr_animation_repair
-    _ffr_animation_repair.repair_unit(u, root)
     c = identity(u['id']); name = c[3]; target = package(u)
     work = root / 'build/sprites' / u['key']; battle = work / 'battle'
-    args = env['ffrenv'].py(str(root / 'tools/_ffr_build_sprites.py'), str(root / ff['dir']),
-                           ff['id'], str(u['id']), str(work), '--battle-only')
-    if ff.get('baseDir'): args += ['--base', str(root / ff['baseDir']), str(ff['baseForm'])]
-    run(args)
-    spec_path = battle / 'spec.json'; spec = json.loads(spec_path.read_bytes())
+    spec_path = battle / 'spec.json'
+    intro = is_intro(u)
+    if intro:
+        import _ffr_party_fina
+        battle.mkdir(parents=True, exist_ok=True)
+        spec = _ffr_party_fina.prepare(u, env, battle)
+    else:
+        import _ffr_animation_repair
+        _ffr_animation_repair.repair_unit(u, root)
+        args = env['ffrenv'].py(str(root / 'tools/_ffr_build_sprites.py'), str(root / ff['dir']),
+                               ff['id'], str(u['id']), str(work), '--battle-only')
+        if ff.get('baseDir'): args += ['--base', str(root / ff['baseDir']), str(ff['baseForm'])]
+        run(args)
+        spec = json.loads(spec_path.read_bytes())
     # The sprite converter writes pixelSize as floats. make-texture parses
     # integer command-line arguments, so preserve whole dimensions as integers.
     dimensions = spec['pixelSize']
@@ -224,21 +243,23 @@ def generate(u, env):
                                    for n in dimensions):
         raise ValueError('The party battle atlas must have two positive whole pixel dimensions.')
     w, h = (str(int(n)) for n in dimensions)
-    party_motions(spec)
+    if not intro: party_motions(spec)
     spec.update(cellmapName=name, animePackName=name, imagePath=name + '_tex.png')
     spec_path.write_text(json.dumps(spec), encoding='utf-8')
     destination = out / 'FFRS/Content' / target.removeprefix('/Game/').rsplit('/', 1)[0]
     destination.mkdir(parents=True, exist_ok=True)
     donor = 13110; old = f'/Game/Chara/summon/summon{donor}/summon{donor}'
     templates = legacy / f'FFRS/Content/Chara/summon/summon{donor}'
+    project = destination / (name + '.uasset')
     run(tool + ['make-ss6', str(templates / f'summon{donor}.uasset'), str(spec_path),
-                str(destination / (name + '.uasset')), old, target,
+                str(project), old, target,
                 f'summon{donor}={name}', '--usmap', usmap])
+    if intro: _ffr_party_fina.verify(env, battle, project, spec)
     for suffix, payload in (('_tex', 'tex.bgra'), ('_normal', 'normal.bc5'), ('_mreo', 'mreo.bgra')):
         run(tool + ['make-texture', str(templates / f'summon{donor}{suffix}.uasset'),
                     str(battle / payload), w, h, str(destination / (name + suffix + '.uasset')),
                     old + suffix, target + suffix, f'summon{donor}={name}', '--usmap', usmap])
-    if str(ff['id']) == FINA:
+    if str(ff['id']) == FINA and not intro:
         import _ffr_crystalfina as fina
         sources = fina.materials(root); source = sources[0][0]
         original_json = work / 'material-original.json'; edited_json = work / 'material-edited.json'

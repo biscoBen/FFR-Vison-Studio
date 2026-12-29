@@ -11,6 +11,17 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Crystal Fina without the shell for party battles
+
+- Select **Fina → Change battle model → Crystal Fina (no shell)**. Studio
+  reads the opening scene's separate body from the installed game. This
+  choice needs no added vision and leaves the original Crystal Fina option,
+  voice, walking appearance, story, stats and battle rules alone.
+- Fina curls up at low HP, falls at knockout and stays seated using frame 174
+  of the bundled sheet. Attacks reuse her original casting gestures. The
+  picker shows a portrait. Studio checks the generated movement, facing and
+  effect positions when building. Live battle playback remains unconfirmed.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

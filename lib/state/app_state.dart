@@ -614,7 +614,8 @@ class AppState extends ChangeNotifier {
         rethrow;
       }
       crystalCave = false; crystalCaveTest = false;
-      for (final unit in units.cast<JsonMap>().where((u) => CrystalFina.matches(u))) {
+      for (final unit in units.cast<JsonMap>().where((u) =>
+          u['party'] == null && u['native'] == null && CrystalFina.matches(u))) {
         final saved = unit[Acquisition.field];
         final preferences = Acquisition.valid(saved)
             ? Acquisition.fromJson(saved as Map)

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'acquisition.dart';
 import 'overworld_appearance.dart';
 import 'battle_voice.dart';
+import 'crystal_fina.dart';
 import 'sephira_visions.dart';
 
 /// A portable snapshot of the complete engine spec, including advanced fields.
@@ -293,6 +294,10 @@ class CharacterConfig {
     }
     if (unit.containsKey(Acquisition.field) && !Acquisition.valid(unit[Acquisition.field])) {
       throw const FormatException('This character config has invalid acquisition preferences.');
+    }
+    final sprite = unit['ffbe'];
+    if (sprite is Map && sprite.containsKey('partyLook') && !CrystalFina.isPartyIntro(unit)) {
+      throw const FormatException('Invalid party battle appearance for this character.');
     }
     if (unit['party'] != null) {
       const names = ['Rain', 'Lasswell', 'Fina', 'Lid', 'Nichol', 'Dark Fina', 'Jake', 'Sakura'];

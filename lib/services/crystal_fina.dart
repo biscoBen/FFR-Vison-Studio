@@ -6,6 +6,26 @@ typedef UnitMap = Map<String, dynamic>;
 class CrystalFina {
   static const presetId = 'custom.crystal_fina.v1';
   static const spriteId = '99887755552703';
+  // The party look shares the bundled artwork with the vision. Its explicit
+  // marker keeps older, unmarked battle replacements on their original path.
+  static const partyId = 1003;
+  static const introName = 'Crystal Fina (no shell)';
+  static const introSprite = <String, dynamic>{
+    'id': spriteId,
+    'base': spriteId,
+    'source': 'CUSTOM',
+    'dir': 'units/custom/crystal_fina_2/sprites/$spriteId',
+    'partyLook': 'fina_intro',
+  };
+
+  static bool isPartyIntro(Map unit) {
+    final sprite = unit['ffbe'];
+    return unit['id'] == partyId && unit['party'] is Map &&
+        unit['party']['id'] == partyId && sprite is Map &&
+        !sprite.containsKey('baseDir') && !sprite.containsKey('baseForm') &&
+        introSprite.entries.every((e) => sprite[e.key] == e.value);
+  }
+
   static const previewVersion = 'native-fina-10';
   static const previewCaption = 'Native battle preview · game lighting may differ';
   static const assetRoot = 'assets/crystal_fina';

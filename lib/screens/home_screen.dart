@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../state/app_state.dart';
+import '../services/crystal_fina.dart';
 import '../services/sephira_visions.dart';
 import 'add_unit_dialog.dart';
 import 'build_status.dart';
@@ -426,6 +427,7 @@ class HomeScreen extends StatelessWidget {
   Widget _entry(BuildContext context, AppState app, Map<String, dynamic> u, {bool allowRemove = false}) {
     final native = u['native'] != null;
     final party = u['party'] != null;
+    final intro = CrystalFina.isPartyIntro(u);
     final edited = app.units.any((x) => x['key'] == u['key']);
     final rewards = [...u['awakening'] as List? ?? [], ...u['synchro'] as List? ?? []].cast<List>();
     final abilities = rewards.fold<int>(0, (n, t) => n + t.where((g) => g[0] == 'ActiveSkill').length);
@@ -441,7 +443,7 @@ class HomeScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Frame(padding: 2, child: party && u['ffbe'] == null
+            Frame(padding: 2, child: party && (u['ffbe'] == null || intro)
                 ? PartyPortrait(characterId: u['id'] as int, width: 72, height: 72)
                 : native && u['ffbe'] == null
                 ? NativePortrait(visionId: u['id'] as int, fallbackUrl: app.api!.nativeIcon(u['id'] as int), width: 72, height: 72)
@@ -454,7 +456,10 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(party ? 'Battle appearance' : '${u['attackType'] == 'Magic' ? 'Magic' : 'Physical'} · ${((u['roles'] as List?) ?? []).map((r) => r.toString().replaceAll('eUnitRole::', '')).join(', ')}', style: Guide.small(), maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 6),
-                Text(party ? (u['ffbe'] == null ? 'Original model' : 'Replacement model') : '$abilities abilities · $bonuses bonuses', style: Guide.small(Guide.ink)),
+                if (intro)
+                  Text(CrystalFina.introName, style: Guide.small(Guide.ink), maxLines: 1, overflow: TextOverflow.ellipsis)
+                else
+                  Text(party ? (u['ffbe'] == null ? 'Original model' : 'Replacement model') : '$abilities abilities · $bonuses bonuses', style: Guide.small(Guide.ink)),
                 Text(party ? (edited ? 'Party character · your edits' : 'Party character · defaults') : native ? (u['testAcquire'] == true ? 'Original vision · test acquisition' : edited ? 'Game vision · your edits' : 'Game vision · defaults') : 'Resonance: ${lb != null ? lb['en'] : 'borrowed'}', style: Guide.small(), maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),

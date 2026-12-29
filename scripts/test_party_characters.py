@@ -68,6 +68,23 @@ def unit(id=1001, form='401001207'):
             'party': {'version': 1, 'id': id}, 'ffbe': {'id': form, 'dir': 'units/ffbe/a2'}}
 
 
+def intro_fina():
+    chosen = unit(1003, party.FINA)
+    chosen['ffbe'].update(partyLook='fina_intro', base=party.FINA, source='CUSTOM',
+                          dir='units/custom/crystal_fina_2/sprites/99887755552703')
+    return chosen
+
+
+def generator_env(root, run):
+    templates = root / 'legacy/FFRS/Content/Chara/summon/summon13110'
+    templates.mkdir(parents=True)
+    for suffix in ('', '_tex', '_normal', '_mreo'):
+        for ext in ('.uasset', '.uexp'): (templates / ('summon13110' + suffix + ext)).write_bytes(b'fixture')
+    return {'ROOT': str(root), 'LEGACY': str(root / 'legacy'), 'OUT': str(root / 'out'),
+            'FFRDT': ['real-tool'], 'USMAP': 'fixture.usmap', 'run': run,
+            'ffrenv': SimpleNamespace(py=lambda *args: list(args))}
+
+
 def knockout_spec():
     """Distinct standing, wounded and fallen cells, with an animated fall."""
     return {'animations': [
@@ -296,7 +313,8 @@ class PartyCharacterTests(unittest.TestCase):
             path = Path(directory) / 'units.json'
             env = {'os': __import__('os'), 'json': json, 'SPEC_JSON': str(path), 'UNITS': []}
             exec(compile(ast.Module(body=[loader], type_ignores=[]), 'installed_roster_loader', 'exec'), env)
-            for selected in (originals, replacements):
+            intro = [intro_fina() if u['id'] == 1003 else u for u in replacements]
+            for selected in (originals, replacements, intro):
                 vision = {'id': 13501, 'skills': {'446100': {'en': 'Custom'}}}
                 saved = [*selected, vision]; path.write_text(json.dumps(saved))
                 loaded = env['load_units']()
@@ -365,6 +383,58 @@ class PartyCharacterTests(unittest.TestCase):
         party.check_rows(original, built, [chosen])
         self.assertEqual(built['ラスウェル'], original['ラスウェル'])
 
+    def test_intro_requires_an_explicit_valid_party_fina_selection(self):
+        chosen = intro_fina()
+        self.assertTrue(party.is_intro(party.validate(chosen)))
+        legacy = copy.deepcopy(chosen)
+        del legacy['ffbe']['partyLook']
+        self.assertFalse(party.is_intro(party.validate(legacy)))
+        self.assertEqual(party.asset_updates(legacy)['animationAssetList[0].Material'], party.material(legacy))
+        vision = {'id': 13503, 'key': 'sephira_crystal_fina', 'ffbe': chosen['ffbe']}
+        with self.assertRaises(ValueError): party.split([vision], lambda rel: {})
+        vision['ffbe'] = legacy['ffbe']
+        self.assertEqual(party.split([vision], lambda rel: {}), ([], [vision]))
+        for uid, _, _, _ in party.CHARACTERS:
+            if uid == 1003: continue
+            with self.subTest(uid=uid), self.assertRaises(ValueError):
+                party.validate(dict(unit(uid), ffbe=chosen['ffbe']))
+        for key, value in [('partyLook', None), ('partyLook', False), ('partyLook', ''), ('partyLook', 'unknown'),
+                           ('id', '1003'), ('base', '1003'), ('source', 'GLOBAL'), ('dir', 'units/custom/other'),
+                           ('baseDir', None), ('baseForm', ''), ('baseDir', 'units/custom'), ('baseForm', party.FINA)]:
+            changed = copy.deepcopy(chosen)
+            changed['ffbe'][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                party.generate(changed, {})  # Reject before accessing any build inputs.
+        for key in ('id', 'base', 'source', 'dir'):
+            changed = copy.deepcopy(chosen)
+            del changed['ffbe'][key]
+            with self.subTest(missing=key), self.assertRaises(ValueError): party.validate(changed)
+
+    def test_intro_redirects_only_finas_four_private_battle_paths(self):
+        from test_existing_visions import native
+        chosen = intro_fina()
+        original = battle_rows()
+        tables = {}
+        party.prepare(tables, [chosen], lambda rel: copy.deepcopy(original))
+        target = '/Game/Chara/StudioParty/party1003/unit0030'
+        fields = {'animationAssetList[0].Ss6Project': target, 'animationAssetList[0].textureBaseColor': target + '_tex',
+                  'animationAssetList[0].textureNormal': target + '_normal',
+                  'animationAssetList[0].textureMetallicRoughness': target + '_mreo'}
+        self.assertEqual(tables, {party.TABLE: {'asset': party.ASSET, 'add': [],
+                                               'set': [{'row': chosen['jp'], 'set': fields}]}})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            roster = root / 'mods/EstherTsukiko/units.json'
+            roster.parent.mkdir(parents=True)
+            roster.write_text(json.dumps([chosen]))
+            self.assertEqual(native.expected_edits(root), {(party.TABLE, chosen['jp']): fields})
+        built = copy.deepcopy(original)
+        entry = built[chosen['jp']]['animationAssetList'][0]
+        for field, path in fields.items(): entry[field.split('.')[-1]] = path
+        party.check_rows(original, built, [chosen])
+        entry['Material'] = party.material(chosen)
+        with self.assertRaises(ValueError): party.check_rows(original, built, [chosen])
+
     def test_verifier_rejects_wrong_paths_and_unrelated_party_properties(self):
         original = battle_rows(); chosen = unit(); fields = party.asset_updates(chosen); built = copy.deepcopy(original)
         for field, value in fields.items(): built[chosen['jp']]['animationAssetList'][0][field.split('.')[-1]] = value
@@ -389,32 +459,69 @@ class PartyCharacterTests(unittest.TestCase):
         self.assertEqual(hold['frameCount'], 1); self.assertEqual(reverse['frameCount'], 6)
         party.party_motions(spec); self.assertEqual(len(spec['animations']), 9)
 
-    def test_generator_only_emits_private_battle_assets(self):
+    def test_intro_build_verifies_native_project_before_writing_private_textures(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp); u = unit(); calls = []
-            templates = root / 'legacy/FFRS/Content/Chara/summon/summon13110'
-            templates.mkdir(parents=True)
-            for suffix in ('', '_tex', '_normal', '_mreo'):
-                for ext in ('.uasset', '.uexp'): (templates / ('summon13110' + suffix + ext)).write_bytes(b'fixture')
-            def run(args):
-                calls.append(args)
-                if '_ffr_build_sprites.py' in args[0]:
-                    battle = root / 'build/sprites/party_1001/battle'; battle.mkdir(parents=True)
-                    (battle / 'spec.json').write_text(json.dumps({'pixelSize': [2048.0, 2048.0], **knockout_spec()}))
-            env = {'ROOT': str(root), 'LEGACY': str(root / 'legacy'), 'OUT': str(root / 'out'),
-                   'FFRDT': ['real-tool'], 'USMAP': 'fixture.usmap', 'run': run,
-                   'ffrenv': SimpleNamespace(py=lambda *args: list(args))}
-            with mock.patch.dict('sys.modules', {'_ffr_animation_repair': animation}), mock.patch.object(animation, 'repair_unit'):
-                party.generate(u, env)
-            self.assertIn('--battle-only', calls[0]); self.assertEqual(len(calls), 5)
-            spec = json.loads((root / 'build/sprites/party_1001/battle/spec.json').read_bytes())
-            self.assertEqual(spec['animePackName'], 'unit0010')
-            self.assertIn('death', [a['name'] for a in spec['animations']])
-            self.assertTrue(all('StudioParty/party1001' in str(args) for args in calls[1:]))
-            self.assertTrue(all('/Chara/menu/' not in str(args) and '/Chara/unit/' not in str(args) for args in calls))
-            textures = [args for args in calls if 'make-texture' in args]
-            self.assertEqual(len(textures), 3)
-            self.assertTrue(all(args[4:6] == ['2048', '2048'] for args in textures))
+            root = Path(temp); chosen = intro_fina(); calls = []
+            battle = root / 'build/sprites/party_1003/battle'
+            dest = root / 'out/FFRS/Content/Chara/StudioParty/party1003/unit0030.uasset'
+            env = generator_env(root, calls.append)
+            spec = {'pixelSize': [1800, 1820], **knockout_spec()}
+            party.party_motions(spec)
+            def prepare(u, context, folder):
+                self.assertTrue(folder.is_dir())
+                return copy.deepcopy(spec)
+            intro = mock.Mock()
+            intro.prepare.side_effect = prepare
+            intro.verify.side_effect = lambda *_: self.assertEqual([args[1] for args in calls], ['make-ss6'])
+            modules = {'_ffr_party_fina': intro, '_ffr_animation_repair': animation}
+            with mock.patch.dict(sys.modules, modules), mock.patch.object(animation, 'repair_unit') as repair:
+                party.generate(chosen, env)
+                repair.assert_not_called()
+                intro.prepare.assert_called_once_with(chosen, env, battle)
+                written = json.loads((battle / 'spec.json').read_bytes())
+                self.assertEqual(written, dict(spec, cellmapName='unit0030', animePackName='unit0030',
+                                               imagePath='unit0030_tex.png'))
+                intro.verify.assert_called_once_with(env, battle, dest, written)
+                self.assertEqual([args[1] for args in calls], ['make-ss6'] + ['make-texture'] * 3)
+                self.assertEqual(calls[0][3:5], [str(battle / 'spec.json'), str(dest)])
+                self.assertEqual(calls[0][6:8], [party.package(chosen), 'summon13110=unit0030'])
+                for args, suffix, source in zip(calls[1:], ('_tex', '_normal', '_mreo'),
+                                               ('tex.bgra', 'normal.bc5', 'mreo.bgra')):
+                    texture = dest.with_name('unit0030' + suffix + '.uasset')
+                    self.assertEqual(args[3:7], [str(battle / source), '1800', '1820', str(texture)])
+                    self.assertEqual(args[8], party.package(chosen) + suffix)
+                calls.clear()
+                intro.verify.side_effect = ValueError('Invalid native motion')
+                with self.assertRaisesRegex(ValueError, 'Invalid native motion'): party.generate(chosen, env)
+                self.assertEqual([args[1] for args in calls], ['make-ss6'])
+
+    def test_generator_only_emits_private_battle_assets(self):
+        for uid in (1001, 1003):
+            with self.subTest(uid=uid), tempfile.TemporaryDirectory() as temp:
+                self._check_ordinary_generator(Path(temp), unit(uid))
+
+    def _check_ordinary_generator(self, root, u):
+        calls = []
+        battle = root / 'build/sprites' / u['key'] / 'battle'
+        def run(args):
+            calls.append(args)
+            if '_ffr_build_sprites.py' in args[0]:
+                battle.mkdir(parents=True)
+                (battle / 'spec.json').write_text(json.dumps({'pixelSize': [2048.0, 2048.0], **knockout_spec()}))
+        env = generator_env(root, run)
+        with mock.patch.dict('sys.modules', {'_ffr_animation_repair': animation}), mock.patch.object(animation, 'repair_unit') as repair:
+            party.generate(u, env)
+            repair.assert_called_once_with(u, root)
+        self.assertIn('--battle-only', calls[0]); self.assertEqual(len(calls), 5)
+        spec = json.loads((battle / 'spec.json').read_bytes())
+        self.assertEqual(spec['animePackName'], party.identity(u['id'])[3])
+        self.assertIn('death', [a['name'] for a in spec['animations']])
+        self.assertIn(party.package(u), calls[1])
+        self.assertTrue(all('StudioParty/party' + str(u['id']) in str(args) for args in calls[1:]))
+        self.assertTrue(all('/Chara/menu/' not in str(args) and '/Chara/unit/' not in str(args) for args in calls))
+        textures = [args for args in calls if 'make-texture' in args]
+        self.assertEqual(len(textures), 3)
+        self.assertTrue(all(args[4:6] == ['2048', '2048'] for args in textures))
 
 
 if __name__ == '__main__': unittest.main()

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../design/theme.dart';
 import '../design/widgets.dart';
+import '../services/crystal_fina.dart';
 import '../state/app_state.dart';
 import 'character_config_buttons.dart';
 import 'native_vision_dialog.dart';
@@ -20,6 +21,7 @@ class PartyCharacterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    final intro = CrystalFina.isPartyIntro(unit);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -30,7 +32,9 @@ class PartyCharacterScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (unit['ffbe'] != null)
+                if (intro)
+                  const FinaIntroPreview()
+                else if (unit['ffbe'] != null)
                   SizedBox(
                     width: 360,
                     child: UnitAnimPane(unit: unit, height: 260),
@@ -41,13 +45,15 @@ class PartyCharacterScreen extends StatelessWidget {
                     child: PartyPortrait(characterId: unit['id'] as int, width: 96, height: 96),
                   ),
                 const SizedBox(height: 16),
-                Text(
-                  unit['ffbe'] == null
-                      ? 'Original battle model'
-                      : 'Replacement battle model · FFBE ${unit['ffbe']['id']}',
-                  style: Guide.h2(),
-                ),
-                const SizedBox(height: 12),
+                if (!intro) ...[
+                  Text(
+                    unit['ffbe'] == null
+                        ? 'Original battle model'
+                        : 'Replacement battle model · FFBE ${unit['ffbe']['id']}',
+                    style: Guide.h2(),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
                   'Choose battle and walking appearances independently. Walking choices include field idle; cutscenes use the original character. Abilities, equipment and progression keep ${unit['en']}’s original configuration.',
                   style: Guide.text(),
@@ -63,6 +69,18 @@ class PartyCharacterScreen extends StatelessWidget {
                           ? null
                           : () => showPartyModel(context, unit['id'] as int),
                     ),
+                    if (unit['id'] == CrystalFina.partyId && !intro)
+                      GuideButton(
+                        'Use ${CrystalFina.introName}',
+                        onPressed: app.building ? null : () async {
+                          try {
+                            await app.editPartyCharacter(CrystalFina.partyId,
+                                appearance: const {'ffbe': CrystalFina.introSprite});
+                          } catch (e) {
+                            app.showNotice('Could not change Fina’s battle model: $e');
+                          }
+                        },
+                      ),
                     GuideButton(
                       'Revert to original',
                       danger: true,

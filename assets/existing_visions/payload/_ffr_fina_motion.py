@@ -165,8 +165,8 @@ def extract_atlas(texture):
     return Image.frombytes('RGBA', (width, height), data[84:84 + size], 'raw', 'BGRA')
 
 
-def battle_spec(view, texture, old_sheet, original_spec):
-    """Keep native pixels/pivots and fit action bodies to existing motion windows."""
+def body_atlas(view, texture, old_sheet):
+    """Share the original body and clean seated cell without the vision presentation."""
     from PIL import Image
     atlas = extract_atlas(texture)
     cells = []
@@ -197,6 +197,12 @@ def battle_spec(view, texture, old_sheet, original_spec):
         atlas.paste(seat, (x, y))
         cells.append({'name': 'original_jacket_free_seated', 'pos': [x, y], 'size': list(seat.size),
                       'pivot': [(60 - bounds[0]) / seat.width - .5, .5 - (100 - bounds[1]) / seat.height]})
+    return atlas, cells
+
+
+def battle_spec(view, texture, old_sheet, original_spec):
+    """Keep native pixels/pivots and fit action bodies to existing motion windows."""
+    atlas, cells = body_atlas(view, texture, old_sheet)
     clips = decode(view); body = draft(view)
     idle = stitch(clips, 'idle', [('openarmidle2', 49)])
     # The supplied trace has 30-frame preparation and release windows. Fit the
@@ -325,3 +331,4 @@ def verify_image_mirroring(view, spec):
         actual = [[prop(k, 'Time'), prop({'Value': prop(k, 'Value')}, 'Bool_temp')] for k in prop(attribute, 'Key')]
         if actual != [[tick, bool(value)] for tick, value in expected]:
             raise ValueError('Fina image mirroring has an invalid native bool cache.')
+    return decoded

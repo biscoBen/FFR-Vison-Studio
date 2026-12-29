@@ -100,6 +100,7 @@ void main() {
         'fina_cinematic.zip',
         '_ffr_deck_sync.py',
         '_ffr_party.py',
+        '_ffr_party_fina.py',
         '_ffr_party_voices.py',
         '_ffr_native_voices.py',
         'native_voice_codec.ps1',
@@ -145,7 +146,7 @@ void main() {
 import sys, io
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / 'tools'))
-import _ffr_party, _ffr_party_voices, _ffr_native_voices, _ffr_overworld, _ffr_deck_sync
+import _ffr_party, _ffr_party_fina, _ffr_party_voices, _ffr_native_voices, _ffr_overworld, _ffr_deck_sync
 from fastapi import FastAPI
 root = Path(__file__).parent
 assert _ffr_deck_sync.settings(root)['enabled'] is False
