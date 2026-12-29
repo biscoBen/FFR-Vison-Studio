@@ -72,6 +72,10 @@ function new_actor(name,ratio)
     function a:IsPaused() return self.paused end
     function a:GetMapMovementMethod() return self.movementMethod or (self.vehicle and 2 or 1) end
     function a:IsRidingRaft() return self.raft or false end
+    function a:K2_GetActorLocation()
+        positionReads=(positionReads or 0)+1
+        return {X=self.x or 0,Y=self.y or 0,Z=0}
+    end
     local distance=a.m_EncountThresholdDistance;a.m_EncountThresholdDistance=nil
     setmetatable(a,{
         __index=function(_,key) if key=='m_EncountThresholdDistance' then return distance end end,
@@ -93,9 +97,31 @@ function controller:IsInputKeyDown(key)
     return (key.KeyName=='Gamepad_LeftTrigger' and self.left or self.right)>=.8
 end
 viewport={};canCreate=true;created=0
-function new_hud() return obj(),{children={obj({name='nativeQuestWidget'})}} end
+-- Representative field layout for visibility tests, not a cooked game asset.
+local function part(name)
+    local p=obj({name=name,visibility=3,opacity=1})
+    function p:GetVisibility() return self.visibility end
+    function p:GetRenderOpacity() return self.opacity end
+    return p
+end
+function new_hud()
+    local layout=part('WBP_FieldLayout_C /Field.Layout')
+    function layout:GetOwningPlayer() return controller end
+    local root=part('CanvasPanel /Field.Layout:WidgetTree.Container')
+    root.panel=true
+    local guide=part('WBP_FieldFunctionList_C /Field.Layout:WidgetTree.Shortcuts')
+    guide.class=classes['UMG.UserWidget']
+    guide.WidgetTree=obj({RootWidget=part('VerticalBox /Field.Shortcuts:WidgetTree.List')})
+    root.children={guide}
+    function root:GetChildrenCount() return #self.children end
+    function root:GetChildAt(i) assert(i>=0 and i<#self.children);return self.children[i+1] end
+    layout.WidgetTree=obj({RootWidget=root})
+    return layout,root
+end
 hud,panel=new_hud()
-local manager=obj({});local input=obj({})
+local manager=obj({name='CPP_FieldWidgetManager /Field.Manager'})
+setmetatable(manager,{__index=function(_,k) if k=='LayoutWidget' then return hud end end})
+local input=obj({})
 function input:IsEnableInput() return true end
 function input:GetAllIMCStackList() return array(inputContexts) end
 -- Native FindRow supplies an opaque UScriptStruct reference. Its identity and
@@ -133,7 +159,9 @@ function systems:GetWorldSubsystem(a,c)
     error('Only real WorldSubsystem classes may be queried')
 end
 function FindAllOf(class)
-    assert(class=='CPP_FieldWidgetManager');manager.LayoutWidget=hud;return {manager}
+    assert(class=='CPP_FieldWidgetManager')
+    fieldScans=(fieldScans or 0)+1
+    return {manager}
 end
 local gameplay=obj({})
 function gameplay:GetPlayerController(a,i) assert(a==actor and i==0);return controller end
@@ -161,6 +189,7 @@ function skills:CreateContEffect(source,target,data,skillId,passive,schedule)
 end
 local signatures={
  ['Engine.PlayerController:IsInputKeyDown']={'StructProperty','BoolProperty'},
+ ['Engine.Actor:K2_GetActorLocation']={'StructProperty'},
  ['mucha.CPP_InputManager:GetAllIMCStackList']={'ArrayProperty'},
  ['mucha.CPP_BFL_Map:GetMapUnitParameter']={'IntProperty','ObjectProperty'},
  ['mucha.CPP_BFL_Unit:GetPlayableUnitParameterObj']={'IntProperty','ObjectProperty'},

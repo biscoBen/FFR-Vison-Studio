@@ -11,6 +11,16 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Encounter status follows the field shortcuts
+
+- Keep the ON/OFF label at the bottom of the screen and follow the field
+  shortcut list's visibility and opacity. F7 and holding both triggers for
+  one second still toggle random encounters while the label is hidden.
+- Read the field layout without modifying it. When the game does not expose
+  a matching list, hide the label during travel and show it after half a
+  second at rest. If both checks are unavailable the status stays visible.
+- The native layout name and animation timing need in-game confirmation.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

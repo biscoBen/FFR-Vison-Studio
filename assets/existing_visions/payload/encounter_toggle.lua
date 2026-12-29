@@ -100,6 +100,7 @@ local function suspend(reason,teardown)
     end
     restore()
     if teardown then remove_badge() else hide_badge() end
+    if display then display.idle=nil end
     holdStart,held=nil,true
     runtime.inputPath=nil
 end
@@ -171,12 +172,139 @@ local function badge(actor)
     end
     return display~=nil and display:valid()
 end
-local function paint()
+-- Observe the field shortcut list without attaching anything to the game's
+-- WidgetTree. Keep only the manager identity and panel indexes between ticks.
+local function widget_root(widget)
+    local tree=widget.WidgetTree
+    if live(tree) then return tree.RootWidget end
+end
+local function find_shortcuts()
+    local panel,user=native('UMG.PanelWidget'),native('UMG.UserWidget')
+    local remaining=96
+    local function search(node,path)
+        if remaining<=0 or #path>12 or not hud_live(node) then return end
+        remaining=remaining-1
+        -- Match the field function list, not the separate quest side menu,
+        -- minimap, or the contextual action prompt. No localized text reads.
+        local name=node:GetFullName()
+        local kind,instance=name:match('^(%S+) .*[%.:]([^%.:]+)$')
+        local id=((kind or '')..' '..(instance or name)):lower():gsub('_','')
+        if id:find('fieldfunctionlist',1,true) or id:find('fieldfunclist',1,true)
+            or id:find('wbpfunctionlist',1,true) then
+            return node:GetAddress()
+        end
+        -- Some layouts wrap the list in another field UserWidget. Do not
+        -- search every unrelated widget's private tree (e.g. the minimap).
+        if node:IsA(user) and (id:find('field',1,true) or id:find('layout',1,true)) then
+            path[#path+1]='root'
+            local found=search(widget_root(node),path)
+            if not found then path[#path]=nil end
+            return found
+        end
+        if not node:IsA(panel) then return end
+        for i=0,math.min(node:GetChildrenCount(),remaining)-1 do
+            if remaining<=0 then return end
+            path[#path+1]=i
+            local found=search(node:GetChildAt(i),path)
+            if found then return found end
+            path[#path]=nil
+        end
+    end
+    for _,manager in ipairs(FindAllOf('CPP_FieldWidgetManager') or {}) do
+        if hud_live(manager) and not manager:GetFullName():find('Default__',1,true) then
+            local layout=manager.LayoutWidget
+            if hud_live(layout) and same(layout:GetOwningPlayer(),display.controller) then
+                local world=layout:GetWorld()
+                local path={}
+                local target=live(world) and world:GetAddress()==display.worldAddress and search(widget_root(layout),path)
+                if target then
+                    return {manager=identity(manager),layout=layout:GetAddress(),path=path,target=target}
+                end
+            end
+        end
+    end
+end
+local function opacity(node)
+    local state=node:GetVisibility()
+    if state==1 or state==2 then return 0 end -- Collapsed / Hidden
+    return math.max(0,math.min(1,node:GetRenderOpacity()))
+end
+local function shortcut_opacity(now)
+    local guide=display.guide
+    if not guide then
+        if display.nextScan and now<display.nextScan and display.nextScan-now<=3 then return end
+        display.nextScan=now+3
+        guide=find_shortcuts()
+        if not guide then return end
+        display.guide=guide
+    end
+    local manager=resolve(guide.manager)
+    if not hud_live(manager) then return end
+    local layout=manager.LayoutWidget
+    if not hud_live(layout) or layout:GetAddress()~=guide.layout then
+        return
+    end
+    local alpha=opacity(layout)
+    local node=widget_root(layout)
+    local panel,user=native('UMG.PanelWidget'),native('UMG.UserWidget')
+    for _,index in ipairs(guide.path) do
+        if not hud_live(node) then return end
+        alpha=alpha*opacity(node)
+        if index=='root' then
+            if not node:IsA(user) then return end
+            node=widget_root(node)
+        else
+            if not node:IsA(panel) or index>=node:GetChildrenCount() then return end
+            node=node:GetChildAt(index)
+        end
+    end
+    if not hud_live(node) or node:GetAddress()~=guide.target then return end
+    alpha=alpha*opacity(node)
+    if node:IsA(user) then
+        local root=widget_root(node)
+        if hud_live(root) then alpha=alpha*opacity(root) end
+    end
+    return alpha
+end
+local function idle_opacity(actor,now)
+    -- Alternate layouts can omit the list. Sample actual travel on the
+    -- existing 100 ms HUD timer, never in the per-frame InputMove hook.
+    signature('Engine.Actor:K2_GetActorLocation','StructProperty')
+    local location=actor:K2_GetActorLocation()
+    local x,y=location.X,location.Y
+    local idle=display.idle
+    if not idle or idle.actor~=actor:GetAddress() or now<idle.since
+        or math.abs(x-idle.x)+math.abs(y-idle.y)>.5 then
+        display.idle={actor=actor:GetAddress(),since=now,x=x,y=y}
+        return 0
+    end
+    return now-idle.since>=.5 and 1 or 0
+end
+local function paint(actor,now)
+    -- An unavailable native hint must never cancel encounter suppression.
+    local ok,alpha=pcall(shortcut_opacity,now)
+    if not ok or alpha==nil then
+        display.guide=nil
+        ok,alpha=pcall(idle_opacity,actor,now)
+        if not ok then
+            if not runtime.warned then log('Field shortcuts and travel unavailable; keeping status visible');runtime.warned=true end
+            alpha=1
+        elseif not runtime.reportedIdle then
+            log('Field shortcut list unavailable; using travel to hide status')
+            runtime.reportedIdle=true
+        end
+    else
+        if not runtime.reportedGuide then log('Status follows field shortcut list');runtime.reportedGuide=true end
+        display.idle=nil
+    end
+    if alpha<=0 then hide_badge();return end
     display:show()
     display.suspended=nil
-    if painted==runtime.disabled then return end
-    display:set('Random encounters: '..(runtime.disabled and 'OFF' or 'ON')..'   F7 / Hold LT+RT (L2+R2)')
-    painted=runtime.disabled
+    if painted~=runtime.disabled then
+        display:set('Random encounters: '..(runtime.disabled and 'OFF' or 'ON')..'   F7 / Hold LT+RT (L2+R2)')
+        painted=runtime.disabled
+    end
+    if alpha<1 then display.widget:SetRenderOpacity(alpha) end
 end
 local function toggle()
     runtime.disabled=not runtime.disabled
@@ -360,20 +488,20 @@ local function update(keypress)
         if keypress then log('Toggle ignored outside free-walking context: '..tostring(systems)) end
         suspend('walking context unavailable',teardown);return
     end
-    -- Refuse a hidden toggle if the status display is not ready yet.
+    -- A collapsed widget is ready. A missing widget still blocks the toggle.
     if not badge(actor) then
         restore();assert(false,'Waiting for field HUD canvas; encounter control remains unchanged')
     end
     local previous=runtime.disabled
     local gameplay=native('Engine.Default__GameplayStatics')
     local controller=gameplay:GetPlayerController(actor,0)
+    local now=gameplay:GetRealTimeSeconds(actor)
     if live(controller) then
         signature('Engine.PlayerController:IsInputKeyDown','StructProperty,BoolProperty')
         -- Observe digital trigger buttons; never query axes or send/consume
         -- native input. Map navigation and single/all targeting own those axes.
         local left=controller:IsInputKeyDown({KeyName=FName('Gamepad_LeftTrigger')})
         local right=controller:IsInputKeyDown({KeyName=FName('Gamepad_RightTrigger')})
-        local now=gameplay:GetRealTimeSeconds(actor)
         if left and right then
             if not holdStart or now<holdStart then holdStart=now end
             if not held and now-holdStart>=1 then held=true;toggle() end
@@ -384,7 +512,7 @@ local function update(keypress)
     else holdStart,held=nil,true end
     if keypress then toggle() end
     if runtime.disabled then apply(actor,true) else restore();runtime.applied=nil end
-    paint()
+    paint(actor,now)
     if previous~=runtime.disabled then diagnostic('after toggle') end
 end
 local function guarded(keypress)

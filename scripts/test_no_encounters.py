@@ -348,6 +348,98 @@ class NoEncountersTests(unittest.TestCase):
             assert(effectCreations==count and has_effect(parameters[1001],71000))
         ''')
 
+    def test_shortcut_list_and_parent_fades_own_visibility_independently_of_controls(self):
+        self.lifecycle_runtime().execute('''
+            local guide=panel.children[1]
+            local content=guide.WidgetTree.RootWidget
+            guide.visibility=1
+            tick();local badge=lastWidget
+            assert(badge.visibility==1 and not FFRStudioEncounterToggle.disabled)
+            -- F7 still works while moving. No flash or continuous HUD creation.
+            press();local count=effectCreations
+            for i=1,120 do
+                actor.x=i*10
+                hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]({get=function() return actor end})
+                tick();assert(badge.visibility==1 and has_effect(parameters[1001],71000))
+            end
+            assert(created==1 and fieldScans==1 and effectCreations==count and not positionReads)
+            tick(3);assert(badge.visibility==1,'A stop timer must not override the native list')
+            guide.visibility=3;guide.opacity=.5;panel.opacity=.5
+            tick();assert(badge.visibility==3 and badge.opacity==.25 and lastText.label:find('OFF'))
+            guide.opacity=1;panel.opacity=1;content.opacity=0
+            tick();assert(badge.visibility==1)
+            controller.left,controller.right=1,1;tick();tick(1.1);tick(2)
+            assert(not FFRStudioEncounterToggle.disabled and not has_effect(parameters[1001],71000))
+            assert(badge.visibility==1 and content.opacity==0 and guide.visibility==3)
+            controller.left,controller.right=0,0;content.opacity=1;panel.visibility=2
+            tick();assert(badge.visibility==1)
+            panel.visibility=4;tick()
+            assert(badge.visibility==3 and badge.opacity==1 and lastText.label:find('ON'))
+            assert(badge==lastWidget and #viewport==1 and fieldScans==1 and not positionReads)
+        ''')
+
+    def test_nested_field_layout_and_failure_to_read_either_visibility_source(self):
+        self.lifecycle_runtime().execute('''
+            local wrapper,inner=new_hud()
+            wrapper.class=classes['UMG.UserWidget']
+            panel.children[1]=wrapper
+            inner.opacity=.75;tick()
+            assert(lastWidget.opacity==.75 and not positionReads)
+            wrapper.opacity=0;tick();press()
+            assert(lastWidget.visibility==1 and has_effect(parameters[1001],71000))
+            wrapper.opacity=1;inner.opacity=1;tick()
+            assert(lastWidget.visibility==3 and lastText.label:find('OFF') and fieldScans==1)
+            -- Losing both optional observations must leave the toggle usable.
+            panel.children={}
+            actor.K2_GetActorLocation=function() error('no position') end
+            for i=1,25 do tick() end
+            assert(lastWidget.visibility==3 and fieldScans==1 and has_effect(parameters[1001],71000))
+            press();assert(lastText.label:find('ON') and not has_effect(parameters[1001],71000))
+        ''')
+
+    def test_shortcut_lookup_recovers_after_layout_replacement_and_zone_change(self):
+        self.lifecycle_runtime().execute('''
+            tick();local old=panel.children[1];press();local badge=lastWidget
+            old.flags=0x8000
+            local reads=0
+            old.GetVisibility=function() reads=reads+1;error('retiring native list') end
+            tick();assert(reads==0 and badge.visibility==1)
+            hud,panel=new_hud();panel.children[1].visibility=2
+            tick(3.1);assert(badge.visibility==1 and has_effect(parameters[1001],71000))
+            panel.children[1].visibility=0;tick()
+            assert(lastWidget==badge and badge.visibility==3 and lastText.label:find('OFF'))
+            hooks['/Script/mucha.CPP_MapTransitionTrigger:ExecuteTransition'][1]()
+            assert(badge.removed)
+            hud,panel=new_hud();hud.opacity=0;tick()
+            assert(lastWidget~=badge and lastWidget.visibility==1)
+            hud.opacity=1;tick()
+            assert(lastWidget.visibility==3 and lastText.label:find('OFF') and #viewport==1)
+        ''')
+
+    def test_travel_fallback_when_native_list_is_missing_preserves_encounters_and_recovers(self):
+        self.lifecycle_runtime().execute('''
+            local guide=panel.children[1];guide.name='WBP_FieldSideMenu_C /Field.Layout:WidgetTree.Quests'
+            tick();press()
+            for _,method in ipairs({1,3,5}) do
+                actor.movementMethod=method
+                for n=1,20 do
+                    actor.y=(actor.y or 0)+10;tick()
+                    assert(lastWidget.visibility==1 and has_effect(parameters[1001],71000))
+                end
+                tick(.4);assert(lastWidget.visibility==1)
+                tick(.2);assert(lastWidget.visibility==3 and lastText.label:find('OFF'))
+            end
+            assert(fieldScans<=3 and positionReads>60 and created==1)
+            guide.name='WBP_FieldFuncList_C /Field.Layout:WidgetTree.Shortcuts'
+            guide.opacity=0;tick(3.1);assert(lastWidget.visibility==1)
+            local reads=positionReads
+            guide.opacity=1;tick();assert(lastWidget.visibility==3 and positionReads==reads)
+            guide.GetVisibility=function() error('native list unavailable') end
+            for i=1,20 do actor.x=i;tick() end
+            assert(has_effect(parameters[1001],71000) and lastWidget.visibility==1)
+            tick(.6);assert(lastWidget.visibility==3 and created==1)
+        ''')
+
     def test_temporary_menus_events_and_map_ui_reuse_the_native_owned_widget(self):
         lua=self.lifecycle_runtime()
         lua.execute('''
