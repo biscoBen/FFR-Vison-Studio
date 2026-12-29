@@ -11,15 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Separate low HP and knockout poses for party Fina
-
-- With **Crystal Fina (no shell)** selected for party Fina, she sits in the
-  original custom pose and breathes gently at low HP. On knockout, she
-  folds forward during the fall and lies still on her side, facing left.
-  The separate Crystal Fina vision is unchanged.
-- Rebuild and install once to update the battle model. In-game playback,
-  including revival, still needs confirmation.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -247,6 +238,38 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published party Fina battle poses — 2026-12-29
+
+- Studio **1.2.184**, code [`fc54a15`](https://github.com/biscoBen/FFR-Vison-Studio/commit/fc54a15f4e426651360429b7f10e6837216b84b6),
+  [Windows run 52633375292](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52633375292),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52633375292/Sephira-Studio-Test.zip),
+  **83,444,255 bytes**. ZIP SHA-256
+  `ea012c0b4c37c06e02670d55df464f2af3df872b2278a45e835feef8de0b239c`.
+- With **Crystal Fina (no shell)** selected for party Fina, she sits in the
+  original custom pose and breathes gently at low HP. On knockout, she
+  folds forward during the fall and lies still on her side, facing left.
+  The separate Crystal Fina vision is unchanged.
+- Rebuild and install once to update the battle model. In-game playback,
+  including revival, still needs confirmation.
+- The low HP motion anchors frame 174 at the floor and raises the top of
+  Fina’s head by one pixel per breath. The 11-tick knockout uses the opening
+  scene’s fall and curl, then holds a new 48 × 20 sprite. Mirroring stops on
+  landing so the left-facing artwork keeps its orientation.
+- All 97 focused Python checks and 51 focused Flutter tests passed, with
+  one Windows-only skip on Linux. Static analysis and Windows validation,
+  compilation, startup and updater checks passed.
+- Verified the published ZIP and asset manifests. A simulated 1.2.183
+  upgrade and restart preserved 30 test profiles, a custom edit, settings,
+  prepared data and a backup. With the supplied game project and texture,
+  the installed module reproduced the reviewed atlas and motion data.
+  All 34 native cells, the seated artwork and the other 25 battle clips
+  matched 1.2.183. The motion tests simulated the native serializer.
+- First candidate to verified download and checks took **946.5 seconds**
+  including local tests, the fall transition adjustment, waiting and package
+  verification. Windows CI took **736 seconds**. Summed job time
+  was **1027 seconds** (17.1 runner-minutes).
+  These times exclude the player's install.
 
 ## Published party Fina without the shell — 2026-12-29
 
