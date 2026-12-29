@@ -15,8 +15,8 @@ COVER = 197840
 EXTENSIONS = {1336: (19044, 197841), 1401: (19043, 197842)}
 PRIVATE = {COVER, 197841, 197842}
 PREFIX = 'Studio_CoverDuration_'
-DESCRIPTION = ("Protect all allies until the caster's next action. Strategic Acumen "
-               "and Enchanted Ring each add one of the caster's actions.")
+DESCRIPTION = ("Protect all allies for 2 turns, counted when the caster acts. "
+               "Strategic Acumen and Enchanted Ring each add 1 turn.")
 
 
 def source(rows, rel, identity):
@@ -53,9 +53,9 @@ def definitions(rows):
             and extension['addProbability'] == extension['activationProbability'] == 100)
     indices = [i for i, bundle in enumerate(skill['effectBundleList']) if bundle['effectId'] == 19026]
     require(len(indices) == 1)
+    # Keep Multi-Cover's own two-turn duration. Borrow only Guard's action clock.
     result = {EFFECT: [{'row': PREFIX + 'Cover', 'cloneFrom': cover_key, 'set': {
-        'ID': COVER, 'proceedTiming': guard['proceedTiming'],
-        'effectEndActionNum': guard['effectEndActionNum']}}]}
+        'ID': COVER, 'proceedTiming': guard['proceedTiming']}}]}
     native = {SKILL: {skill_key: {
         f'effectBundleList[{indices[0]}].effectId': COVER, 'Description': DESCRIPTION}}, PASSIVE: {}}
     for sid, (eid, private) in EXTENSIONS.items():

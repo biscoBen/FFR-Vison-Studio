@@ -11,6 +11,15 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Multi-Cover base duration
+
+- Studio **1.2.181** restores playable Multi-Cover to **2 turns**. The counter
+  still advances when the caster acts. Strategic Acumen and Enchanted Ring
+  each add one turn, giving **3** with either and **4** with both.
+- Ben saw 1, 2, 2 and 3 on Lid's icon in 1.2.180 with neither, each separately
+  and both. This update keeps those bonuses and the caster's action clock.
+  The new counts and actual expiry still need in-game confirmation.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

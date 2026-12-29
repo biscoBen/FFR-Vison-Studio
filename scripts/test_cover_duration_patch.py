@@ -28,13 +28,14 @@ class CoverDurationPatchTests(unittest.TestCase):
         self.data = inputs()
         self.rows = lambda rel: copy.deepcopy(self.data[rel])
 
-    def test_native_guard_clock_and_specific_cover_selector_preserve_shared_effects(self):
+    def test_two_turn_cover_with_guard_clock_and_both_extenders_preserves_shared_effects(self):
         operations = {}; cover.prepare(operations, self.rows)
         built = build(self.data, operations)
         fx = {row['ID']: row for row in built[cover.EFFECT].values()}
         native = {row['ID']: row for row in self.data[cover.EFFECT].values()}
-        self.assertEqual(fx[197840], dict(native[19026], ID=197840,
-                         effectEndActionNum=1, proceedTiming='ActionBegin'))
+        self.assertEqual(fx[197840], dict(native[19026], ID=197840, proceedTiming='ActionBegin'))
+        self.assertEqual(fx[197840]['effectEndActionNum'], 2)
+        self.assertIn('2 turns', cover.DESCRIPTION)
         for sid, eid, private, flag in ((1336, 19044, 197841, 1), (1401, 19043, 197842, -1)):
             self.assertEqual(fx[private]['ParamList'], [1, 2, 197840, flag] + [-1] * 11)
             key, original = cover.source(self.rows, cover.PASSIVE, sid)
@@ -118,6 +119,7 @@ class CoverDurationPatchTests(unittest.TestCase):
             with mock.patch('_ffr_build_cache.subprocess_run', side_effect=export):
                 cover.verify(root, ['ffr-dt'], 'mapping', self.rows)
                 for rel, key, field, value in [
+                    (cover.EFFECT, 'Studio_CoverDuration_Cover', 'effectEndActionNum', 1),
                     (cover.EFFECT, 'Studio_CoverDuration_Cover', 'proceedTiming', 'BeginTurn'),
                     (cover.EFFECT, 'Studio_CoverDuration_197842', 'ParamList', [0] * 15),
                     (cover.SKILL, cover.source(self.rows, cover.SKILL, 400390)[0], 'Cost', 99)]:
