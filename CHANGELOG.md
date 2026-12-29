@@ -11,17 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Crystal Fina without the shell for party battles
-
-- Select **Fina → Change battle model → Crystal Fina (no shell)**. Studio
-  reads the opening scene's separate body from the installed game. This
-  choice needs no added vision and leaves the original Crystal Fina option,
-  voice, walking appearance, story, stats and battle rules alone.
-- Fina curls up at low HP, falls at knockout and stays seated using frame 174
-  of the bundled sheet. Attacks reuse her original casting gestures. The
-  picker shows a portrait. Studio checks the generated movement, facing and
-  effect positions when building. Live battle playback remains unconfirmed.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -249,6 +238,38 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published party Fina without the shell — 2026-12-29
+
+- Studio **1.2.183**, code [`729aa52`](https://github.com/biscoBen/FFR-Vison-Studio/commit/729aa520c2ec757bad2f5655a3af2c17f3430bf9),
+  [Windows run 52619874821](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52619874821),
+  [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52619874821/Sephira-Studio-Test.zip),
+  **83,442,948 bytes**. ZIP SHA-256
+  `934cdbf3454157f185f892330f32add5e819a4ab334b1f53c43c5aa3eb73a2e5`.
+- Select **Fina → Change battle model → Crystal Fina (no shell)**. Studio
+  reads the opening scene's separate body from the installed game. This
+  choice needs no added vision and leaves the original Crystal Fina option,
+  voice, walking appearance, story, stats and battle rules alone.
+- Fina curls up at low HP, falls at knockout and stays seated using frame 174
+  of the bundled sheet. Attacks reuse her original casting gestures. The
+  picker shows a portrait. Studio checks the generated movement, facing and
+  effect positions when building. Live battle playback remains unconfirmed.
+- All 96 focused Python checks passed. Startup tests caught an outdated file
+  count. Studio now checks the exact approved file list. After that fix,
+  106 local Flutter tests passed with one Windows-only skip. Analysis and
+  the Windows build passed, including the full suites, startup with the
+  frozen engine and updater checks.
+- Verified the published ZIP against the extension and Crystal Fina manifests.
+  A simulated upgrade from 1.2.182 and restart preserved 30 test profiles,
+  a custom edit, settings, prepared data and a backup. Motion tests ran
+  against the installed module with synthetic game data and the actual
+  bundled seated frame. In-game timing, alignment and revival need live
+  confirmation.
+- First candidate to verified download and checks took **945.4 seconds**
+  including local tests, corrections, waiting and package verification.
+  Windows CI took **658 seconds**. Summed job time was
+  **895 seconds** (14.9 runner-minutes).
+  These times exclude the player's install.
 
 ## Published encounter status with field shortcuts — 2026-12-29
 

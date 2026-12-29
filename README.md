@@ -4,6 +4,23 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Party Fina without the shell — 2026-12-29
+
+[Verified Studio 1.2.183 / run 52619874821](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52619874821/Sephira-Studio-Test.zip)
+(code `729aa52`, **83.4 MB**).
+
+Close the game and Studio, then update while keeping **Studio Test Data**.
+Under **Party characters**, select **Fina → Change battle model → Crystal
+Fina (no shell) → Use this model**. Run **GO / Build and install**.
+To switch back, choose **Revert to original → Revert battle only** and rebuild.
+
+Studio uses the opening scene's separate body for battles. Fina attacks with
+her casting gestures, curls up at low HP and falls into a seated pose on
+knockout. The picker shows a portrait. The Crystal Fina vision, walking model,
+voice and character progression are independent. Windows and package checks
+passed. Live battle playback still needs confirmation.
+[Validation and delivery](CHANGELOG.md#published-party-fina-without-the-shell--2026-12-29).
+
 ### Encounter status with field shortcuts — 2026-12-29
 
 [Verified Studio 1.2.182 / run 52612874496](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52612874496/Sephira-Studio-Test.zip)
