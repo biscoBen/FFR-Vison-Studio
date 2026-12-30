@@ -11,37 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Esper mastery with Fina and Dark Fina together
-
-- Studio 1.2.186 recognizes a newly spawned friendly esper by matching its
-  exact summon skill to the active battle command when the native owner and
-  execution callback are missing. The battle trace showed Fina casting
-  Shiva with Spirit of Eiko and all four bonuses active. Shiva had no
-  owner link, and no matching execution event reached the observer.
-- Keep the caster attached through later commands. A conflicting or
-  unsupported command cannot supply another character’s bonuses. The
-  existing game-thread scan checks commands on spawn. No new polling loop,
-  broad job search, additional hotkey or change to Eiko’s rewards.
-- Includes the learned MR repair for Lunera and Barusa. Upgrade directly
-  from 1.2.184 and rebuild once. Live battle and save confirmation remain
-  pending.
-
-### Learned rewards for Lunera and Barusa
-
-- Studio 1.2.185 recognizes the game's actual MR lookup, which takes the
-  vision ID first and the party member's ID second. Previously the error
-  `unsupported MR-level getter parameter: id` stopped the update before
-  any rank checks or writes.
-- Loading a save with the updated runtime grants Wind Immunity at Lunera
-  MR5 and Earth Eater at Barusa MR9 to each eligible character. Keep
-  Critical Counter. Remove the old Speed +5% and clear its equipped slot
-  only when the character has no other earned MR source in the current
-  build. Bartz MR5 and edited rewards count. New skills remain unequipped.
-- Detect when these rewards alone require UE4SS. Verify the nested array
-  writer on temporary data, re-read the active party after applying changes
-  and check recovery after failed writes. Mastery points stay intact.
-  Normal saving persists changes. Real-save confirmation is pending.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -269,6 +238,80 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published esper mastery and learned MR repairs — 2026-12-29
+
+- Combined Studio **1.2.186**, code [`f2072d0`](https://github.com/biscoBen/FFR-Vison-Studio/commit/f2072d0b9e54c2f264c98fb433a851876040df30),
+  [Windows run 52645140421](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52645140421) and [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52645140421/Sephira-Studio-Test.zip),
+  **83,446,562 bytes**. ZIP SHA-256
+  `c1d6f5af522d3d8eacef26c4af61f234764e197d3ba334207dec136b5bc76081`.
+- Studio 1.2.186 recognizes a newly spawned friendly esper by matching its
+  exact summon skill to the active battle command when the native owner and
+  execution callback are missing. The battle trace showed Fina casting
+  Shiva with Spirit of Eiko and all four bonuses active. Shiva had no
+  owner link, and no matching execution event reached the observer.
+- Keep the caster attached through later commands. A conflicting or
+  unsupported command cannot supply another character’s bonuses. The
+  existing game-thread scan checks commands on spawn. No new polling loop,
+  broad job search, additional hotkey or change to Eiko’s rewards.
+- Includes the learned MR repair for Lunera and Barusa. Upgrade directly
+  from 1.2.184 and rebuild once. Live battle and save confirmation remain
+  pending.
+- Passed 114 focused Python checks, 42 Flutter tests with one Windows-only
+  skip on Linux, static analysis and Windows validation and compilation.
+  Verified the downloaded ZIP and manifests against the source commit.
+  A direct upgrade from 1.2.184 and a second start kept all 30 test profiles,
+  a custom edit, settings, prepared data and a backup.
+- Passed 43 MR and esper tests against the installed tools. The Lua replay
+  used 427 samples from one Shiva battle. Version 1.2.184 failed to identify
+  the caster. This update identified Fina at spawn before Shiva acted.
+  The simulation applied the spawn effects once and credited MP only to
+  Fina, once for each of the three modeled actions. The trace does not
+  establish whether the game invoked the completion or extra-action hooks.
+  Cancelled, conflicting, item and wrong-species commands granted no bonuses.
+- Repeated 21,296 simulated character cases across all eight party members
+  and checked the combined runtime with 16 combinations of the encounter,
+  map, auto-battle and evasion settings. No diagnostic mod is required.
+- First combined candidate to verified download took **922.4 seconds**,
+  including the early-hook refinement, local tests, the correction to the
+  package test harness, waiting and package verification. From the first MR
+  candidate through both builds, elapsed time was **1509.5 seconds**.
+  Combined Windows CI took **752 seconds**. Its summed job time
+  was **939 seconds** (15.7 runner-minutes).
+  These times exclude installation on a player's PC.
+
+## Published Lunera and Barusa learned rewards — 2026-12-29
+
+- Studio **1.2.185**, code [`a8d39c3`](https://github.com/biscoBen/FFR-Vison-Studio/commit/a8d39c39c19444591d443f05a6962fd41952f02f),
+  [Windows run 52643669350](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52643669350) and [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52643669350/Sephira-Studio-Test.zip),
+  **83,445,412 bytes**. ZIP SHA-256
+  `00e3937e440b630b73fd65b049df0d0fc83f8fa8347f3bb304e4128c8828409e`. The MR repair is unchanged in 1.2.186.
+- Studio 1.2.185 recognizes the game's actual MR lookup, which takes the
+  vision ID first and the party member's ID second. Previously the error
+  `unsupported MR-level getter parameter: id` stopped the update before
+  any rank checks or writes.
+- Loading a save with the updated runtime grants Wind Immunity at Lunera
+  MR5 and Earth Eater at Barusa MR9 to each eligible character. Keep
+  Critical Counter. Remove the old Speed +5% and clear its equipped slot
+  only when the character has no other earned MR source in the current
+  build. Bartz MR5 and edited rewards count. New skills remain unequipped.
+- Detect when these rewards alone require UE4SS. Verify the nested array
+  writer on temporary data, re-read the active party after applying changes
+  and check recovery after failed writes. Mastery points stay intact.
+  Normal saving persists changes. Real-save confirmation is pending.
+- Reproduced the failure with 1.2.184 and confirmed the game's native
+  `GetSynchroMasteryLevel(ID, UnitId)` signature. Regression tests distinguish
+  Barusa (13531) from Crystal Fina (13503) and check disabled presets,
+  edited rewards, unfamiliar signatures, detached rows, failed writes and
+  save switching.
+- Passed 107 focused Python checks, 42 Flutter tests with one Windows-only
+  skip on Linux, static analysis and Windows validation and compilation.
+  Verified the downloaded ZIP, manifests and upgrade from 1.2.184.
+  All 19 learned-reward tests passed against the installed tools.
+- First candidate to verified download took **773.7 seconds**
+  including local checks, documentation, waiting and package verification.
+  Windows CI took **592 seconds**. Its summed job time was
+  **826 seconds** (13.8 runner-minutes).
 
 ## Published party Fina battle poses — 2026-12-29
 

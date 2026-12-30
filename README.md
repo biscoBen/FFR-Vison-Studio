@@ -4,6 +4,31 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Esper mastery and learned MR repairs — 2026-12-29
+
+[Verified Studio 1.2.186 / run 52645140421](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52645140421/Sephira-Studio-Test.zip)
+(code `f2072d0`, **83.4 MB**).
+
+**Upgrade directly from 1.2.184.** This package includes the
+[1.2.185 learned MR repair](CHANGELOG.md#published-lunera-and-barusa-learned-rewards--2026-12-29).
+
+- **Eiko** — When both Finas are in the party, Studio can match a new
+  esper to its summoner through the confirmed battle command. Keep Spirit
+  of Eiko, Eiko or the individual bonuses on the character who summons.
+- **Lunera MR5** — Learn Wind Immunity. Keep Speed +5% and its equipped
+  slot if that character earned it from Bartz MR5 or another MR teacher
+  in this build. Otherwise, the old Speed reward and its slot are cleared.
+- **Barusa MR9** — Learn Earth Eater and keep Critical Counter. Each
+  party member qualifies separately. New passives start unequipped.
+
+Close the game and Studio. If the temporary esper observer is still
+enabled, run **Disable Esper Diagnostics.cmd** from its extracted folder.
+Update while keeping **Studio Test Data**. Keep the relevant presets enabled
+and run **GO / Build and install** once with UE4SS active. Load your existing
+save, check the learned skills and save normally. No reset, repeat preparation
+or relearning is needed. Live gameplay and save confirmation are pending.
+[Validation and delivery](CHANGELOG.md#published-esper-mastery-and-learned-mr-repairs--2026-12-29).
+
 ### Party Fina battle poses — 2026-12-29
 
 [Verified Studio 1.2.184 / run 52633375292](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52633375292/Sephira-Studio-Test.zip)
@@ -95,17 +120,9 @@ Lunera MR5 teaches **Wind Immunity**, replacing Speed +5%; her MR9 Auto-Haste
 stays in place. Barusa MR9 teaches **Earth Eater**, replacing Critical Counter,
 which Lilith still teaches at MR7. Preserve the native 30/50 AP equip costs.
 
-For each character who already earned the changed rank, reconcile the learned
-list on save load: remove Speed +5% and learn Wind Immunity, or learn Earth Eater
-while keeping Critical Counter. An equipped Speed +5% slot becomes empty; new
-passives are available to equip normally. Mastery points and other abilities stay.
-
-Close Studio and the game, update while keeping **Studio Test Data**, then
-**GO / Build and install** with the UE4SS runtime enabled. Keep the existing
-prepared data and roster. Load your save, check the learned abilities and save
-normally; no reset or relearning is required. Windows and downloaded-package
-checks pass; real-save confirmation is pending. The working 1.2.178 startup and
-treasure corrections remain included.
+The original 1.2.179 update for already-earned ranks stopped at the game's
+MR lookup. Use **1.2.185 or later** to update those learned skills on an
+existing save. See the Lunera and Barusa instructions above.
 [Validation and measured timings](CHANGELOG.md#published-elemental-mr-rewards-and-learned-save-migration--2026-12-15).
 
 ### Official patch package precedence — 2026-12-14
