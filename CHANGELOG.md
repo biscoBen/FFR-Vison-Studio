@@ -11,6 +11,21 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Esper mastery with Fina and Dark Fina together
+
+- Studio 1.2.186 recognizes a newly spawned friendly esper by matching its
+  exact summon skill to the active battle command when the native owner and
+  execution callback are missing. The battle trace showed Fina casting
+  Shiva with Spirit of Eiko and all four bonuses active. Shiva had no
+  owner link, and no matching execution event reached the observer.
+- Keep the caster attached through later commands. A conflicting or
+  unsupported command cannot supply another character’s bonuses. The
+  existing game-thread scan checks commands on spawn. No new polling loop,
+  broad job search, additional hotkey or change to Eiko’s rewards.
+- Includes the learned MR repair for Lunera and Barusa. Upgrade directly
+  from 1.2.184 and rebuild once. Live battle and save confirmation remain
+  pending.
+
 ### Learned rewards for Lunera and Barusa
 
 - Studio 1.2.185 recognizes the game's actual MR lookup, which takes the

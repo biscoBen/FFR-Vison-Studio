@@ -2,7 +2,7 @@
 -- summoned by Fina or Archmage Fina are eligible. No save/loadout mutation.
 local config = require('config')
 if config.esperMastery ~= 1 then return end
-local runtime = {states={}, summoners={}, callbacks={}, guarded=false, errors={}}
+local runtime = {states={}, summoners={}, claimed={}, observed={}, callbacks={}, guarded=false, errors={}}
 local SUMMONS = {[430980]=10451,[430990]=10452,[431000]=10453,
     [431010]=10454,[431020]=10455,[431030]=10456,[431040]=10457,
     [431050]=10458,[431060]=10459}
@@ -72,17 +72,101 @@ local function remember_summoner(context)
         -- Capture actual native action execution, not queued menu choices. Two
         -- casters may select the same summon before either command executes.
         -- Keep unsupported friendly casters too, so they cannot borrow an MR.
-        runtime.summoners[id]={actor=actor}
+        -- A failed execution must not own another summon later in battle.
+        runtime.summoners[id]={actor=actor, count=p:GetActionCountInBattle(), ticks=100}
         log('Summoner action; caster=' .. p:GetUnitId() .. '; esper=' .. id)
     end)
 end
-local function owner(parameter, previous)
+local function battle_ui()
+    for _,ui in ipairs(FindAllOf('CPP_UI_BattleSubsystem') or {}) do
+        if valid(ui) and ui.bDuringBattle then return ui end
+    end
+end
+-- The friendly AI can bypass Execute and leave m_SkillId at -1. During
+-- the actual spawn, match the confirmed command to this exact esper.
+-- Never cache menu choices or infer a caster from who has Eiko equipped.
+local function confirmed_summon(ui,id)
+    local manager=ui.BtlCmdManager
+    if not valid(manager) then return end
+    local match,ambiguous
+    local scanned=0
+    each(manager.ExecuteDataList,function(data)
+        each(data.DecideDataList,function(cmd)
+            scanned=scanned+1
+            assert(scanned<=128,'unexpected command list size')
+            if not cmd.isUseItem and SUMMONS[cmd.actionId]==id then
+                local uid=cmd.actionUnitUniqueId
+                if type(uid)~='number' or uid<0 or uid%1~=0 or (match and match~=uid) then
+                    ambiguous=true
+                else match=uid end
+            end
+        end)
+    end)
+    if ambiguous then return false end
+    if not match then return end
+    if not runtime.unitIdChecked then
+        local fn=native('mucha.CPP_BFL_Battle:GetUnitIdByUniqueId')
+        assert(valid(fn),'battle unit lookup unavailable')
+        local fields={}
+        fn:ForEachProperty(function(p) fields[#fields+1]=p:GetFullName():match('^(%w+)') end)
+        assert(table.concat(fields,',')=='IntProperty,IntProperty','unsupported battle unit lookup')
+        runtime.unitIdChecked=true
+    end
+    local battle=native('mucha.Default__CPP_BFL_Battle')
+    assert(valid(battle),'battle subsystem unavailable')
+    local unit=battle:GetUnitIdByUniqueId(match)
+    if unit~=1003 and unit~=1006 then return false end
+    local caster,p=summoner(battle:GetBattleUnitByUnitId(unit,false))
+    if not caster or p:GetUnitId()~=unit or p:IsDead() then return false end
+    -- One confirmed action can stay visible through several scans.
+    local address,count=caster:GetAddress(),p:GetActionCountInBattle()
+    local used=runtime.claimed[id]
+    if used and used.address==address and used.count==count then return false end
+    runtime.claimed[id]={address=address,count=count}
+    return caster
+end
+local function owner(parameter,previous,ui,spawn)
     local linked=parameter.m_pVisionOwner
+    if previous then
+        if valid(linked) then return summoner(linked) end
+        return summoner(previous.caster)
+    end
+    if spawn.rejected and not valid(linked) then return nil end
+    local id=parameter:GetUnitId()
+    local cast=runtime.summoners[id]
+    runtime.summoners[id]=nil
+    local confirmed
+    if not spawn.checked and parameter:GetActionCountInBattle()==0 then
+        -- A native skill hook can see a fresh esper before the periodic scan.
+        ui=ui or battle_ui()
+        if ui then
+            spawn.checked=true
+            confirmed=safe('confirmed summon owner',function() return confirmed_summon(ui,id) end)
+        end
+    end
     if valid(linked) then return summoner(linked) end
-    -- A later cast must not transfer an existing esper to the other Fina.
-    if previous then return summoner(previous.caster) end
-    local cast=runtime.summoners[parameter:GetUnitId()]
-    if cast then return summoner(cast.actor) end
+    -- Rejections must survive subsequent hooks and ticks, even when there
+    -- is just one Fina available for the legacy fallback.
+    if cast then
+        local actor,p=summoner(cast.actor)
+        if not actor or p:IsDead() then spawn.rejected=true;return nil end
+        if p:GetActionCountInBattle()==cast.count then
+            if confirmed==nil or (confirmed and confirmed:GetAddress()==actor:GetAddress()) then
+                return actor,p
+            end
+            spawn.rejected=true
+            return nil
+        end
+        -- The old action has ended. Only an independent live match can
+        -- identify this new spawn.
+        if not confirmed then spawn.rejected=true;return nil end
+    end
+    if confirmed~=nil then
+        if not confirmed then spawn.rejected=true;return nil end
+        local caster,p=summoner(confirmed)
+        if caster then log('Confirmed summon; caster=' .. p:GetUnitId() .. '; esper=' .. id) end
+        return caster,p
+    end
     -- Native beasts often have no owner link. Resolve a sole eligible actor
     -- when observing an already active summon; never guess between both Finas.
     local battle=native('mucha.Default__CPP_BFL_Battle')
@@ -97,7 +181,7 @@ local function owner(parameter, previous)
     end
     return found,wearer
 end
-local function state(ai)
+local function state(ai,ui,observed)
     if not valid(ai) then return nil end
     local actor=ai:GetOwnerUnit()
     if not valid(actor) then return nil end
@@ -111,7 +195,13 @@ local function state(ai)
     -- UE4SS 3.0.1 compares Lua userdata wrappers, not their native pointers.
     -- A fresh wrapper must not grant HP/damage again or reset the extra action.
     if s and (not valid(s.actor) or s.address~=address) then s=nil end
-    local caster,wearer=owner(parameter,s)
+    local spawn=runtime.observed[key]
+    if not spawn or spawn.address~=address then
+        spawn={address=address}
+        runtime.observed[key]=spawn
+    end
+    if observed then observed[key]=spawn end
+    local caster,wearer=owner(parameter,s,ui,spawn)
     if not valid(caster) or not valid(wearer) then return nil end
     if not s then
         s={address=address,id=id}
@@ -264,18 +354,23 @@ safe('summoner action hook',function()
 end)
 runtime.tick=function()
     safe('esper spawn scan',function()
-        local active=false
-        for _,ui in ipairs(FindAllOf('CPP_UI_BattleSubsystem') or {}) do
-            if valid(ui) and ui.bDuringBattle then active=true;break end
+        local active=battle_ui()
+        if not active then
+            runtime.states={};runtime.summoners={};runtime.observed={};runtime.claimed={}
+            return
         end
-        if not active then runtime.states={};runtime.summoners={};return end
-        local seen={}
+        for id,cast in pairs(runtime.summoners) do
+            cast.ticks=cast.ticks-1
+            if cast.ticks<=0 then runtime.summoners[id]=nil end
+        end
+        local seen,observed={},{}
         for _,actor in ipairs(FindAllOf('CPP_BtlUnit') or {}) do
             if valid(actor) and not actor:GetFullName():find('Default__',1,true) then
-                local s=state(actor:GetUnitAI())
+                local s=state(actor:GetUnitAI(),active,observed)
                 if s then seen[actor:GetFullName()]=true;prepare(s) end
             end
         end
+        runtime.observed=observed
         for key in pairs(runtime.states) do if not seen[key] then runtime.states[key]=nil end end
     end)
     return false

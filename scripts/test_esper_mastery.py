@@ -13,6 +13,203 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class EsperMasteryTests(unittest.TestCase):
+    def command_runtime(self):
+        from lupa.lua54 import LuaRuntime
+        lua=LuaRuntime()
+        lua.execute((ROOT/'scripts/fixtures/esper_mastery_runtime.lua').read_text())
+        lua.execute('cmd=install_command_fixture()')
+        lua.execute((ROOT/'assets/existing_visions/payload/esper_mastery.lua').read_text())
+        return lua
+
+    def test_shiva_spawn_identifies_fina_without_execute_and_pays_each_action_once(self):
+        lua=self.command_runtime()
+        lua.execute('''
+            -- Both Finas are present. Only Fina has the four mastery bonuses.
+            fina.parameter.passives={1960,1961,1962,1963}
+            fina.parameter.effects={[196000]=true,[196100]=true,[196200]=true,[196300]=true}
+            fina.parameter.count=1;fina.parameter.maxmp=788;fina.parameter.mp=242
+            tick()
+            cmd.queue(cmd.action(2,431000));fina.parameter.mp=192
+            for _=1,16 do tick() end
+            assert(next(FFRStudioEsperMastery.summoners)==nil and cmd.lookups==0)
+            local shiva=actor(10453,'Shiva');shiva.ai.m_SkillId=-1
+            actors={fina,archmage,shiva}
+            tick()
+            assert(shiva.parameter.maxhp==120 and shiva.parameter.hp==120)
+            assert(fina.parameter.mp==192 and archmage.parameter.mp==10)
+            shiva.parameter.hp=75;shiva.wrappers=true
+            for _=1,8 do tick() end
+            assert(shiva.parameter.hp==75 and shiva.ai.effectCalls[196001]==1)
+            assert(shiva.ai.effectCalls[196201]==1 and shiva.ai.effectCalls[196202]==1)
+            assert(cmd.lookups==1 and cmd.signatureReads==1)
+            shiva.parameter.count=1
+            cmd.finish(shiva,300350);cmd.finish(shiva,300350)
+            assert(fina.parameter.mp==215)
+            cmd.queue();fina.parameter.count=2;tick()
+            cmd.queue(cmd.action(3,408010));tick()
+            shiva.parameter.count=2;shiva.ai.remaining=0
+            assert(shiva.ai:GetRemainingActionNumSummonedUnit()==1)
+            assert(shiva.ai:GetRemainingActionNumSummonedUnit()==1)
+            cmd.finish(shiva,220070);assert(fina.parameter.mp==238)
+            local previous=math.random;math.random=function() return 30 end
+            shiva.ai:SetSkill(220070)
+            assert(shiva.ai.skill==300040,'The confirmed caster supplies the early special bonus')
+            math.random=previous
+            shiva.parameter.count=3
+            assert(shiva.ai:GetRemainingActionNumSummonedUnit()==0)
+            cmd.finish(shiva,300040,-1);cmd.finish(shiva,300040,-1)
+            assert(fina.parameter.mp==261 and fina.ai.effectCalls[196101]==3)
+            assert(archmage.parameter.mp==10 and not archmage.ai.effectCalls[196101])
+            assert(next(FFRStudioEsperMastery.errors)==nil)
+        ''')
+
+    def test_confirmed_archmage_uses_her_own_vision_and_never_borrows_finas_rewards(self):
+        lua=self.command_runtime()
+        lua.execute('''
+            fina.parameter.passives={1960,1963}
+            archmage.parameter.m_pVision=actor(13515,'Eiko')
+            archmage.parameter.m_pVision.parameter.passives={1961,1962}
+            cmd.queue(cmd.action(2,431000),cmd.action(3,430990))
+            local ifrit=actor(10452,'Ifrit')
+            actors={fina,archmage,ifrit};tick()
+            assert(ifrit.parameter.maxhp==120 and not ifrit.ai.effectCalls[196001])
+            cmd.queue(cmd.action(2,430990));tick()
+            ifrit.parameter.count=1;cmd.finish(ifrit,414010)
+            assert(archmage.parameter.mp==13 and fina.parameter.mp==10)
+            assert(FFRStudioEsperMastery.states.Ifrit.caster==archmage)
+            assert(next(FFRStudioEsperMastery.errors)==nil)
+        ''')
+
+    def test_unmarked_caster_does_not_inherit_mastery_from_party_member(self):
+        for other in ('{}','{1960,1961,1962,1963}'):
+            with self.subTest(other=other):
+                lua=self.command_runtime()
+                lua.execute('archmage.parameter.passives='+other)
+                lua.execute('''
+                    cmd.queue(cmd.action(2,431000))
+                    local shiva=actor(10453,'Shiva')
+                    actors={fina,archmage,shiva};tick()
+                    shiva.parameter.count=1;cmd.finish(shiva,300350)
+                    assert(next(shiva.ai.effectCalls)==nil)
+                    assert(fina.parameter.mp==10 and archmage.parameter.mp==10)
+                    assert(next(FFRStudioEsperMastery.errors)==nil)
+                ''')
+
+    def test_canceled_ambiguous_and_unrelated_commands_cannot_claim_a_spawn(self):
+        for case,commands in {
+            'cancel':'cmd.queue(cmd.action(2,431000));tick();cmd.queue()',
+            'item':'cmd.queue(cmd.action(2,431000,true))',
+            'wrong esper':'cmd.queue(cmd.action(2,430990))',
+            'other caster':'cmd.queue(cmd.action(0,431000))',
+            'both casters':'cmd.queue(cmd.action(2,431000),cmd.action(3,431000))',
+            'already acted':'shiva.parameter.count=1;cmd.queue(cmd.action(2,431000))',
+            'wrong signature':"cmd.returnKind='BoolProperty';cmd.queue(cmd.action(2,431000))",
+        }.items():
+            with self.subTest(case=case):
+                lua=self.command_runtime()
+                lua.execute('''
+                    fina.parameter.passives={1960,1961,1962}
+                    archmage.parameter.passives={1960,1961,1962}
+                    shiva=actor(10453,'Shiva')
+                ''')
+                lua.execute(commands)
+                lua.execute('''
+                    actors={fina,archmage,shiva};tick()
+                    assert(next(shiva.ai.effectCalls)==nil)
+                    cmd.queue(cmd.action(2,431000));tick()
+                    shiva.parameter.count=1;cmd.finish(shiva,300350)
+                    assert(next(shiva.ai.effectCalls)==nil,'A later command cannot claim an older esper')
+                    assert(fina.parameter.mp==10 and archmage.parameter.mp==10)
+                ''')
+                if case=='wrong signature': self.assertEqual(lua.eval('cmd.lookups'),0)
+                else: self.assertTrue(lua.eval('next(FFRStudioEsperMastery.errors)==nil'))
+
+    def test_confirmed_cast_is_consumed_once_then_resets_for_another_cast_or_battle(self):
+        lua=self.command_runtime()
+        lua.execute('''
+            fina.parameter.passives={1960};archmage.parameter.passives={1962}
+            local function spawn()
+                local shiva=actor(10453,'Shiva')
+                actors={fina,archmage,shiva};tick()
+                return shiva
+            end
+            cmd.queue(cmd.action(2,431000))
+            local first=spawn()
+            assert(first.ai.effectCalls[196001]==1)
+            local duplicate=spawn()
+            assert(next(duplicate.ai.effectCalls)==nil,'A lingering command must not be consumed twice')
+            fina.parameter.count=1
+            local second=spawn()
+            assert(second.ai.effectCalls[196001]==1)
+            cmd.queue(cmd.action(3,431000));tick()
+            local third=spawn()
+            assert(second.parameter.maxhp==100 and third.parameter.maxhp==120)
+            assert(not third.ai.effectCalls[196001])
+            battleUI.bDuringBattle=false;tick()
+            assert(next(FFRStudioEsperMastery.states)==nil)
+            battleUI.bDuringBattle=true
+            local fresh=spawn()
+            assert(fresh.parameter.maxhp==120,'The same caster and action count may recur next battle')
+            assert(next(FFRStudioEsperMastery.errors)==nil)
+        ''')
+
+    def test_rejected_command_cannot_fall_back_to_the_only_fina_on_later_scans_or_hooks(self):
+        for commands,hook_first in (
+            ('cmd.action(0,431000)',False),
+            ('cmd.action(0,431000),cmd.action(2,431000)',False),
+            ('cmd.action(0,431000)',True),
+        ):
+            with self.subTest(commands=commands,hook_first=hook_first):
+                lua=self.command_runtime()
+                lua.globals().hookFirst=hook_first
+                lua.execute('cmd.queue('+commands+')')
+                lua.execute('''
+                    partyActors={[1003]=fina}
+                    fina.parameter.passives={1960,1961,1962,1963}
+                    local shiva=actor(10453,'Shiva')
+                    actors={fina,shiva}
+                    if hookFirst then assert(shiva.ai:GetRemainingActionNumSummonedUnit()==2) end
+                    tick()
+                    cmd.queue()
+                    for _=1,6 do
+                        tick()
+                        assert(shiva.ai:GetRemainingActionNumSummonedUnit()==2)
+                        shiva.parameter.think=2;assert(shiva.parameter:GetThinkNum()==2)
+                        shiva.ai.remaining=0
+                        assert(shiva.ai:GetRemainingActionNumSummonedUnit()==0)
+                        shiva.ai.remaining=2
+                    end
+                    shiva.parameter.count=1;cmd.finish(shiva,300350)
+                    assert(fina.parameter.mp==10 and next(shiva.ai.effectCalls)==nil)
+                    actors={fina};tick()
+                    local later=actor(10453,'Shiva')
+                    actors={fina,later};tick()
+                    assert(later.parameter.maxhp==120,'A rejection belongs to the old spawn only')
+                    assert(next(FFRStudioEsperMastery.errors)==nil)
+                ''')
+
+    def test_execute_conflict_requires_explicit_owner_and_agreement_keeps_native_owner(self):
+        lua=self.command_runtime()
+        lua.execute('''
+            fina.parameter.passives={1960,1961};archmage.parameter.passives={1962}
+            fina.ai:SetSkill(431000);fina.ai:Execute()
+            cmd.queue(cmd.action(3,431000))
+            local shiva=actor(10453,'Shiva')
+            actors={fina,archmage,shiva}
+            assert(shiva.ai:GetRemainingActionNumSummonedUnit()==2)
+            tick()
+            cmd.queue();tick()
+            assert(next(shiva.ai.effectCalls)==nil)
+            shiva.parameter.m_pVisionOwner=archmage;tick()
+            assert(shiva.parameter.maxhp==120 and not shiva.ai.effectCalls[196001])
+            fina.ai:SetSkill(430990);fina.ai:Execute()
+            cmd.queue(cmd.action(2,430990))
+            local ifrit=actor(10452,'Ifrit')
+            actors={fina,archmage,ifrit};tick()
+            assert(ifrit.ai.effectCalls[196001]==1 and ifrit.parameter.maxhp==100)
+            assert(next(FFRStudioEsperMastery.errors)==nil)
+        ''')
+
     def test_optional_owner_hook_failure_does_not_disable_mastery_for_a_sole_summoner(self):
         from lupa.lua54 import LuaRuntime
         lua=LuaRuntime()

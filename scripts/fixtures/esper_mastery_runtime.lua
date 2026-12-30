@@ -111,6 +111,45 @@ local function finish(a,skill,selected)
         error('The native CPP_BtlSkill has no callable GetSkillId object method') end})})
     hooks['/Script/mucha.CPP_BtlJobSkill:OnFinishedSkillSequence'][2](context(job))
 end
+
+-- Friendly commands can execute without the reflected AI:Execute callback.
+-- These tests enter only through the game's periodic battle scan and skill hooks.
+function install_command_fixture()
+    local cmd={finish=finish,signatureReads=0,lookups=0,unitIds={[2]=1003,[3]=1006,[0]=1001}}
+    archmage=actor(1006,'Archmage')
+    partyActors={[1003]=fina,[1006]=archmage}
+    actors={fina,archmage}
+    fina.ai.m_SkillId=-1;archmage.ai.m_SkillId=-1
+    battleUI.BtlCmdManager=object({ExecuteDataList=array({})})
+    function cmd.action(uid,skill,item)
+        return {actionUnitUniqueId=uid,actionId=skill,isUseItem=item or false}
+    end
+    function cmd.queue(...)
+        local entries={}
+        for _,action in ipairs({...}) do entries[#entries+1]={DecideDataList=array({action})} end
+        battleUI.BtlCmdManager.ExecuteDataList=array(entries)
+    end
+    local path='/Script/mucha.CPP_BFL_Battle:GetUnitIdByUniqueId'
+    local fn=object({ForEachProperty=function(_,visit)
+        cmd.signatureReads=cmd.signatureReads+1
+        visit({GetFullName=function() return 'IntProperty '..path..':UniqueId' end})
+        visit({GetFullName=function() return (cmd.returnKind or 'IntProperty')..' '..path..':ReturnValue' end})
+    end})
+    local find=StaticFindObject
+    function StaticFindObject(name)
+        if name==path then return fn end
+        return find(name)
+    end
+    function bfl:GetUnitIdByUniqueId(uid)
+        cmd.lookups=cmd.lookups+1
+        return cmd.unitIds[uid] or -1
+    end
+    function LoopInGameThreadWithDelay(ms,callback)
+        assert(ms==200);tick=callback;return 12
+    end
+    return cmd
+end
+
 function run_tests()
     local a=actor(10452,'Ifrit');actors={fina,a}
     tick();assert(a.ai:GetRemainingActionNumSummonedUnit()==2)
