@@ -4,6 +4,23 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Idle encounter status — 2026-12-30
+
+[Verified Studio 1.2.188 / run 52804432310](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52804432310/Sephira-Studio-Test.zip)
+(code `7c09cb0`, **83.4 MB**).
+
+The **Random encounters** label hides while you travel. When you stop,
+it follows the World Map, Mini-Map and Quests shortcuts as they fade in.
+If the game keeps the panel marked visible, Studio waits three seconds
+at rest. Press **F7** or hold **LT + RT** (**L2 + R2**) for one second
+to toggle encounters even while the label is hidden.
+
+Close the game and Studio, update while keeping **Studio Test Data**,
+leave **In-game encounter toggle** enabled and use **GO / Build and install**
+once. This build keeps the 1.2.187 startup and summon changes.
+[Package checks](CHANGELOG.md#published-idle-encounter-status--2026-12-30)
+passed. Timing with the live shortcut menu still needs confirmation.
+
 ### Startup guard for learned MR rewards — 2026-12-30
 
 [Verified Studio 1.2.187 / run 52799497858](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52799497858/Sephira-Studio-Test.zip)
@@ -19,9 +36,9 @@ and UE4SS active. After loading an existing save, walk a few steps where
 you have control, then check the learned skills before saving. Keep your
 previous save slot until you have confirmed the results.
 
-The startup fault reported with 1.2.186 has no confirmed cause. The
+The player confirmed the game starts with 1.2.187 and reported that summons appear to work. The
 [package checks](CHANGELOG.md#published-startup-guard-for-learned-mr-rewards--2026-12-30)
-use simulated saves. Confirmation in the game is pending.
+use simulated saves. Learned reward confirmation is pending.
 
 ### Esper mastery and learned MR repairs — 2026-12-29
 

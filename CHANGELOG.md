@@ -11,11 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Idle encounter status
-
-- Studio 1.2.188 hides the encounter label during travel even when the field shortcut panel stays visible. The label follows the shortcut rows as they reappear. When the game exposes no transition, the label returns after three seconds at rest.
-- F7 and the one-second trigger hold still work while the label is hidden. The HUD uses the existing timer. Timing with the live field menu needs in-game confirmation.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -243,6 +238,38 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published idle encounter status — 2026-12-30
+
+- Studio **1.2.188**, code [`7c09cb0`](https://github.com/biscoBen/FFR-Vison-Studio/commit/7c09cb07cff33861bf7c3c97428eeceae08856af),
+  [Windows run 52804432310](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52804432310) and [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52804432310/Sephira-Studio-Test.zip),
+  **83,448,207 bytes**. ZIP SHA-256
+  `b141746610aef48093ffb20cd299eeea27aeeb412856e6201f463211ddaf5f0e`.
+- The earlier implementation stopped checking movement when it found the
+  field shortcut panel. Now the label hides during travel even if that panel
+  remains visible. Studio checks the shortcut rows for a fade and uses
+  three seconds at rest when the panel gives no timing signal. A hidden
+  shortcut list still keeps the label hidden. The existing HUD timer checks
+  movement every 100 ms. F7 and holding both triggers work while hidden.
+- In a simulation with an opaque panel, 1.2.187 showed the label on all
+  20 movement samples with encounters ON and all 20 with encounters OFF.
+  The downloaded update hid it on all 40 samples, stayed hidden after 2.9
+  seconds at rest and displayed the correct state by 3.1 seconds. In-game
+  synchronization and frame timing still need confirmation.
+- The player confirmed 1.2.187 starts and reported that summons appear
+  to work. The MR and esper scripts are byte-identical in this update.
+  Individual summon effects and learned rewards still need live confirmation.
+- Passed 254 focused Python tests, 41 local Flutter tests with one
+  Windows-only skip, static analysis, Windows validation and compilation.
+  Verified the ZIP and manifests. Upgrading from 1.2.187 and restarting
+  preserved the test roster, custom edits, settings, prepared data and backup.
+  The installed scripts passed 89 tests, eight HUD combinations, 16 mixed
+  settings, 21,296 simulated MR cases and the Shiva trace replay.
+- From first complete candidate to verified delivery, **842.3 seconds**
+  elapsed including changes to the timing tests, focused checks, waiting
+  and release verification. Windows CI took **584 seconds**.
+  Summed job time was **824 seconds**
+  (13.7 runner-minutes). These figures exclude installation on a player’s PC.
 
 ## Published startup guard for learned MR rewards — 2026-12-30
 
