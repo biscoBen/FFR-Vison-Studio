@@ -4,12 +4,31 @@ This fork's additions and fixes are tracked in [CHANGELOG.md](CHANGELOG.md), sep
 release history. Use the `Sephira's-Update` test packages to try these changes; `master` stays the inherited baseline.
 Keep demo-dependent work in the project's [full-game release checklist](#full-game-release-checklist), shared across task threads.
 
+### Startup guard for learned MR rewards — 2026-12-30
+
+[Verified Studio 1.2.187 / run 52799497858](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52799497858/Sephira-Studio-Test.zip)
+(code `028309e`, **83.4 MB**).
+
+Use this build in place of 1.2.185 or 1.2.186. It includes Fina’s esper
+update and waits for field movement before checking Lunera’s Wind Immunity
+and Barusa’s Earth Eater for characters who already earned those ranks.
+
+Close the game and Studio, update while keeping **Studio Test Data**, then
+use **GO / Build and install** once. Leave the relevant presets enabled
+and UE4SS active. After loading an existing save, walk a few steps where
+you have control, then check the learned skills before saving. Keep your
+previous save slot until you have confirmed the results.
+
+The startup fault reported with 1.2.186 has no confirmed cause. The
+[package checks](CHANGELOG.md#published-startup-guard-for-learned-mr-rewards--2026-12-30)
+use simulated saves. Confirmation in the game is pending.
+
 ### Esper mastery and learned MR repairs — 2026-12-29
 
 [Verified Studio 1.2.186 / run 52645140421](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52645140421/Sephira-Studio-Test.zip)
 (code `f2072d0`, **83.4 MB**).
 
-**Upgrade directly from 1.2.184.** This package includes the
+**Superseded by 1.2.187 after a launch crash report.** This package includes the
 [1.2.185 learned MR repair](CHANGELOG.md#published-lunera-and-barusa-learned-rewards--2026-12-29).
 
 - **Eiko** — When both Finas are in the party, Studio can match a new

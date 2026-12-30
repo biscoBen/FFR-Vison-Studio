@@ -11,12 +11,6 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
-### Startup protection for learned MR rewards
-
-- Studio 1.2.187 waits for field movement before checking Lunera and Barusa rewards. Startup, loading a save, map changes and passive menus cannot run the check. A load cancels pending movement work from the previous world.
-- The update checks owned visions and available party members, removes the temporary save-object test and verifies the learned and equipped skill IDs after writing. Fina’s esper changes remain included.
-- The reported launch crash after 1.2.186 remains unconfirmed in the game. The UE4SS log did not identify the faulting function.
-
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
@@ -244,6 +238,44 @@ test-update version; the commit and workflow run identify the exact package. Dat
 - Do not mark its original visuals verified; preserve native-only behavior. The existing ordinary-Needle substitute remains
   under **Use our skill changes**. Save the comparison in the shared full-release checklist. Documentation only;
   no new Studio package, substitute, gameplay change or repeated extraction is required for this observation.
+
+## Published startup guard for learned MR rewards — 2026-12-30
+
+- Studio **1.2.187**, code [`028309e`](https://github.com/biscoBen/FFR-Vison-Studio/commit/028309e96907ab906a85123fadbef0620c0ea306),
+  [Windows run 52799497858](https://github.com/biscoBen/FFR-Vison-Studio/actions/runs/52799497858) and [verified test ZIP](https://github.com/biscoBen/FFR-Vison-Studio/releases/download/sephira-test-52799497858/Sephira-Studio-Test.zip),
+  **83,447,562 bytes**. ZIP SHA-256
+  `44406bc0229a00e66db0eb231713dca1838ca531e5f465a9a6cc6937190cfe38`.
+- The 1.2.186 launch log ends outside battle without identifying the fault.
+  A prior working log showed that the game can expose a save manager before
+  field play. With simulated party data the earlier script queried 11 ranks
+  and attempted five field updates at startup. This build performed zero
+  rank reads and zero writes in the same simulation.
+- Studio waits for movement with field control before checking the earned
+  Lunera MR5 and Barusa MR9 rewards. It skips absent party members and
+  unowned visions. Save and map loads cancel stale requests. Opening a
+  passive menu can no longer trigger the check. The encounter toggle
+  shares the movement hook when enabled.
+- Removed the temporary save-object test. The runtime checks the same save
+  and skills are still active, writes integer entries, then reads them back.
+  On failure it attempts to restore the previous entries. These checks
+  preserve other earned Speed sources, Critical Counter and the previous
+  esper changes for Fina. See [learned reward rules](docs/SEPHIRA_MR_RESTORATION.md#already-earned-elemental-mr-rewards).
+- Focused checks passed, including the 29 MR tests, 42 Flutter tests
+  (one Windows-only case skipped on Linux), static analysis and Windows
+  validation and compilation. Verified ZIP provenance, manifests and
+  installed Lua scripts. Upgrading from 1.2.186 and restarting preserved
+  30 test profiles, a custom name, settings, prepared data and a backup.
+- The package passed 53 installed MR and esper checks, 21,296 simulated
+  character cases with reloads, 16 setting combinations and a Shiva trace
+  replay. Separate simulated checks included 80 interrupted loads and
+  50,000 later movement calls without another scan. Live startup, save
+  behavior and battle effects still need in-game confirmation.
+- First complete candidate to verified ZIP took **1000.0 seconds**,
+  including callback retention changes, local retesting, a line-ending
+  correction to the upgrade check, waiting and package verification.
+  Windows CI took **775 seconds**. Summed job time was
+  **984 seconds** (16.4 runner-minutes).
+  These times exclude installation on the player’s PC.
 
 ## Published esper mastery and learned MR repairs — 2026-12-29
 
