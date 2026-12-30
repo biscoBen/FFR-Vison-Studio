@@ -304,6 +304,8 @@ function tests()
     local foreign=effect(12000,rain);rain.m_ContEffectList[1]=foreign
     event=true;tick();assert(created==0 and #viewport==0)
     event=false;tick();assert(actor.m_OverwriteEncountRatio==-1 and #panel.children==1 and #viewport==1)
+    assert(lastWidget.visibility==1,'Wait for the field shortcuts after loading')
+    tick(3.1)
     assert(lastText.label:find('ON') and lastWidget.position.Y==-24)
     assert(lastWidget.anchors.Minimum.Y==1,'Size/position setters must not erase the bottom anchor')
     for _,part in ipairs({lastWidget,lastText}) do
@@ -352,6 +354,8 @@ function tests()
     local old=rain;parameters[1001]=parameter('Rain_NewMap');rain=parameters[1001]
     actor=new_actor('Rain_B',.75);hud,panel=new_hud();tick()
     assert(not has_effect(old,71000) and has_effect(rain,71000) and old.m_ContEffectList[1]==foreign)
+    assert(lastWidget.visibility==1)
+    tick(3.1)
     assert(#panel.children==1 and #viewport==1 and lastText.label:find('OFF'))
     -- Native parameter rebuilds while still walking are refreshed before InputMove.
     rain.m_ContEffectList:Empty();hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]()
@@ -361,7 +365,7 @@ function tests()
     local good=controller;controller=nil;press();assert(not has_effect(rain,71000))
     assert(not FFRStudioEncounterToggle.disabled);controller=good;tick()
     inBattle=true;tick();inBattle=false;failPosition=true;tick();assert(#viewport==0)
-    failPosition=false;tick();assert(#viewport==1 and lastText.label:find('ON'))
+    failPosition=false;tick();tick(3.1);assert(#viewport==1 and lastText.label:find('ON'))
     -- Unsupported native effect data fails without changing any actor/party state.
     badNativeEffect=true;press();assert(not has_effect(rain,71000) and not has_effect(lasswell,71000))
     assert(actor.m_OverwriteEncountRatio==.75 and actor.m_EncountThresholdDistance==1200)

@@ -120,7 +120,7 @@ class NoEncountersTests(unittest.TestCase):
             mapPlayerMissing=true;press();assert(not FFRStudioEncounterToggle.disabled)
             local move=hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]
             move({get=function() return actor end});tick()
-            assert(lastText.label:find('ON'))
+            tick(3.1);assert(lastText.label:find('ON'))
             press();assert(FFRStudioEncounterToggle.disabled and has_effect(parameters[1001],71000))
             assert(actor.m_OverwriteEncountRatio==-1 and actor.m_EncountThresholdDistance==1200)
             assert(type(FFRStudioEncounterToggle.inputPath)=='string' and FFRStudioEncounterToggle.inputActor==nil)
@@ -192,7 +192,7 @@ class NoEncountersTests(unittest.TestCase):
         lua.execute('''
             for _,method in ipairs({nativeSource.enums['eMapMovementMethod.Walking'],
                 nativeSource.enums['eMapMovementMethod.Chocobo'],nativeSource.enums['eMapMovementMethod.MagickArmor']}) do
-                actor.movementMethod=method;tick();press()
+                actor.movementMethod=method;tick();tick(3.1);press()
                 assert(FFRStudioEncounterToggle.disabled and has_effect(parameters[1001],71000))
                 assert(lastText.label:find('OFF') and lastWidget.anchors.Minimum.Y==1)
                 press();assert(not FFRStudioEncounterToggle.disabled and not has_effect(parameters[1001],71000))
@@ -230,7 +230,7 @@ class NoEncountersTests(unittest.TestCase):
             old.GetMapMovementMethod=function() reads=reads+1;error('old world actor read') end
             old.GetFullName=function() reads=reads+1;error('old world actor name') end
             actor=new_actor('BP_Player_C /Game/Map/New.New:PersistentLevel.Player',-1)
-            tick();assert(reads==0 and lastText.label:find('ON'))
+            tick();assert(lastWidget.visibility==1);tick(3.1);assert(reads==0 and lastText.label:find('ON'))
             move({get=function() return actor end});tick()
             assert(FFRStudioEncounterToggle.inputPath=='/Game/Map/New.New:PersistentLevel.Player')
             assert(FFRStudioEncounterToggle.inputActor==nil)
@@ -254,7 +254,8 @@ class NoEncountersTests(unittest.TestCase):
                 inputContexts={{parentMappingContext=1,childMappingContextList={14,18}},
                     {parentMappingContext=14,childMappingContextList={18}},
                     {parentMappingContext=12,childMappingContextList={}}}
-                tick();assert(has_effect(parameters[1001],71000) and lastText.label:find('OFF'))
+                tick();assert(has_effect(parameters[1001],71000) and lastWidget.visibility==1)
+                tick(3.1);assert(lastText.label:find('OFF'))
             end
         ''')
 
@@ -293,7 +294,7 @@ class NoEncountersTests(unittest.TestCase):
             inBattle=false;event=true;for _=1,30 do tick() end
             assert(reads==0 and created==0)
             map.GetPlayerMapUnit=original;event=false;tick()
-            assert(created==1 and lastText.label:find('ON'))
+            tick(3.1);assert(created==1 and lastText.label:find('ON'))
         ''')
 
     def test_destroying_actor_is_not_dereferenced_even_when_isvalid_is_true(self):
@@ -307,7 +308,7 @@ class NoEncountersTests(unittest.TestCase):
                     for _=1,120 do tick();collectgarbage('collect') end
                     assert(reads==0 and created==0)
                     actor.IsA=original;actor.flags=0;tick()
-                    assert(created==1 and lastText.label:find('ON'))
+                    tick(3.1);assert(created==1 and lastText.label:find('ON'))
                 ''')
 
     def test_retiring_field_widget_is_replaced_without_calling_its_engine_methods(self):
@@ -318,7 +319,7 @@ class NoEncountersTests(unittest.TestCase):
             old.GetVisibility=function() reads=reads+1;error('dying widget visibility') end
             old.RemoveFromParent=function() reads=reads+1;error('dying widget removal') end
             tick();assert(reads==0 and created==2 and old~=lastWidget)
-            assert(viewport[#viewport]==lastWidget and lastText.label:find('ON'))
+            tick(3.1);assert(viewport[#viewport]==lastWidget and lastText.label:find('ON'))
             press();assert(FFRStudioEncounterToggle.disabled and lastText.label:find('OFF'))
         ''')
 
@@ -331,7 +332,7 @@ class NoEncountersTests(unittest.TestCase):
             tick();assert(created==before and #viewport==0)
             assert(not FFRStudioEncounterToggle.disabled)
             guideClass.flags=0;tick()
-            assert(created==before+1 and lastText.label:find('ON'))
+            tick(3.1);assert(created==before+1 and lastText.label:find('ON'))
         ''')
 
     def test_repeated_interactions_do_not_recreate_hud_or_suppression(self):
@@ -348,6 +349,84 @@ class NoEncountersTests(unittest.TestCase):
             assert(effectCreations==count and has_effect(parameters[1001],71000))
         ''')
 
+    def test_opaque_shortcut_panel_cannot_keep_status_visible_during_travel(self):
+        self.lifecycle_runtime().execute('''
+            local move=hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]
+            local owner={get=function() return actor end}
+            tick();local badge=lastWidget
+            tick(2.9);assert(badge.visibility==1)
+            tick(.2);assert(badge.visibility==3 and lastText.label:find('ON'))
+            for _,method in ipairs({1,3,5}) do
+                actor.movementMethod=method
+                local reads=positionReads
+                for i=1,120 do
+                    actor.x=(actor.x or 0)+2
+                    move(owner)
+                    if i%6==0 then
+                        tick()
+                        assert(badge.visibility==1,'The wrapper stays visible while the rows move away')
+                        if i==60 then
+                            press();assert(FFRStudioEncounterToggle.disabled and badge.visibility==1)
+                        end
+                        if i>60 then assert(has_effect(parameters[1001],71000)) end
+                    end
+                end
+                assert(positionReads==reads+21,'Only the timer and one F7 repaint should sample location')
+                badge.visibility=3 -- An independent viewport update must not make it stick.
+                tick(.1);assert(badge.visibility==1)
+                tick(2.8);assert(badge.visibility==1)
+                actor.y=(actor.y or 0)+10;tick(.1);tick(2.9)
+                assert(badge.visibility==1,'A short stop and restart must reset the idle delay')
+                tick(.2);assert(badge.visibility==3 and lastText.label:find('OFF'))
+                press();assert(not FFRStudioEncounterToggle.disabled and lastText.label:find('ON'))
+            end
+            assert(created==1 and fieldScans==1 and badge==lastWidget)
+        ''')
+
+    def test_shortcut_row_reveal_sets_timing_but_cannot_override_motion(self):
+        self.lifecycle_runtime().execute('''
+            local root=panel.children[1].WidgetTree.RootWidget
+            root.panel=true
+            local _,inner=new_hud()
+            local _,other=new_hud()
+            local rows={inner,other}
+            function root:GetChildrenCount() return #rows end
+            function root:GetChildAt(index) return rows[index+1] end
+            tick();tick(3.1);assert(lastWidget.visibility==3)
+            inner.opacity=0;other.visibility=2
+            actor.x=20;tick();tick(6);assert(lastWidget.visibility==1)
+            inner.opacity=.3;tick();assert(lastWidget.visibility==3 and lastWidget.opacity==.3)
+            other.visibility=3;tick();assert(lastWidget.opacity==1)
+            inner.opacity=0;other.visibility=1;tick();assert(lastWidget.visibility==1)
+            actor.x=40;tick();inner.opacity=1;actor.x=60;tick()
+            assert(lastWidget.visibility==1)
+            tick(2.9);assert(lastWidget.visibility==1)
+            tick(.2);assert(lastWidget.visibility==3)
+            actor.y=40;tick();inner.opacity=0;tick()
+            inner.opacity=.7;tick()
+            assert(lastWidget.visibility==3 and lastWidget.opacity==.7,'Match a real reveal before the timeout')
+            assert(created==1 and fieldScans==1)
+        ''')
+
+    def test_idle_clock_and_position_are_scoped_to_the_live_field_player(self):
+        self.lifecycle_runtime().execute('''
+            local move=hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]
+            tick()
+            for i=1,32 do
+                actor.x=i%2==0 and .1 or -.1
+                move({get=function() return actor end});tick()
+            end
+            assert(lastWidget.visibility==3,'Neutral callbacks and tiny jitter must not mask the label')
+            clock=0;tick()
+            assert(lastWidget.visibility==1)
+            tick(3.1);assert(lastWidget.visibility==3)
+            actor=new_actor('New leader',-1);tick()
+            assert(lastWidget.visibility==1)
+            tick(3.1);assert(lastWidget.visibility==3)
+            for i=1,50 do actor.y=i*.2;tick() end
+            assert(lastWidget.visibility==1 and created==1)
+        ''')
+
     def test_shortcut_list_and_parent_fades_own_visibility_independently_of_controls(self):
         self.lifecycle_runtime().execute('''
             local guide=panel.children[1]
@@ -362,7 +441,7 @@ class NoEncountersTests(unittest.TestCase):
                 hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]({get=function() return actor end})
                 tick();assert(badge.visibility==1 and has_effect(parameters[1001],71000))
             end
-            assert(created==1 and fieldScans==1 and effectCreations==count and not positionReads)
+            assert(created==1 and fieldScans==1 and effectCreations==count and positionReads==122)
             tick(3);assert(badge.visibility==1,'A stop timer must not override the native list')
             guide.visibility=3;guide.opacity=.5;panel.opacity=.5
             tick();assert(badge.visibility==3 and badge.opacity==.25 and lastText.label:find('OFF'))
@@ -375,7 +454,7 @@ class NoEncountersTests(unittest.TestCase):
             tick();assert(badge.visibility==1)
             panel.visibility=4;tick()
             assert(badge.visibility==3 and badge.opacity==1 and lastText.label:find('ON'))
-            assert(badge==lastWidget and #viewport==1 and fieldScans==1 and not positionReads)
+            assert(badge==lastWidget and #viewport==1 and fieldScans==1 and positionReads>122)
         ''')
 
     def test_nested_field_layout_and_failure_to_read_either_visibility_source(self):
@@ -383,8 +462,8 @@ class NoEncountersTests(unittest.TestCase):
             local wrapper,inner=new_hud()
             wrapper.class=classes['UMG.UserWidget']
             panel.children[1]=wrapper
-            inner.opacity=.75;tick()
-            assert(lastWidget.opacity==.75 and not positionReads)
+            inner.opacity=.75;tick();tick(3.1)
+            assert(lastWidget.opacity==.75 and positionReads==2)
             wrapper.opacity=0;tick();press()
             assert(lastWidget.visibility==1 and has_effect(parameters[1001],71000))
             wrapper.opacity=1;inner.opacity=1;tick()
@@ -392,8 +471,13 @@ class NoEncountersTests(unittest.TestCase):
             -- Losing both optional observations must leave the toggle usable.
             panel.children={}
             actor.K2_GetActorLocation=function() error('no position') end
-            for i=1,25 do tick() end
-            assert(lastWidget.visibility==3 and fieldScans==1 and has_effect(parameters[1001],71000))
+            local move=hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove'][1]
+            for i=1,50 do
+                move({get=function() return actor end});tick()
+                assert(lastWidget.visibility==1)
+            end
+            tick(2.9);assert(lastWidget.visibility==1)
+            tick(.2);assert(lastWidget.visibility==3 and fieldScans<=4 and has_effect(parameters[1001],71000))
             press();assert(lastText.label:find('ON') and not has_effect(parameters[1001],71000))
         ''')
 
@@ -426,18 +510,18 @@ class NoEncountersTests(unittest.TestCase):
                     actor.y=(actor.y or 0)+10;tick()
                     assert(lastWidget.visibility==1 and has_effect(parameters[1001],71000))
                 end
-                tick(.4);assert(lastWidget.visibility==1)
+                tick(2.9);assert(lastWidget.visibility==1)
                 tick(.2);assert(lastWidget.visibility==3 and lastText.label:find('OFF'))
             end
-            assert(fieldScans<=3 and positionReads>60 and created==1)
+            assert(fieldScans<=6 and positionReads>60 and created==1)
             guide.name='WBP_FieldFuncList_C /Field.Layout:WidgetTree.Shortcuts'
             guide.opacity=0;tick(3.1);assert(lastWidget.visibility==1)
             local reads=positionReads
-            guide.opacity=1;tick();assert(lastWidget.visibility==3 and positionReads==reads)
+            guide.opacity=1;tick();assert(lastWidget.visibility==3 and positionReads==reads+1)
             guide.GetVisibility=function() error('native list unavailable') end
             for i=1,20 do actor.x=i;tick() end
             assert(has_effect(parameters[1001],71000) and lastWidget.visibility==1)
-            tick(.6);assert(lastWidget.visibility==3 and created==1)
+            tick(3.1);assert(lastWidget.visibility==3 and created==1)
         ''')
 
     def test_temporary_menus_events_and_map_ui_reuse_the_native_owned_widget(self):
@@ -453,7 +537,8 @@ class NoEncountersTests(unittest.TestCase):
                     assert(not has_effect(parameters[1001],71000))
                     collectgarbage('collect')
                     menuOpen=false;event=false;inputContexts={{parentMappingContext=1}}
-                    tick();assert(widget==lastWidget and widget.visibility==3)
+                    tick();assert(widget==lastWidget and widget.visibility==1)
+                    tick(3.1);assert(widget==lastWidget and widget.visibility==3)
                     assert(has_effect(parameters[1001],71000))
                 end
             end
@@ -497,7 +582,7 @@ class NoEncountersTests(unittest.TestCase):
             lastText.GetText=function() error('retiring Blueprint text') end
             tick();assert(created==1)
             guideClass.flags=0;tick();assert(created==2 and lastWidget~=widget)
-            assert(lastText.label:find('ON'))
+            tick(3.1);assert(lastText.label:find('ON'))
         ''')
 
 

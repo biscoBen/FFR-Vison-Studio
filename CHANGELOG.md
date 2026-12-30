@@ -11,6 +11,11 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Idle encounter status
+
+- Studio 1.2.188 hides the encounter label during travel even when the field shortcut panel stays visible. The label follows the shortcut rows as they reappear. When the game exposes no transition, the label returns after three seconds at rest.
+- F7 and the one-second trigger hold still work while the label is hidden. The HUD uses the existing timer. Timing with the live field menu needs in-game confirmation.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

@@ -68,10 +68,10 @@ end
 local function hide_badge()
     -- A collapsed viewport widget still has a native owner, keeping its class
     -- alive through ordinary menus/events. Lua references alone do not do that.
-    if display and not display.suspended then
-        if display:valid() then display.widget:SetVisibility(1);display.suspended=true
-        else remove_badge() end
-    end
+    if not display then return end
+    if not display:valid() then remove_badge();return end
+    -- The viewport can restore visibility after a HUD refresh.
+    if display.widget:GetVisibility()~=1 then display.widget:SetVisibility(1) end
 end
 local function restore()
     runtime.observed={}
@@ -103,6 +103,7 @@ local function suspend(reason,teardown)
     if display then display.idle=nil end
     holdStart,held=nil,true
     runtime.inputPath=nil
+    runtime.moveSeen=nil
 end
 local function release(reason) suspend(reason,true) end
 local function walking_actor(map)
@@ -229,6 +230,31 @@ local function opacity(node)
     if state==1 or state==2 then return 0 end -- Collapsed / Hidden
     return math.max(0,math.min(1,node:GetRenderOpacity()))
 end
+-- On some layouts the list itself stays visible while the rows fade.
+-- Follow short chains of panels and the brightest immediate row. Avoid
+-- walking arbitrary nested widget trees or retaining any row pointers.
+local function content_opacity(root,panel)
+    local alpha=opacity(root)
+    for _=1,3 do
+        if alpha<=0 or not root:IsA(panel) then break end
+        local count=root:GetChildrenCount()
+        if count<1 or count>8 then break end
+        if count==1 then
+            root=root:GetChildAt(0)
+            if not hud_live(root) then return 0 end
+            alpha=alpha*opacity(root)
+        else
+            local brightest=0
+            for i=0,count-1 do
+                local row=root:GetChildAt(i)
+                if hud_live(row) then brightest=math.max(brightest,opacity(row)) end
+                if brightest>=1 then break end
+            end
+            return alpha*brightest
+        end
+    end
+    return alpha
+end
 local function shortcut_opacity(now)
     local guide=display.guide
     if not guide then
@@ -262,44 +288,74 @@ local function shortcut_opacity(now)
     alpha=alpha*opacity(node)
     if node:IsA(user) then
         local root=widget_root(node)
-        if hud_live(root) then alpha=alpha*opacity(root) end
+        if hud_live(root) then alpha=alpha*content_opacity(root,panel) end
     end
     return alpha
 end
-local function idle_opacity(actor,now)
-    -- Alternate layouts can omit the list. Sample actual travel on the
-    -- existing 100 ms HUD timer, never in the per-frame InputMove hook.
+local function position(actor)
     signature('Engine.Actor:K2_GetActorLocation','StructProperty')
     local location=actor:K2_GetActorLocation()
-    local x,y=location.X,location.Y
-    local idle=display.idle
-    if not idle or idle.actor~=actor:GetAddress() or now<idle.since
-        or math.abs(x-idle.x)+math.abs(y-idle.y)>.5 then
-        display.idle={actor=actor:GetAddress(),since=now,x=x,y=y}
-        return 0
-    end
-    return now-idle.since>=.5 and 1 or 0
+    local x,y=unwrap(location.X),unwrap(location.Y)
+    assert(type(x)=='number' and type(y)=='number','Missing field coordinates')
+    return x,y
 end
 local function paint(actor,now)
-    -- An unavailable native hint must never cancel encounter suppression.
+    -- A discovered list is not proof that the shortcuts are on screen.
+    -- Always check travel on the existing HUD timer, never per InputMove.
+    local moved=runtime.moveSeen
+    runtime.moveSeen=nil
+    local located,x,y=pcall(position,actor)
+    if not located then
+        x,y=nil,nil
+        if not runtime.warned then
+            log('Field position unavailable, using movement input for the status delay')
+            runtime.warned=true
+        end
+    end
+    local idle=display.idle
+    local address=actor:GetAddress()
+    if not idle or idle.actor~=address or now<idle.last or (idle.x~=nil)~=located then
+        idle={actor=address,x=x,y=y,since=now}
+        display.idle=idle
+    end
+    idle.last=now
+    if located then
+        -- A neutral movement callback is not travel. Keep the last significant
+        -- position so slow steps accumulate but subpixel jitter does not.
+        moved=math.abs(x-idle.x)+math.abs(y-idle.y)>.5
+    end
+    if moved then
+        idle.since,idle.x,idle.y,idle.revealed=now,x,y,nil
+    end
     local ok,alpha=pcall(shortcut_opacity,now)
     if not ok or alpha==nil then
         display.guide=nil
-        ok,alpha=pcall(idle_opacity,actor,now)
-        if not ok then
-            if not runtime.warned then log('Field shortcuts and travel unavailable; keeping status visible');runtime.warned=true end
-            alpha=1
-        elseif not runtime.reportedIdle then
-            log('Field shortcut list unavailable; using travel to hide status')
+        idle.hidden=nil
+        alpha=1
+        if not runtime.reportedIdle then
+            log('Field shortcut list unavailable, using the idle delay')
             runtime.reportedIdle=true
         end
     else
-        if not runtime.reportedGuide then log('Status follows field shortcut list');runtime.reportedGuide=true end
-        display.idle=nil
+        if not runtime.reportedGuide then
+            log('Status follows field shortcut fades and hides during travel')
+            runtime.reportedGuide=true
+        end
+        -- Follow a genuine reveal immediately after stopping. If the panel
+        -- never hides, allow three seconds at rest before showing the label.
+        if alpha<=0 then
+            idle.hidden=display.guide.target
+            idle.revealed=nil
+        else
+            if not moved and idle.hidden==display.guide.target then idle.revealed=true end
+            idle.hidden=nil
+        end
     end
-    if alpha<=0 then hide_badge();return end
+    if alpha<=0 or moved or (not idle.revealed and now-idle.since<3) then
+        hide_badge()
+        return
+    end
     display:show()
-    display.suspended=nil
     if painted~=runtime.disabled then
         display:set('Random encounters: '..(runtime.disabled and 'OFF' or 'ON')..'   F7 / Hold LT+RT (L2+R2)')
         painted=runtime.disabled
@@ -536,6 +592,7 @@ runtime.move=function(owner)
     local ok,message=pcall(function()
         local actor=owner and owner:get()
         if live(actor) and actor:IsA(native('mucha.CPP_MapUnit_Playable')) then
+            runtime.moveSeen=true -- Fallback only when field coordinates cannot be read.
             local name=actor:GetFullName()
             if runtime.lastInputName~=name then log('Native movement input owner: '..name);runtime.lastInputName=name end
             runtime.inputPath=name:match('^[^ ]+ (.+)$') or name
