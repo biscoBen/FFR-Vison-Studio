@@ -557,6 +557,7 @@ def verify_runtime_rows(root, tool, usmap, units, rows):
             if effect.get('CueSheetName') or effect.get('playLabel') or effect.get('HitSlowDilation') != 1:
                 raise ValueError('A cosmetic elemental impact unexpectedly changes sound or battle speed.')
     print(f'OK: all awakening/MR rewards, skill names and learned-command availability checked for {len(selected)} Sephira visions')
+    return built[rels[4]]  # All serialized MR rows, including native and edited teachers.
 
 
 def bind_resonance(unit, skills, effects):

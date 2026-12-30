@@ -27,4 +27,29 @@ def policy(units):
     if len({r['vision'] for r in result}) != len(result):
         raise ValueError('An MR migration vision identity is duplicated.')
     result.sort(key=lambda rule: (rule['rank'], rule['vision']))
-    return {'schema': 1, 'rules': result} if result else None
+    return {'schema': 2, 'rules': result} if result else None
+
+
+def runtime_policy(units, mr_rows):
+    """Use this build's serialized grants, including native and custom teachers."""
+    config = policy(units)
+    if not config:
+        return None
+    if not mr_rows:
+        raise ValueError('Missing verified mastery rewards for the learned MR update.')
+    rewards = {}
+    for row in mr_rows.values():
+        vision, rank = row['ID'], row['Level']
+        if (type(vision) is not int or vision <= 0 or type(rank) is not int
+                or not 0 <= rank <= 9 or (vision, rank) in rewards):
+            raise ValueError('Invalid or duplicate mastery rank in the verified reward table.')
+        rewards[vision, rank] = {g['params'][0] for g in row['detailData']
+                                 if g['parameterType'].split('::')[-1] == 'PassiveSkill'}
+    for rule in config['rules']:
+        if rule['new'] not in rewards.get((rule['vision'], rule['rank']), ()):
+            raise ValueError('The learned MR update does not match the built mastery rewards.')
+    # Learned passives carry no source ID. Preserve Speed and its equipped
+    # slot whenever the character earned it from any remaining MR tier.
+    config['speedSources'] = [{'vision': vision, 'rank': rank}
+                              for (vision, rank), grants in sorted(rewards.items()) if 1316 in grants]
+    return config

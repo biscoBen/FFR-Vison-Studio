@@ -227,7 +227,7 @@ def build(units, env):
     local_map = _ffr_testing.settings(root)['localMap']
     evasion = _ffr_testing.settings(root)['evasionStats']
     import _ffr_mr_migration
-    migration = _ffr_mr_migration.policy(units)
+    migration = _ffr_mr_migration.runtime_policy(units, env.get('mr_rows'))
     if field or walking or selected or espers or encounters or auto or local_map or evasion or migration:
         import _ffr_overworld
         config = bank(units, env['rows'])[1] if field else _ffr_overworld.runtime_config(units, env['rows'])

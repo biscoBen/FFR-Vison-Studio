@@ -66,14 +66,38 @@ class LearnedMigrationTests(unittest.TestCase):
         for unit in selected:unit[pack.FIELD]['enabled']=False
         self.assertIsNone(migration.policy(selected))
 
+    def build_inputs(self):
+        selected=[]
+        rows=copy.deepcopy(self.rows['Item/Vision/DT_VisionSynchroMasteryData'])
+        for key,identity in (('lunera',13530),('barusa',13531)):
+            profile=next(u for u in self.units if u[pack.FIELD]['preset']==key)
+            selected.append(dict(profile,id=identity))
+            rule=migration.REPLACEMENTS[key]
+            rows[key]={'ID':identity,'Level':rule['rank'],
+                       'detailData':[{'parameterType':'PassiveSkill','params':[rule['new'],-1]}]}
+        return selected,rows
+
+    def test_readback_includes_native_bartz_and_respects_replaced_and_custom_teachers(self):
+        selected,rows=self.build_inputs()
+        self.assertEqual(migration.runtime_policy(selected,rows)['speedSources'],[{'vision':13105,'rank':5}])
+        bartz=next(row for row in rows.values() if row['ID']==13105 and row['Level']==5)
+        bartz['detailData'][0]['params']=[1009,1316]
+        rows['custom']={'ID':14789,'Level':7,'detailData':[
+            {'parameterType':'eVisionMasteryParameterType::PassiveSkill','params':[1316,-1]}]}
+        rows['other']={'ID':13530,'Level':1,'detailData':[{'parameterType':'ActiveSkill','params':[1316,-1]}]}
+        self.assertEqual(migration.runtime_policy(selected,rows)['speedSources'],[{'vision':14789,'rank':7}])
+        for missing in (None,{},dict(rows,duplicate=bartz)):
+            with self.assertRaises(ValueError):migration.runtime_policy(selected,missing)
+        del rows['lunera']
+        with self.assertRaises(ValueError):migration.runtime_policy(selected,rows)
+        self.assertIsNone(migration.runtime_policy([],None))
+
     def runtime(self, setup=''):
         try:from lupa.lua54 import LuaRuntime
         except ImportError:self.skipTest('Lua 5.4 runtime is unavailable')
         lua=LuaRuntime(unpack_returned_tuples=True)
         lua.execute((ROOT/'scripts/fixtures/learned_mr_migration_runtime.lua').read_text())
-        controls={'mrRewardMigration':{'schema':1,'rules':[
-            {'vision':13530,**migration.REPLACEMENTS['lunera'],'retire':1},
-            {'vision':13503,**migration.REPLACEMENTS['barusa'],'retire':0}]}}
+        controls={'mrRewardMigration':migration.runtime_policy(*self.build_inputs())}
         lua.execute('package.preload.config=function() return '+leader.lua(controls)+' end')
         if setup:lua.execute(setup)
         lua.execute((ROOT/'assets/existing_visions/payload/mr_migration.lua').read_text())
@@ -83,8 +107,43 @@ class LearnedMigrationTests(unittest.TestCase):
         self.runtime().eval('check_case')('migrate')
 
     def test_native_parameter_order_is_read_from_reflection(self):
+        lua=self.runtime()
+        lua.execute('''drain()
+            assert(rankCalls[1][1]==1001 and rankCalls[1][2]==13530)
+            for _,call in ipairs(rankCalls) do assert(call[2]~=13503) end
+            assert(#units[2].raw.passiveSkillIdList==1) -- Crystal Fina MR9, Barusa MR8
+        ''')
         self.runtime('reverseArguments=true').eval('check_case')('migrate')
         self.runtime('prefixedArguments=true;levels[1002][13530]=-1').eval('check_case')('migrate')
+
+    def test_bare_id_only_allowed_for_confirmed_native_signature(self):
+        for fields in ([['ID']], [['ID'],['ID']], [['UnitId'],['ID']], [['ID'],['VisionId']],
+                       [['ID'],['Point']], [['ID','ByteProperty'],['UnitId']],
+                       [['ID'],['UnitId','ObjectProperty']], [['ID'],['UnitId'],['Unknown']]):
+            with self.subTest(fields=fields):
+                lua=self.runtime('customSignature='+leader.lua(fields+[['ReturnValue']]))
+                lua.eval('check_case')('failure')
+                lua.execute('assert(#rankCalls==0 and probeCount==0 and writeCount==0)')
+        for suffix in ([],[['ReturnValue','ByteProperty']],[['ReturnValue'],['ReturnValue']]):
+            lua=self.runtime('customSignature='+leader.lua([['ID'],['UnitId']]+suffix))
+            lua.eval('check_case')('failure')
+            lua.execute('assert(#rankCalls==0 and probeCount==0 and writeCount==0)')
+
+    def test_speed_is_kept_only_for_the_character_with_another_earned_source(self):
+        lua=self.runtime('levels[1001][13105]=5;levels[1003][13105]=4')
+        lua.execute('''drain()
+            assert(table.concat(units[1].raw.passiveSkillIdList,',')=='1316,1333,1009,1364,1346')
+            assert(table.concat(units[1].raw.equipSkillList,',')=='1316,1009,-1,1333')
+            assert(table.concat(units[3].raw.passiveSkillIdList,',')=='1364')
+            assert(units[3].raw.equipSkillList[1]==-1)
+            local writes=writeCount
+            load();mapHooks[1]();drain();assert(writeCount==writes)
+        ''')
+
+    def test_unowned_sources_and_unowned_visions_never_trigger_rank_reads(self):
+        lua=self.runtime('saveA.visionList={{ID=13530},{ID=13503}}; levels[1001][13105]=9')
+        lua.eval('check_case')('wind-only')
+        lua.execute('for _,call in ipairs(rankCalls) do assert(call[2]==13530) end')
 
     def test_guest_records_are_not_passed_to_the_party_mastery_getter(self):
         lua=self.runtime("units[5]={UnitId=9999}; saveA.unitParameterList.ForEach=function(_,visit) for i,u in ipairs(units) do visit(i,{get=function() return u end}) end end")
@@ -104,6 +163,17 @@ class LearnedMigrationTests(unittest.TestCase):
 
     def test_write_failure_rolls_back_all_units_and_both_arrays(self):
         self.runtime('failUnit=1003').eval('check_case')('failure')
+        lua=self.runtime('failUnit=1003;persistentFailure=true')
+        lua.eval('check_case')('failure')
+        lua.execute('assert(writeCount>0 and units[3].raw.equipSkillList[1]==1316)')
+
+    def test_detached_copies_cannot_report_success(self):
+        lua=self.runtime('detachedProbe=true')
+        lua.eval('check_case')('failure')
+        lua.execute('assert(writeCount==0 and probeCount==1)')
+        lua=self.runtime('detach_save_rows()')
+        lua.eval('check_case')('failure')
+        lua.execute('assert(writeCount>0 and logs[#logs]:find("did not verify"))')
 
     def test_broken_native_writer_is_detected_on_transient_data_before_progress_changes(self):
         self.runtime('writerBroken=true').eval('check_case')('failure')
@@ -115,11 +185,11 @@ class LearnedMigrationTests(unittest.TestCase):
         self.runtime('changeSaveDuringRank=true').eval('check_case')('failure')
 
     def test_composed_runtime_is_staged_even_with_other_features_off(self):
-        selected=[copy.deepcopy(u) for u in self.units if u[pack.FIELD]['preset'] in ('lunera','barusa')]
+        selected,rows=self.build_inputs()
         settings={key:False for key in ('fieldLeader','noEncounters','autoBattle','localMap','evasionStats','practiceBattle')}
         with tempfile.TemporaryDirectory() as temporary, mock.patch.object(testing,'settings',return_value=settings):
             root=Path(temporary)
-            leader.build(selected,{'ROOT':root,'rows':self.rows.__getitem__})
+            leader.build(selected,{'ROOT':root,'rows':self.rows.__getitem__,'mr_rows':rows})
             payload=json.loads((root/leader.STAGE).read_bytes())
             self.assertEqual(set(payload['files']),{'enabled.txt','Scripts/config.lua','Scripts/main.lua'})
             self.assertIn('mrRewardMigration',payload['files']['Scripts/config.lua'])

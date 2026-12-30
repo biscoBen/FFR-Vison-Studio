@@ -25,6 +25,37 @@ class RuntimeLoaderTests(unittest.TestCase):
         self.root = Path(self.temp.name) / 'engine'; self.root.mkdir()
         self.game = Path(self.temp.name) / 'game'; self.game.mkdir()
 
+    def test_learned_reward_migration_alone_requires_loader_only_for_active_rewards(self):
+        from test_sephira_runtime_rewards import inputs
+        _, _, roster = inputs()
+        for preset, rank in (('lunera', 5), ('barusa', 9)):
+            with self.subTest(preset=preset):
+                unit = next(u for u in roster if u['sephiraVision']['preset'] == preset)
+                status = runtime.status(self.root, self.game, [unit])
+                self.assertTrue(status['required'])
+                self.assertFalse(status['ready'])
+                unit['sephiraVision']['enabled'] = False
+                self.assertFalse(runtime.status(self.root, self.game, [unit])['required'])
+                unit['sephiraVision']['enabled'] = True
+                unit['synchro'][rank][0] = ['PassiveSkill', 1009, -1]
+                self.assertFalse(runtime.status(self.root, self.game, [unit])['required'])
+        self.assertFalse(files(self.game))
+
+    def test_last_build_uses_staged_migration_even_when_roster_changes(self):
+        from test_sephira_runtime_rewards import inputs
+        _, rows, roster = inputs()
+        unit = next(u for u in roster if u['sephiraVision']['preset'] == 'lunera')
+        env = {'ROOT': self.root, 'rows': rows.__getitem__}
+        leader.build([], env)
+        self.assertFalse(runtime.status(self.root, self.game, [unit], last_build=True)['required'])
+        env['mr_rows'] = {'lunera': {'ID': unit['id'], 'Level': 5,
+                                    'detailData': [{'parameterType': 'PassiveSkill', 'params': [1364, -1]}]}}
+        leader.build([unit], env)
+        self.assertTrue(runtime.status(self.root, self.game, [], last_build=True)['required'])
+        self.assertFalse(runtime.status(self.root, self.game, [])['required'])
+        working_loader(self.game)
+        self.assertTrue(runtime.status(self.root, self.game, [unit])['ready'])
+
     def test_official_bundle_checksum_license_settings_and_64bit_binaries(self):
         path = ROOT / 'assets/existing_visions/payload/ue4ss_runtime.zip'
         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), runtime.ARCHIVE_SHA256)

@@ -14,7 +14,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '1.2.184'
+VERSION = '1.2.185'
 MARKER = '# FFR-EXISTING-VISIONS v1'
 STATE = '.ffr-existing-visions'
 SOURCES = ('tools/make_vision_mod.py', 'tools/devui/server.py', 'tools/verify_mod.py')
@@ -242,13 +242,13 @@ def hook_builder(raw):
                    'import _ffr_native_voices',
                    'stage("Preparing default vision voices")', '_ffr_native_voices.build(native_units, dict(globals(), OUT=OUT, LEGACY=LEGACY, rows=rows))',
                    'import _ffr_field_leader',
-                   'stage("Preparing walking-character controls")', '_ffr_field_leader.build(party_units + native_units + UNITS, dict(globals(), OUT=OUT, LEGACY=LEGACY, rows=rows))']
+                   'stage("Preparing walking-character controls")', '_ffr_field_leader.build(party_units + native_units + UNITS, dict(globals(), OUT=OUT, LEGACY=LEGACY, rows=rows, mr_rows=verified_mr_rows))']
     early_check = ['stage("Checking game tables before sprite conversion")',
                    '_ffr_testing.verify_table_recipe(ROOT, FFRDT, USMAP)',
                    '_ffr_cover_duration.verify(ROOT, FFRDT, USMAP, rows)',
                    '_ffr_party.verify_voice_parameters(ROOT, FFRDT, USMAP, party_units)',
                    '_ffr_existingvisions.verify_command_icons(ROOT, FFRDT, USMAP, UNITS)',
-                   '_ffr_sephira.verify_runtime_rows(ROOT, FFRDT, USMAP, UNITS, rows)',
+                   'verified_mr_rows = _ffr_sephira.verify_runtime_rows(ROOT, FFRDT, USMAP, UNITS, rows)',
                    'import _ffr_shrine_challenges', '_ffr_shrine_challenges.preflight(UNITS, dict(globals(), OUT=OUT, LEGACY=LEGACY, rows=rows))']
     before_pack.extend(['stage("Finalizing build cache")', '_ffr_build_cache.finish()'])
     additions = {main.body[0].lineno - 1: prelude, patch.lineno - 1: before_patch,

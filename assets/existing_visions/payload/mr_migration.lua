@@ -1,6 +1,6 @@
 -- Reconcile earned MR rewards in the active loaded save. No polling or file writes.
 local config = require('config').mrRewardMigration
-if not config or config.schema ~= 1 or type(config.rules) ~= 'table' or #config.rules == 0 then return end
+if not config or config.schema ~= 2 or type(config.rules) ~= 'table' or #config.rules == 0 then return end
 local runtime = {callbacks={}, pending=true, running=false, queued=false}
 _G.FFRStudioMRMigration = runtime
 local function log(message) print('[FFR MR] ' .. message .. '\n') end
@@ -56,34 +56,59 @@ local function rank_reader()
     local fn=native('CPP_BFL_Vision:GetSynchroMasteryLevel')
     local owner=native('Default__CPP_BFL_Vision')
     assert(valid(fn) and valid(owner), 'native MR-level getter is unavailable')
-    local fields, seen={},{}
+    local fields, seen, signature={},{},{}
     fn:ForEachProperty(function(property)
         local full=property:GetFullName()
         local kind=full:match('^(%S+)')
         local name=property:GetFName():ToString():lower():gsub('_','')
+        signature[#signature+1]={name=name,kind=kind}
+    end)
+    -- The shipped static getter is (int32 ID, int32 UnitId) -> int32.
+    -- Only this full signature identifies a bare ID as the vision.
+    local native_id=#signature==3 and signature[1].name=='id' and signature[2].name=='unitid'
+        and signature[3].name=='returnvalue' and signature[3].kind=='IntProperty'
+    for i,property in ipairs(signature) do
+        local kind,name=property.kind,property.name
         if name=='returnvalue' then
-            assert(kind=='IntProperty' or kind=='ByteProperty' or kind=='EnumProperty', 'unsupported MR-level return type')
+            assert(not seen.result and (kind=='IntProperty' or kind=='ByteProperty' or kind=='EnumProperty'),
+                'unsupported MR-level return type')
             seen.result=true
         else
             local role
             if name:match('unitid$') then role='unit'
-            elseif name:match('visionid$') then role='vision'
+            elseif name:match('visionid$') or (native_id and i==1) then role='vision'
             elseif name=='worldcontextobject' or name=='worldcontext' then role='world' end
             assert(role and not seen[role], 'unsupported MR-level getter parameter: ' .. name)
             assert((role=='world' and kind=='ObjectProperty') or (role~='world' and kind=='IntProperty'),
                 'unsupported MR-level getter parameter type')
             fields[#fields+1]=role;seen[role]=true
         end
-    end)
+    end
     assert(seen.unit and seen.vision and seen.result, 'incomplete MR-level getter signature')
     return function(manager,unit,vision)
         local args={}
         for _,role in ipairs(fields) do args[#args+1]=role=='unit' and unit or role=='vision' and vision or manager end
         local rank=owner:GetSynchroMasteryLevel(table.unpack(args))
-        if rank==-1 then return 0 end -- Native uninitialized/unmastered sentinel grants nothing.
+        if rank==-1 then return -1 end -- Native uninitialized/unmastered sentinel grants nothing.
         assert(type(rank)=='number' and rank%1==0 and rank>=0 and rank<=9, 'unsupported native MR level')
         return rank
     end
+end
+local function party_rows(data)
+    local rows={}
+    each(data.unitParameterList,64,function(unit)
+        local id=unit.UnitId
+        assert(type(id)=='number' and id%1==0, 'unsupported saved unit identity')
+        -- The MR getter only accepts permanent party characters.
+        if id<1001 or id>1008 then return end
+        assert(not rows[id], 'duplicate saved party unit identity')
+        rows[id]=unit
+    end)
+    return rows
+end
+local function matches(row,learned,equipment)
+    return row and equal(integers(row.passiveSkillIdList),learned)
+        and equal(integers(row.equipSkillList),equipment)
 end
 local function writer_probe()
     if runtime.writerChecked then return end
@@ -96,14 +121,64 @@ local function writer_probe()
     local probe=StaticConstructObject(class,transient)
     assert(valid(probe), 'could not check the save-data array writer')
     probe.unitParameterList={{UnitId=1001,passiveSkillIdList={1316,1333},equipSkillList={1316,-1}}}
-    local row
-    each(probe.unitParameterList,1,function(value) row=value end)
-    assert(row and row.UnitId==1001 and equal(integers(row.passiveSkillIdList),{1316,1333}),
+    local row=party_rows(probe)[1001]
+    assert(matches(row,{1316,1333},{1316,-1}),
         'save-data array writer failed its isolated check')
-    row.passiveSkillIdList={1364};row.equipSkillList={-1,-1}
-    assert(equal(integers(row.passiveSkillIdList),{1364}) and equal(integers(row.equipSkillList),{-1,-1}),
+    -- Re-read the parent array so a detached struct cannot pass by changing
+    -- only its own copy. Exercise growth, slot clearing and shrinkage.
+    row.passiveSkillIdList={1333,1364,1346};row.equipSkillList={-1,-1}
+    row=party_rows(probe)[1001]
+    assert(matches(row,{1333,1364,1346},{-1,-1}),
         'save-data struct writer failed its isolated check')
+    row.passiveSkillIdList={}
+    assert(matches(party_rows(probe)[1001],{},{-1,-1}), 'save-data array shrink failed its isolated check')
     runtime.writerChecked=true
+end
+local function apply_changes(data,changes)
+    writer_probe()
+    local function read_party()
+        local _,current=current_save()
+        assert(valid(current) and address(current)==address(data), 'active save changed during MR reconciliation')
+        return party_rows(current)
+    end
+    local rows=read_party()
+    for _,change in ipairs(changes) do
+        assert(matches(rows[change.id],change.before,change.equipment), 'saved skills changed during MR reconciliation')
+    end
+    local written={}
+    local function assign(id,key,before,after)
+        if equal(before,after) then return end
+        written[#written+1]={id=id,key=key,before=before}
+        rows[id][key]=after
+    end
+    local ok,err=pcall(function()
+        for _,change in ipairs(changes) do
+            assign(change.id,'passiveSkillIdList',change.before,change.after)
+            assign(change.id,'equipSkillList',change.equipment,change.equipped)
+        end
+        local saved=read_party()
+        for _,change in ipairs(changes) do
+            assert(matches(saved[change.id],change.after,change.equipped), 'learned-reward write did not verify')
+        end
+    end)
+    if ok then return end
+    -- One failed setter must not prevent restoration of the other fields.
+    local restored=pcall(function()
+        local saved=read_party()
+        for i=#written,1,-1 do
+            local w=written[i]
+            pcall(function()
+                local row=saved[w.id]
+                if not equal(integers(row[w.key]),w.before) then row[w.key]=w.before end
+            end)
+        end
+        saved=read_party()
+        for _,change in ipairs(changes) do
+            assert(matches(saved[change.id],change.before,change.equipment))
+        end
+    end)
+    if not restored then log('WARNING: rollback could not be verified. Reload without saving.') end
+    error(err)
 end
 local function reconcile()
     assert(#config.rules<=2, 'unsupported learned-reward migration policy')
@@ -116,66 +191,53 @@ local function reconcile()
             or (rule.old==1333 and rule.new==1346 and rule.rank==9 and rule.retire==0),
             'unsupported learned-reward replacement')
     end
+    assert(type(config.speedSources)=='table', 'missing verified Speed reward sources')
+    for _,source in ipairs(config.speedSources) do
+        assert(type(source.vision)=='number' and source.vision%1==0 and source.vision>0
+            and type(source.rank)=='number' and source.rank%1==0 and source.rank>=0 and source.rank<=9,
+            'unsupported Speed reward source')
+    end
     local manager,data=current_save()
     if not data then return false end
     local rank=rank_reader()
     local visions={}
     each(data.visionList,2048,function(vision) visions[vision.ID]=true end)
-    local changes,ids={},{}
-    each(data.unitParameterList,64,function(unit)
-        local id=unit.UnitId
-        assert(type(id)=='number' and id%1==0, 'unsupported saved unit identity')
-        -- Only the game's eight permanent party characters have this MR API.
-        -- Guest/test/future unit records are left entirely alone.
-        if id<1001 or id>1008 then return end
-        assert(not ids[id], 'duplicate saved party unit identity')
-        ids[id]=true
-        local before=integers(unit.passiveSkillIdList)
-        local equipment=integers(unit.equipSkillList)
-        local after,equipped={table.unpack(before)},{table.unpack(equipment)}
-        for _,rule in ipairs(config.rules) do
-            if visions[rule.vision] and rank(manager,id,rule.vision)>=rule.rank then
-                local found=false;local next_list={}
-                for _,skill in ipairs(after) do
-                    if skill==rule.new then found=true end
-                    if not (rule.retire==1 and skill==rule.old) then next_list[#next_list+1]=skill end
-                end
-                if not found then next_list[#next_list+1]=rule.new end
-                after=next_list
-                if rule.retire==1 then
-                    for i,skill in ipairs(equipped) do if skill==rule.old then equipped[i]=-1 end end
+    local function earned_speed(id)
+        for _,source in ipairs(config.speedSources) do
+            if visions[source.vision] and rank(manager,id,source.vision)>=source.rank then return true end
+        end
+        return false
+    end
+    local changes={}
+    local rows=party_rows(data)
+    for id=1001,1008 do
+        local unit=rows[id]
+        if unit then
+            local before=integers(unit.passiveSkillIdList)
+            local equipment=integers(unit.equipSkillList)
+            local after,equipped={table.unpack(before)},{table.unpack(equipment)}
+            for _,rule in ipairs(config.rules) do
+                if visions[rule.vision] and rank(manager,id,rule.vision)>=rule.rank then
+                    local retire=rule.retire==1 and not earned_speed(id)
+                    local found=false;local next_list={}
+                    for _,skill in ipairs(after) do
+                        if skill==rule.new then found=true end
+                        if not (retire and skill==rule.old) then next_list[#next_list+1]=skill end
+                    end
+                    if not found then next_list[#next_list+1]=rule.new end
+                    after=next_list
+                    if retire then
+                        for i,skill in ipairs(equipped) do if skill==rule.old then equipped[i]=-1 end end
+                    end
                 end
             end
+            if not equal(before,after) or not equal(equipment,equipped) then
+                changes[#changes+1]={id=id,before=before,after=after,equipment=equipment,equipped=equipped}
+            end
         end
-        if not equal(before,after) or not equal(equipment,equipped) then
-            changes[#changes+1]={unit=unit,id=id,before=before,after=after,equipment=equipment,equipped=equipped}
-        end
-    end)
+    end
     if #changes==0 then return true end
-    writer_probe()
-    local _,current=current_save()
-    assert(valid(current) and address(current)==address(data), 'active save changed during MR reconciliation')
-    for _,change in ipairs(changes) do
-        assert(change.unit.UnitId==change.id and equal(integers(change.unit.passiveSkillIdList),change.before)
-            and equal(integers(change.unit.equipSkillList),change.equipment), 'saved skills changed during MR reconciliation')
-    end
-    local written={}
-    local ok,err=pcall(function()
-        for _,change in ipairs(changes) do
-            written[#written+1]=change
-            if not equal(change.before,change.after) then change.unit.passiveSkillIdList=change.after end
-            if not equal(change.equipment,change.equipped) then change.unit.equipSkillList=change.equipped end
-            assert(equal(integers(change.unit.passiveSkillIdList),change.after)
-                and equal(integers(change.unit.equipSkillList),change.equipped), 'learned-reward write did not verify')
-        end
-    end)
-    if not ok then
-        for i=#written,1,-1 do
-            if not equal(written[i].before,written[i].after) then written[i].unit.passiveSkillIdList=written[i].before end
-            if not equal(written[i].equipment,written[i].equipped) then written[i].unit.equipSkillList=written[i].equipment end
-        end
-        error(err)
-    end
+    apply_changes(data,changes)
     log('Updated learned MR rewards for ' .. #changes .. ' character(s); mastery points preserved.')
     return true
 end

@@ -15,7 +15,7 @@ local function array(raw)
     end},{__len=function() return #raw end})
 end
 failUnit=nil;writerBroken=false;probeCount=0;signatureBroken=false;reverseArguments=false;prefixedArguments=false
-logs={};hooks={};queue={};rankCalls={};mapHooks={};changeSaveDuringRank=false
+writeCount=0;logs={};hooks={};queue={};rankCalls={};mapHooks={};changeSaveDuringRank=false
 local function unit(fields,active)
     return setmetatable({}, {__index=function(_,key)
         if key=='passiveSkillIdList' or key=='equipSkillList' then return array(fields[key]) end
@@ -23,7 +23,13 @@ local function unit(fields,active)
         return fields[key]
     end,__newindex=function(_,key,value)
         assert(key=='passiveSkillIdList' or key=='equipSkillList','Unexpected save mutation: '..key)
-        if active and key=='equipSkillList' and failUnit==fields.UnitId then failUnit=nil;error('injected write failure') end
+        if active then
+            writeCount=writeCount+1
+            if key=='equipSkillList' and failUnit==fields.UnitId then
+                if not persistentFailure then failUnit=nil end
+                error('injected write failure')
+            end
+        end
         if writerBroken then return end
         fields[key]=copy(value)
     end})
@@ -38,7 +44,7 @@ local function object(name,fields)
 end
 local function saved(rows)
     return object('CPP_MuchaGameSaveData',{
-        visionList=array({{ID=13530},{ID=13503}}),unitParameterList=array(rows),
+        visionList=array({{ID=13530},{ID=13531},{ID=13503},{ID=13105}}),unitParameterList=array(rows),
         untouched={money=7381,quests={1,7},playTime=58300}})
 end
 local function sample(id,passives,equipment)
@@ -49,8 +55,8 @@ units={sample(1001,{1316,1333,1009},{1316,1009,-1,1333}),
        sample(1002,{1333},{1333,-1}),sample(1003,{1316,1364},{1316}),
        sample(1004,{1009},{1009})}
 saveA=saved(units);activeSave=saveA
-levels={[1001]={[13530]=5,[13503]=9},[1002]={[13530]=4,[13503]=8},
-        [1003]={[13530]=9,[13503]=0},[1004]={[13530]=5,[13503]=9}}
+levels={[1001]={[13530]=5,[13531]=9},[1002]={[13530]=4,[13531]=8,[13503]=9},
+        [1003]={[13530]=9,[13531]=0},[1004]={[13530]=5,[13531]=9}}
 local manager=object('CPP_MuchaSaveDataManager',{})
 setmetatable(manager,{__index=function(_,key) if key=='m_pGameSaveData' then return activeSave end end})
 local function property(name,kind)
@@ -59,9 +65,13 @@ local function property(name,kind)
 end
 local rankFunction=object('Function GetSynchroMasteryLevel',{})
 rankFunction.ForEachProperty=function(_,visit)
+    if customSignature then
+        for _,item in ipairs(customSignature) do visit(property(table.unpack(item))) end
+        return
+    end
     if reverseArguments then visit(property('UnitId'));visit(property('VisionId'))
     elseif prefixedArguments then visit(property('TargetVisionId'));visit(property('InUnitId'))
-    else visit(property('VisionId'));visit(property('UnitId')) end
+    else visit(property('ID'));visit(property('UnitId')) end
     if signatureBroken then visit(property('UnexpectedId')) end
     visit(property('ReturnValue'))
 end
@@ -86,11 +96,19 @@ function StaticConstructObject(c,outer)
     assert(c==class and outer==transient);probeCount=probeCount+1
     local rows={}
     return setmetatable(object('Transient writer check',{}),{
-        __index=function(_,key) if key=='unitParameterList' then return array(rows) end end,
+        __index=function(_,key) if key=='unitParameterList' then
+            if detachedProbe and rows[1] then return array({unit(copy(rows[1].raw),false)}) end
+            return array(rows)
+        end end,
         __newindex=function(_,key,value)
             assert(key=='unitParameterList');if writerBroken then return end
             rows={};for _,v in ipairs(value) do rows[#rows+1]=unit(copy(v),false) end
         end})
+end
+function detach_save_rows()
+    saveA.unitParameterList={ForEach=function(_,visit)
+        for i,row in ipairs(units) do visit(i-1,ref(unit(copy(row.raw),true))) end
+    end}
 end
 function RegisterHook(path,pre,post) hooks[path]={pre,post};return 1,2 end
 function RegisterLoadMapPostHook(callback) mapHooks[#mapHooks+1]=callback end
@@ -114,7 +132,7 @@ function check_case(name)
             assert(same(u.activeSkillIdList,{400330}))
         end
         assert(saveA.untouched.money==7381 and saveA.untouched.playTime==58300)
-        assert(levels[1001][13530]==5 and levels[1001][13503]==9)
+        assert(levels[1001][13530]==5 and levels[1001][13531]==9)
         assert(probeCount==1)
         local calls=#rankCalls
         for _=1,20 do hooks['/Script/mucha.CPP_BFL_SaveDataUnit:GetMasterPassiveSkillList'][1]() end

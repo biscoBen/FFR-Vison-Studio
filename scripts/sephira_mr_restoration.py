@@ -153,15 +153,21 @@ def write_reports(catalog,coverage,english):
         'are left intact and reported before building; use **Apply MR and acquisition update** after resolving '
         'the conflict. Later edits to migrated units remain user edits.','',
         '## Already-earned elemental MR rewards','',
-        'Studio config migration and in-game learned-skill migration are separate. The owned UE4SS runtime checks '
-        'the active save manager and the game’s native MR-level getter after loading. Characters who already '
-        'mastered Lunera MR5 lose learned Speed +5% and gain Wind Immunity; any equipped Speed +5% slot is cleared. '
-        'Characters who mastered Barusa MR9 gain Earth Eater while retaining Critical Counter. New passives are '
-        'learned without automatically equipping them, preserving their native 30/50-AP costs. Unmastered ranks '
-        'grant nothing. MR points, stats, equipment other than the retired Speed slot, and other learned skills stay intact. '
-        'The native writer is checked on transient data first; changed signatures and failed writes refuse or roll back '
-        'the update. The runtime does not write save files directly; the game persists changes through normal saving. '
-        'There is no polling loop. Live-save confirmation is still required.','',
+        'Studio updates the roster separately from learned skills in a game save. After loading, the UE4SS '
+        'runtime reads each permanent party member’s rank for each owned, enabled vision using '
+        '`GetSynchroMasteryLevel(ID, UnitId)`. The first argument identifies the vision. The second identifies '
+        'the party member. A disabled or deliberately replaced reward does not trigger this update.','',
+        '- At Lunera MR5, learn Wind Immunity. Remove Speed +5% and clear its equipped slot only if the '
+        'character has no other earned MR source for Speed. Studio checks the serialized mastery rewards for the '
+        'current build, including Bartz MR5 and custom teachers.',
+        '- At Barusa MR9, learn Earth Eater and retain Critical Counter. Mastery of Crystal Fina does not count '
+        'toward Barusa.',
+        '- Learned passives remain available to equip at their usual 30 and 50 AP costs. No automatic equipment '
+        'changes occur beyond clearing a retired Speed slot. Unmastered ranks grant nothing.','',
+        'The runtime checks the writer on transient data and verifies changes by reading back the party. If a '
+        'write fails, it attempts to restore the original lists and verifies the result. If the log warns that '
+        'rollback could not be verified, reload without saving. The game persists changes when you save '
+        'normally. The runtime does not edit save files or poll every frame. Live-save confirmation is pending.','',
         'Native table writing/readback checks verify all 30 collection kits plus an independent Fina, Spirit owner '
         'bindings and all 25 stock active rows. Live-game equipment and balance still need playtesting.','']
     (ROOT/'docs/SEPHIRA_MR_RESTORATION.md').write_text('\n'.join(line.rstrip() for line in lines),encoding='utf-8')

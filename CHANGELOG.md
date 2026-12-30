@@ -11,6 +11,22 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Learned rewards for Lunera and Barusa
+
+- Studio 1.2.185 recognizes the game's actual MR lookup, which takes the
+  vision ID first and the party member's ID second. Previously the error
+  `unsupported MR-level getter parameter: id` stopped the update before
+  any rank checks or writes.
+- Loading a save with the updated runtime grants Wind Immunity at Lunera
+  MR5 and Earth Eater at Barusa MR9 to each eligible character. Keep
+  Critical Counter. Remove the old Speed +5% and clear its equipped slot
+  only when the character has no other earned MR source in the current
+  build. Bartz MR5 and edited rewards count. New skills remain unequipped.
+- Detect when these rewards alone require UE4SS. Verify the nested array
+  writer on temporary data, re-read the active party after applying changes
+  and check recovery after failed writes. Mastery points stay intact.
+  Normal saving persists changes. Real-save confirmation is pending.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and
