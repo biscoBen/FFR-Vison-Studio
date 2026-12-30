@@ -11,6 +11,12 @@ test-update version; the commit and workflow run identify the exact package. Dat
 
 ## Unreleased
 
+### Startup protection for learned MR rewards
+
+- Studio 1.2.187 waits for field movement before checking Lunera and Barusa rewards. Startup, loading a save, map changes and passive menus cannot run the check. A load cancels pending movement work from the previous world.
+- The update checks owned visions and available party members, removes the temporary save-object test and verifies the learned and equipped skill IDs after writing. Fina’s esper changes remain included.
+- The reported launch crash after 1.2.186 remains unconfirmed in the game. The UE4SS log did not identify the faulting function.
+
 ### Returned evasion code and corrected lookup follow-up — 2026-11-04
 
 - Both `Evasion-Code-Reference-20261104-171201-4add28` parts are received and

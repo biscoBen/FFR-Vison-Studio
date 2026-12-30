@@ -42,12 +42,12 @@ Studio backs up and migrates untouched saved reward layouts once on loading. The
 
 ## Already-earned elemental MR rewards
 
-Studio updates the roster separately from learned skills in a game save. After loading, the UE4SS runtime reads each permanent party member’s rank for each owned, enabled vision using `GetSynchroMasteryLevel(ID, UnitId)`. The first argument identifies the vision. The second identifies the party member. A disabled or deliberately replaced reward does not trigger this update.
+Studio updates the roster separately from learned skills in a game save. After a load, the UE4SS runtime waits until the player moves with field control. It checks ownership with `HasVision` and reads each available permanent party member’s rank for the relevant owned, enabled visions using `GetSynchroMasteryLevel(ID, UnitId)`. The first argument identifies the vision. The second identifies the party member. A disabled or deliberately replaced reward does not trigger this update.
 
 - At Lunera MR5, learn Wind Immunity. Remove Speed +5% and clear its equipped slot only if the character has no other earned MR source for Speed. Studio checks the serialized mastery rewards for the current build, including Bartz MR5 and custom teachers.
 - At Barusa MR9, learn Earth Eater and retain Critical Counter. Mastery of Crystal Fina does not count toward Barusa.
 - Learned passives remain available to equip at their usual 30 and 50 AP costs. No automatic equipment changes occur beyond clearing a retired Speed slot. Unmastered ranks grant nothing.
 
-The runtime checks the writer on transient data and verifies changes by reading back the party. If a write fails, it attempts to restore the original lists and verifies the result. If the log warns that rollback could not be verified, reload without saving. The game persists changes when you save normally. The runtime does not edit save files or poll every frame. Live-save confirmation is pending.
+Loading a save or map only schedules the check for the next eligible movement. Unavailable party members wait until a later load when they are usable. The runtime snapshots learned and equipped skill IDs, checks that the same save and IDs are still active, updates integer entries and verifies them by reading back the party. If the learned list must shrink, the runtime refills that list from the revised snapshot. If a write fails, it attempts to restore the original lists and verifies the result. If the log warns that rollback could not be verified, reload without saving. The game persists changes when you save normally. The runtime does not edit save files or poll every frame. Live-save confirmation is pending.
 
 Native table writing/readback checks verify all 30 collection kits plus an independent Fina, Spirit owner bindings and all 25 stock active rows. Live-game equipment and balance still need playtesting.

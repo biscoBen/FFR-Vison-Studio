@@ -106,9 +106,97 @@ class LearnedMigrationTests(unittest.TestCase):
     def test_lua_backfills_mastered_rewards_removes_old_speed_and_preserves_other_sources_and_slots(self):
         self.runtime().eval('check_case')('migrate')
 
+    def test_startup_loads_and_travel_do_not_access_progress_until_field_input(self):
+        lua=self.runtime()
+        lua.execute('''
+            drain();assert_untouched()
+            assert(hooks['/Script/mucha.CPP_BFL_SaveDataUnit:GetMasterPassiveSkillList']==nil)
+            assert(#mapPreHooks==1 and #mapHooks==1)
+            apply();drain();assert_untouched()
+            mapPreHooks[1]();walk();assert_untouched()
+            mapHooks[1]();drain();assert_untouched()
+            for _=1,10 do move() end
+            assert(#queue==1);assert_untouched()
+            drain()
+            assert(scans>0 and #rankCalls>0 and #ownershipCalls>0 and writeCount>0)
+            assert(emptyCount==1,'Only the shrinking learned list should need Empty')
+            assert(units[3].raw.passiveSkillIdList[1]==1364)
+        ''')
+
+    def test_queued_movement_cannot_cross_a_save_application_or_map_change(self):
+        for boundary in ('apply()', 'mapPreHooks[1]();mapHooks[1]()'):
+            with self.subTest(boundary=boundary):
+                lua=self.runtime()
+                lua.execute('move();assert(#queue==1);assert_untouched()')
+                lua.execute(boundary)
+                lua.execute('drain();assert_untouched();walk();assert(writeCount>0)')
+
+    def test_weak_queue_keeps_cancelled_and_current_callbacks_alive_until_dispatch(self):
+        lua=self.runtime("queue=setmetatable({}, {__mode='v'})")
+        lua.execute('''
+            move();mapPreHooks[1]();mapHooks[1]();move()
+            collectgarbage('collect')
+            assert(type(queue[1])=='function' and type(queue[2])=='function')
+            table.remove(queue,1)()
+            assert_untouched()
+            collectgarbage('collect')
+            assert(type(queue[1])=='function','Stale work released the current callback')
+            move();assert(#queue==1)
+            drain();assert(writeCount>0)
+            assert(next(FFRStudioMRMigration.queued)==nil,'Dispatched callbacks remained rooted')
+        ''')
+
+    def test_save_application_suppresses_movement_until_completed(self):
+        lua=self.runtime()
+        lua.execute('''
+            local h=hooks['/Script/mucha.CPP_BFL_SaveData:ApplySaveGameData']
+            h[1]();walk();assert_untouched()
+            h[2]();drain();assert_untouched()
+            walk();assert(writeCount>0)
+        ''')
+
+    def test_queued_movement_rechecks_actor_identity_and_playability_before_reading(self):
+        for change in ('actor=new_actor()', 'actor.invalid=true', 'actor.flags=0x8000',
+                       'actor.flags=0x10000', 'actor.paused=true', 'menu.bIsTransitioning=true'):
+            with self.subTest(change=change):
+                lua=self.runtime()
+                lua.execute('move();assert(#queue==1)')
+                lua.execute(change)
+                lua.execute('drain();assert_untouched()')
+                lua.execute('actor=new_actor();menu.bIsTransitioning=false;walk();assert(writeCount>0)')
+
+    def test_only_a_live_controllable_field_player_triggers_the_first_scan(self):
+        lua=self.runtime()
+        lua.execute('''
+            local function blocked(object,key,value)
+                local original=object[key]
+                object[key]=value
+                walk();assert_untouched()
+                object[key]=original
+            end
+            blocked(actor,'wrongClass',true)
+            blocked(actor,'input',false)
+            blocked(actor,'paused',true)
+            blocked(actor,'m_IsEnableMovement',false)
+            blocked(input,'enabled',false)
+            blocked(input,'invalid',true)
+            blocked(menu,'open',true)
+            blocked(menu,'bIsTransitioning',true)
+            blocked(menu,'invalid',true)
+            blocked(_G,'event',true)
+            blocked(_G,'inBattle',true)
+            walk();assert(writeCount>0)
+        ''')
+
+    def test_destroying_save_and_manager_never_reach_native_rank_lookup(self):
+        for target in ('manager','activeSave'):
+            with self.subTest(target=target):
+                lua=self.runtime(target+'.flags=0x18000')
+                lua.execute('walk();assert(#rankCalls==0 and writeCount==0)')
+
     def test_native_parameter_order_is_read_from_reflection(self):
         lua=self.runtime()
-        lua.execute('''drain()
+        lua.execute('''walk()
             assert(rankCalls[1][1]==1001 and rankCalls[1][2]==13530)
             for _,call in ipairs(rankCalls) do assert(call[2]~=13503) end
             assert(#units[2].raw.passiveSkillIdList==1) -- Crystal Fina MR9, Barusa MR8
@@ -123,31 +211,58 @@ class LearnedMigrationTests(unittest.TestCase):
             with self.subTest(fields=fields):
                 lua=self.runtime('customSignature='+leader.lua(fields+[['ReturnValue']]))
                 lua.eval('check_case')('failure')
-                lua.execute('assert(#rankCalls==0 and probeCount==0 and writeCount==0)')
+                lua.execute('assert(#rankCalls==0 and forbiddenCount==0 and writeCount==0)')
         for suffix in ([],[['ReturnValue','ByteProperty']],[['ReturnValue'],['ReturnValue']]):
             lua=self.runtime('customSignature='+leader.lua([['ID'],['UnitId']]+suffix))
             lua.eval('check_case')('failure')
-            lua.execute('assert(#rankCalls==0 and probeCount==0 and writeCount==0)')
+            lua.execute('assert(#rankCalls==0 and forbiddenCount==0 and writeCount==0)')
 
     def test_speed_is_kept_only_for_the_character_with_another_earned_source(self):
         lua=self.runtime('levels[1001][13105]=5;levels[1003][13105]=4')
-        lua.execute('''drain()
+        lua.execute('''walk()
             assert(table.concat(units[1].raw.passiveSkillIdList,',')=='1316,1333,1009,1364,1346')
             assert(table.concat(units[1].raw.equipSkillList,',')=='1316,1009,-1,1333')
             assert(table.concat(units[3].raw.passiveSkillIdList,',')=='1364')
             assert(units[3].raw.equipSkillList[1]==-1)
             local writes=writeCount
-            load();mapHooks[1]();drain();assert(writeCount==writes)
+            load();mapPreHooks[1]();mapHooks[1]();walk();assert(writeCount==writes)
         ''')
 
     def test_unowned_sources_and_unowned_visions_never_trigger_rank_reads(self):
-        lua=self.runtime('saveA.visionList={{ID=13530},{ID=13503}}; levels[1001][13105]=9')
+        lua=self.runtime('saveA.owned={[13530]=true,[13503]=true}; levels[1001][13105]=9')
         lua.eval('check_case')('wind-only')
-        lua.execute('for _,call in ipairs(rankCalls) do assert(call[2]==13530) end')
+        lua.execute('assert(#ownershipCalls>0);for _,call in ipairs(rankCalls) do assert(call[2]==13530) end')
+        lua=self.runtime('saveA.owned={}')
+        lua.execute('walk();assert(#ownershipCalls>0 and #rankCalls==0 and writeCount==0)')
+
+    def test_unknown_ownership_does_not_grant_or_remove_passives(self):
+        for setup in ('unknownOwnership=true', 'ownershipResultType="IntProperty"'):
+            with self.subTest(setup=setup):
+                lua=self.runtime(setup)
+                lua.eval('check_case')('failure')
+                lua.execute('assert(#rankCalls==0 and writeCount==0)')
 
     def test_guest_records_are_not_passed_to_the_party_mastery_getter(self):
-        lua=self.runtime("units[5]={UnitId=9999}; saveA.unitParameterList.ForEach=function(_,visit) for i,u in ipairs(units) do visit(i,{get=function() return u end}) end end")
-        lua.execute("drain();for _,call in ipairs(rankCalls) do assert(call[1]>=1001 and call[1]<=1008) end;assert(units[5].passiveSkillIdList==nil);assert(units[1].raw.passiveSkillIdList[3]==1364)")
+        lua=self.runtime("units[5]={UnitId=9999}")
+        lua.execute("walk();for _,call in ipairs(rankCalls) do assert(call[1]>=1001 and call[1]<=1008) end;assert(units[5].passiveSkillIdList==nil);assert(units[1].raw.passiveSkillIdList[3]==1364)")
+
+    def test_unavailable_party_members_wait_until_they_have_rejoined_on_a_later_load(self):
+        lua=self.runtime()
+        lua.execute('''
+            units[1].raw.JoinStatus=3
+            units[2].raw.JoinStatus=1
+            units[3].raw.IsUsable=false
+            walk()
+            assert(#rankCalls>0)
+            for _,call in ipairs(rankCalls) do assert(call[1]==1004) end
+            assert(units[1].raw.equipSkillList[1]==1316 and units[3].raw.equipSkillList[1]==1316)
+            assert(#units[4].raw.passiveSkillIdList==3)
+            units[1].raw.JoinStatus=0
+            units[3].raw.IsUsable=true
+            load()
+            assert(units[1].raw.equipSkillList[1]==-1 and units[3].raw.equipSkillList[1]==-1)
+            for _,call in ipairs(rankCalls) do assert(call[1]~=1002) end
+        ''')
 
     def test_map_load_fallback_reconciles_when_native_apply_hook_was_bypassed(self):
         self.runtime().eval('check_case')('map-fallback')
@@ -157,8 +272,14 @@ class LearnedMigrationTests(unittest.TestCase):
         self.runtime("table.remove(require('config').mrRewardMigration.rules,1)").eval('check_case')('earth-only')
 
     def test_bounds_and_invalid_policy_refuse_all_progress_writes(self):
-        lua=self.runtime('for _=1,2049 do table.insert(units[4].raw.passiveSkillIdList,1009) end')
-        lua.execute("drain();assert(#units[4].raw.passiveSkillIdList==2050);assert(units[1].raw.passiveSkillIdList[1]==1316);assert(units[1].raw.equipSkillList[1]==1316);assert(logs[#logs]:find('not applied'))")
+        # At exactly 2048, backfilling an earned reward would overflow the list.
+        for field,size in (('passiveSkillIdList',2050),('equipSkillList',2049),('passiveSkillIdList',2048)):
+            with self.subTest(field=field,size=size):
+                lua=self.runtime(f'for _=2,{size} do table.insert(units[4].raw.{field},1009) end')
+                lua.execute(f'walk();assert(#units[4].raw.{field}=={size})')
+                lua.execute('''assert(units[1].raw.passiveSkillIdList[1]==1316)
+                    assert(units[1].raw.equipSkillList[1]==1316)
+                    assert(logs[#logs]:find('not applied') and writeCount==0)''')
         self.runtime("require('config').mrRewardMigration.rules[1].new=99999").eval('check_case')('failure')
 
     def test_write_failure_rolls_back_all_units_and_both_arrays(self):
@@ -168,15 +289,14 @@ class LearnedMigrationTests(unittest.TestCase):
         lua.execute('assert(writeCount>0 and units[3].raw.equipSkillList[1]==1316)')
 
     def test_detached_copies_cannot_report_success(self):
-        lua=self.runtime('detachedProbe=true')
-        lua.eval('check_case')('failure')
-        lua.execute('assert(writeCount==0 and probeCount==1)')
-        lua=self.runtime('detach_save_rows()')
+        lua=self.runtime('detachedRows=true')
         lua.eval('check_case')('failure')
         lua.execute('assert(writeCount>0 and logs[#logs]:find("did not verify"))')
 
-    def test_broken_native_writer_is_detected_on_transient_data_before_progress_changes(self):
-        self.runtime('writerBroken=true').eval('check_case')('failure')
+    def test_ignored_integer_writes_are_detected_by_reading_back_the_save(self):
+        lua=self.runtime('writerBroken=true')
+        lua.eval('check_case')('failure')
+        lua.execute('assert(writeCount>0)')
 
     def test_changed_native_signature_refuses_before_any_progress_change(self):
         self.runtime('signatureBroken=true').eval('check_case')('failure')
@@ -184,9 +304,10 @@ class LearnedMigrationTests(unittest.TestCase):
     def test_switching_active_saves_during_planning_refuses_all_writes(self):
         self.runtime('changeSaveDuringRank=true').eval('check_case')('failure')
 
-    def test_composed_runtime_is_staged_even_with_other_features_off(self):
+    def composed_runtime(self, encounters):
         selected,rows=self.build_inputs()
         settings={key:False for key in ('fieldLeader','noEncounters','autoBattle','localMap','evasionStats','practiceBattle')}
+        settings['noEncounters']=encounters
         with tempfile.TemporaryDirectory() as temporary, mock.patch.object(testing,'settings',return_value=settings):
             root=Path(temporary)
             leader.build(selected,{'ROOT':root,'rows':self.rows.__getitem__,'mr_rows':rows})
@@ -197,9 +318,24 @@ class LearnedMigrationTests(unittest.TestCase):
             except ImportError:self.skipTest('Lua 5.4 runtime is unavailable')
             lua=LuaRuntime(unpack_returned_tuples=True)
             lua.execute((ROOT/'scripts/fixtures/learned_mr_migration_runtime.lua').read_text())
+            if encounters:lua.execute('enable_encounter_fixture()')
             lua.execute('package.preload.config=function() '+payload['files']['Scripts/config.lua']+' end')
             lua.execute(payload['files']['Scripts/main.lua'])
-            lua.eval('check_case')('migrate')
+            return lua
+
+    def test_composed_runtime_is_staged_even_with_other_features_off(self):
+        self.composed_runtime(False).eval('check_case')('migrate')
+
+    def test_encounter_control_and_migration_share_one_movement_hook(self):
+        lua=self.composed_runtime(True)
+        lua.execute('''
+            local hook=hooks['/Script/mucha.CPP_MapUnit_Playable:InputMove']
+            assert(hook[1]==FFRStudioEncounterToggle.move)
+            hook[1]({get=function() return actor end})
+            assert(FFRStudioEncounterToggle.inputPath~=nil)
+            drain();assert_untouched()
+        ''')
+        lua.eval('check_case')('migrate')
 
 
 if __name__=='__main__':unittest.main()

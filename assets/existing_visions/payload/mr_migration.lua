@@ -1,27 +1,17 @@
 -- Reconcile earned MR rewards in the active loaded save. No polling or file writes.
 local config = require('config').mrRewardMigration
 if not config or config.schema ~= 2 or type(config.rules) ~= 'table' or #config.rules == 0 then return end
-local runtime = {callbacks={}, pending=true, running=false, queued=false}
+local runtime = {callbacks={}, queued={}, pending=true, generation=0}
 _G.FFRStudioMRMigration = runtime
 local function log(message) print('[FFR MR] ' .. message .. '\n') end
-local function unwrap(value)
-    if type(value)=='userdata' or (type(value)=='table' and type(value.get)=='function') then
-        local ok, result=pcall(function() return value:get() end)
-        if ok then return result end
-    end
-    return value
-end
 local function valid(value) return value and value:IsValid() end
+local function live(value) return valid(value) and not value:HasAnyFlags(0x18000) end
 local function each(list, maximum, visit)
-    local count=0
-    local function item(value)
-        count=count+1
-        assert(count<=maximum, 'native array exceeds migration bounds')
-        visit(unwrap(value))
-    end
-    if type(list)=='table' and type(list.ForEach)~='function' then
-        for _,value in ipairs(list) do item(value) end
-    else list:ForEach(function(_,value) item(value) end) end
+    -- Indexed reads return the value directly. UE4SS grows a TArray even on
+    -- an out-of-range read, so inspect its size before accessing any index.
+    local count=#list
+    assert(count>=0 and count<=maximum, 'native array exceeds migration bounds')
+    for index=1,count do visit(list[index]) end
 end
 local function integers(list)
     local result={}
@@ -42,15 +32,47 @@ local function address(object) return object:GetAddress() end
 local function current_save()
     local manager, data
     each(FindAllOf('CPP_MuchaSaveDataManager') or {},16,function(candidate)
-        if valid(candidate) then
+        if live(candidate) then
             local current=candidate.m_pGameSaveData
-            if valid(current) then
+            if live(current) then
                 assert(not data or address(data)==address(current), 'multiple active save-data managers')
                 manager,data=candidate,current
             end
         end
     end)
     return manager,data
+end
+local function owned_visions()
+    local fn=native('CPP_BFL_Vision:HasVision')
+    local owner=native('Default__CPP_BFL_Vision')
+    assert(valid(fn) and valid(owner), 'native vision ownership check unavailable')
+    local fields={}
+    fn:ForEachProperty(function(property)
+        fields[#fields+1]=property:GetFullName():match('^(%S+)') .. ':' .. property:GetFName():ToString():lower()
+    end)
+    assert(#fields==2 and fields[1]=='IntProperty:id' and fields[2]=='BoolProperty:returnvalue',
+        'unsupported native vision ownership signature')
+    -- Never traverse the nested save vision records or query ranks for IDs
+    -- the current player does not own.
+    local owned={}
+    local function check(id)
+        if owned[id]==nil then
+            local found=owner:HasVision(id)
+            assert(type(found)=='boolean', 'unknown native vision ownership')
+            owned[id]=found
+        end
+        return owned[id]
+    end
+    local any=false
+    for _,rule in ipairs(config.rules) do
+        if check(rule.vision) then
+            any=true
+            if rule.retire==1 then
+                for _,source in ipairs(config.speedSources) do check(source.vision) end
+            end
+        end
+    end
+    if any then return owned end
 end
 local function rank_reader()
     local fn=native('CPP_BFL_Vision:GetSynchroMasteryLevel')
@@ -101,6 +123,9 @@ local function party_rows(data)
         assert(type(id)=='number' and id%1==0, 'unsupported saved unit identity')
         -- The MR getter only accepts permanent party characters.
         if id<1001 or id>1008 then return end
+        -- The save can contain placeholders before recruitment, and absent
+        -- party members can return later. Wait for a load where they are usable.
+        if unit.JoinStatus~=0 or unit.IsUsable~=true then return end
         assert(not rows[id], 'duplicate saved party unit identity')
         rows[id]=unit
     end)
@@ -110,35 +135,29 @@ local function matches(row,learned,equipment)
     return row and equal(integers(row.passiveSkillIdList),learned)
         and equal(integers(row.equipSkillList),equipment)
 end
-local function writer_probe()
-    if runtime.writerChecked then return end
-    -- Exercise this UE4SS version's nested struct/array writers on a transient
-    -- data object before touching progress. This object is never installed in
-    -- the game's save manager or written to disk.
-    local class=native('CPP_MuchaGameSaveData')
-    local transient=StaticFindObject('/Engine/Transient')
-    assert(valid(class) and valid(transient), 'transient save-data writer check is unavailable')
-    local probe=StaticConstructObject(class,transient)
-    assert(valid(probe), 'could not check the save-data array writer')
-    probe.unitParameterList={{UnitId=1001,passiveSkillIdList={1316,1333},equipSkillList={1316,-1}}}
-    local row=party_rows(probe)[1001]
-    assert(matches(row,{1316,1333},{1316,-1}),
-        'save-data array writer failed its isolated check')
-    -- Re-read the parent array so a detached struct cannot pass by changing
-    -- only its own copy. Exercise growth, slot clearing and shrinkage.
-    row.passiveSkillIdList={1333,1364,1346};row.equipSkillList={-1,-1}
-    row=party_rows(probe)[1001]
-    assert(matches(row,{1333,1364,1346},{-1,-1}),
-        'save-data struct writer failed its isolated check')
-    row.passiveSkillIdList={}
-    assert(matches(party_rows(probe)[1001],{},{-1,-1}), 'save-data array shrink failed its isolated check')
-    runtime.writerChecked=true
+local function write_ids(list,before,after)
+    -- Only integer elements of the two verified lists are writable. Never
+    -- construct a save object or assign a Lua table to a nested struct field.
+    assert(#after<=2048 and equal(integers(list),before), 'skill list changed before writing')
+    if #after<#before then
+        -- Wind already learned: removing redundant Speed may shorten the
+        -- learned list. This loader has no RemoveAt. Refill from the snapshot.
+        list:Empty()
+        assert(#list==0, 'skill list did not clear')
+        before={}
+    end
+    for i,id in ipairs(after) do
+        if before[i]~=id then
+            assert(i<=#list+1, 'noncontiguous skill write')
+            list[i]=id
+            assert(i<=#list and list[i]==id, 'learned-reward write did not verify')
+        end
+    end
 end
-local function apply_changes(data,changes)
-    writer_probe()
+local function apply_changes(saveAddress,changes,generation)
     local function read_party()
         local _,current=current_save()
-        assert(valid(current) and address(current)==address(data), 'active save changed during MR reconciliation')
+        assert(generation==runtime.generation and live(current) and address(current)==saveAddress, 'active save changed during MR reconciliation')
         return party_rows(current)
     end
     local rows=read_party()
@@ -149,7 +168,7 @@ local function apply_changes(data,changes)
     local function assign(id,key,before,after)
         if equal(before,after) then return end
         written[#written+1]={id=id,key=key,before=before}
-        rows[id][key]=after
+        write_ids(rows[id][key],before,after)
     end
     local ok,err=pcall(function()
         for _,change in ipairs(changes) do
@@ -169,7 +188,9 @@ local function apply_changes(data,changes)
             local w=written[i]
             pcall(function()
                 local row=saved[w.id]
-                if not equal(integers(row[w.key]),w.before) then row[w.key]=w.before end
+                local list=row[w.key]
+                local current=integers(list)
+                if not equal(current,w.before) then write_ids(list,current,w.before) end
             end)
         end
         saved=read_party()
@@ -180,7 +201,7 @@ local function apply_changes(data,changes)
     if not restored then log('WARNING: rollback could not be verified. Reload without saving.') end
     error(err)
 end
-local function reconcile()
+local function reconcile(generation)
     assert(#config.rules<=2, 'unsupported learned-reward migration policy')
     local configured={}
     for _,rule in ipairs(config.rules) do
@@ -198,10 +219,17 @@ local function reconcile()
             'unsupported Speed reward source')
     end
     local manager,data=current_save()
-    if not data then return false end
+    assert(data, 'no active save after walking input')
+    local saveAddress=address(data)
+    -- Do not keep native row wrappers across calls into the vision library.
+    local snapshots={}
+    for id,row in pairs(party_rows(data)) do
+        snapshots[id]={learned=integers(row.passiveSkillIdList),equipment=integers(row.equipSkillList)}
+    end
+    if not next(snapshots) then return end
+    local visions=owned_visions()
+    if not visions then return end
     local rank=rank_reader()
-    local visions={}
-    each(data.visionList,2048,function(vision) visions[vision.ID]=true end)
     local function earned_speed(id)
         for _,source in ipairs(config.speedSources) do
             if visions[source.vision] and rank(manager,id,source.vision)>=source.rank then return true end
@@ -209,12 +237,10 @@ local function reconcile()
         return false
     end
     local changes={}
-    local rows=party_rows(data)
     for id=1001,1008 do
-        local unit=rows[id]
+        local unit=snapshots[id]
         if unit then
-            local before=integers(unit.passiveSkillIdList)
-            local equipment=integers(unit.equipSkillList)
+            local before,equipment=unit.learned,unit.equipment
             local after,equipped={table.unpack(before)},{table.unpack(equipment)}
             for _,rule in ipairs(config.rules) do
                 if visions[rule.vision] and rank(manager,id,rule.vision)>=rule.rank then
@@ -236,44 +262,88 @@ local function reconcile()
             end
         end
     end
-    if #changes==0 then return true end
-    apply_changes(data,changes)
-    log('Updated learned MR rewards for ' .. #changes .. ' character(s); mastery points preserved.')
-    return true
-end
-local function run()
-    if not runtime.pending or runtime.running then return end
-    runtime.running=true
-    local ok,result=pcall(reconcile)
-    runtime.running=false
-    if ok then runtime.pending=not result
-    else
-        runtime.pending=false -- Retry on another load, never spam a menu getter.
-        log('Learned-reward update was not applied: ' .. tostring(result))
+    if #changes==0 then return end
+    for _,change in ipairs(changes) do
+        assert(#change.after<=2048, 'learned rewards exceed native migration bounds')
     end
+    log('Verified ranks, updating ' .. #changes .. ' party member(s).')
+    apply_changes(saveAddress,changes,generation)
+    log('Updated learned MR rewards for ' .. #changes .. ' character(s); mastery points preserved.')
 end
-local function request()
-    if not runtime.pending or runtime.running then return end
-    if runtime.queued then return end
-    runtime.queued=true
-    ExecuteInGameThread(function() runtime.queued=false;run() end)
+
+-- A non-nil game save exists during title setup. Neither a load event nor a
+-- passive-menu query proves the world is ready. Wait for a live controllable
+-- field actor, then re-resolve it on the game thread without retaining pointers.
+local function arm()
+    runtime.generation=runtime.generation+1
+    runtime.pending=true
 end
-local function loaded() runtime.pending=true;request() end
+local function walking(path,pointer)
+    local map=native('Default__CPP_BFL_Map')
+    local talk=native('Default__CPP_BFL_TalkEvent')
+    if not valid(map) or map:IsDuringEncount() or not valid(talk) or talk:IsPlayingEvent() then return false end
+    local actor=StaticFindObject(path)
+    if not live(actor) or address(actor)~=pointer or not actor:IsA(native('CPP_MapUnit_Playable'))
+        or not actor:IsEnableUnitInput() or actor:IsPaused() or not actor.m_IsEnableMovement then return false end
+    local systems=StaticFindObject('/Script/Engine.Default__SubsystemBlueprintLibrary')
+    if not valid(systems) then return false end
+    local input=systems:GetWorldSubsystem(actor,native('CPP_InputManager'))
+    local menu=systems:GetWorldSubsystem(actor,native('CPP_MainMenuSubsystem'))
+    return live(input) and input:IsEnableInput() and live(menu) and not menu:IsOpenMenu() and not menu.bIsTransitioning
+end
+local function failure(generation,err)
+    if generation~=runtime.generation then return end
+    runtime.pending=false -- Retry on a new load, never on each input frame.
+    log('Learned-reward update was not applied: ' .. tostring(err))
+end
+local function queue_move(owner,generation)
+    local actor=owner and owner:get()
+    if not live(actor) then return end
+    local path=actor:GetFullName():match('^[^ ]+ (.+)$')
+    if not path then return end
+    local pointer=address(actor)
+    local function run()
+        runtime.queued[generation]=nil
+        if generation~=runtime.generation then return end
+        local ok,err=pcall(function()
+            if not walking(path,pointer) or generation~=runtime.generation then return end
+            runtime.pending=false
+            log('Field control confirmed, checking learned rewards.')
+            reconcile(generation)
+        end)
+        if not ok then failure(generation,err) end
+    end
+    -- The loader can hold a weak callback reference. Even cancelled work
+    -- must stay rooted until dispatch. It cannot drain a newer request.
+    runtime.queued[generation]=run
+    local ok,err=pcall(ExecuteInGameThread,run)
+    if not ok then runtime.queued[generation]=nil;error(err) end
+end
+runtime.move_post=function(owner)
+    local generation=runtime.generation
+    if not runtime.pending or runtime.queued[generation] or runtime.loading or runtime.applying then return end
+    local ok,err=pcall(queue_move,owner,generation)
+    if not ok then failure(generation,err) end
+end
 local function hook(path,pre,post)
     runtime.callbacks[#runtime.callbacks+1]=pre
     runtime.callbacks[#runtime.callbacks+1]=post
     local ok,err=pcall(RegisterHook,path,pre,post)
     if not ok then log('Could not register MR reconciliation: ' .. tostring(err)) end
 end
-hook('/Script/mucha.CPP_BFL_SaveData:ApplySaveGameData',function() end,loaded)
--- Fallback before the owned-passive menu reads its list; also covers attaching
--- the mod after a save has already loaded. The body runs once per loaded save.
-hook('/Script/mucha.CPP_BFL_SaveDataUnit:GetMasterPassiveSkillList',request,function() end)
-runtime.callbacks[#runtime.callbacks+1]=loaded
-if type(RegisterLoadMapPostHook)=='function' then
-    -- Save application may precede the new world's setup, and native callers
-    -- can bypass UFunction hooks. Retry once after travel, never per frame.
-    local ok,err=pcall(RegisterLoadMapPostHook,loaded)
-    if not ok then log('Could not register the MR load-map fallback: ' .. tostring(err)) end
+hook('/Script/mucha.CPP_BFL_SaveData:ApplySaveGameData',
+    function() runtime.applying=true;arm() end,
+    function() runtime.applying=false;arm() end)
+if require('config').encounterToggle~=1 then
+    hook('/Script/mucha.CPP_MapUnit_Playable:InputMove',function() end,runtime.move_post)
 end
-loaded()
+runtime.load_pre=function() runtime.loading=true;arm() end
+runtime.load_post=function() runtime.loading=false;arm() end
+if type(RegisterLoadMapPostHook)=='function' then
+    local ok,err=pcall(RegisterLoadMapPostHook,runtime.load_post)
+    if ok and type(RegisterLoadMapPreHook)=='function' then
+        ok,err=pcall(RegisterLoadMapPreHook,runtime.load_pre)
+    end
+    if not ok then log('Could not register MR map guard: ' .. tostring(err)) end
+end
+log('Waiting for field control before checking learned rewards.')

@@ -550,7 +550,9 @@ runtime.move=function(owner)
         lastError=message
     end
 end
-runtime.move_post=function() end
+-- Share this hook with learned rewards even when random encounters are ON.
+local migration=_G.FFRStudioMRMigration
+runtime.move_post=migration and migration.move_post or function() end
 RegisterHook('/Script/mucha.CPP_MapUnit_Playable:InputMove',runtime.move,runtime.move_post)
 -- InputInteract also fires when no interaction happens. Releasing there caused
 -- effects and HUDs to be recreated on the next movement frame (83 times in the
